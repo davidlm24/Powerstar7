@@ -37,27 +37,40 @@
 
   /* ---------- Mobile navigation ----------------------------------------- */
 
-  var toggle = document.querySelector('.nav-toggle');
-  var nav = document.querySelector('.nav');
+  /* Its own scope: this file is one long function, and a second `var header`
+     further down used to share this block's by accident. */
+  (function () {
+    var toggle = document.querySelector('.nav-toggle');
+    var nav = document.querySelector('.nav');
+    if (!toggle || !nav) return;
 
-  if (toggle && nav) {
     var mq = window.matchMedia('(max-width: 60rem)');
+    var bar = toggle.closest('header') || document.body;
 
     var setOpen = function (open) {
       nav.dataset.open = String(open);
+      bar.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute(
         'aria-label',
         open ? toggle.dataset.labelClose : toggle.dataset.labelOpen
       );
       // Stop the page scrolling behind the open panel.
-      document.body.style.overflow = open && mq.matches ? 'hidden' : '';
+      document.documentElement.style.overflow = open && mq.matches ? 'hidden' : '';
     };
 
     setOpen(false);
 
-    toggle.addEventListener('click', function () {
-      setOpen(nav.dataset.open !== 'true');
+    toggle.addEventListener('click', function (e) {
+      var open = nav.dataset.open !== 'true';
+      setOpen(open);
+      /* Opened from the keyboard (a click with no pointer): focus goes to
+         the first link, since the panel comes before this button in the
+         document. Tab then runs through the links and back to the bar. */
+      if (open && e.detail === 0) {
+        var first = nav.querySelector('a');
+        if (first) first.focus();
+      }
     });
 
     nav.addEventListener('click', function (e) {
@@ -71,6 +84,8 @@
       }
     });
 
+    /* A click anywhere else closes it: the dimmed page (the scrim), the
+       wordmark, the theme button. */
     document.addEventListener('click', function (e) {
       if (
         nav.dataset.open === 'true' &&
@@ -82,18 +97,17 @@
       }
     });
 
-    /* Keyboard: Tab past the last link (or Shift+Tab before the button) and
-       the panel closes, so the focus never lands on page content hidden
-       under the open panel (WCAG 2.4.11). relatedTarget is null when focus
-       leaves the document or goes to a non-focusable click, so those are
-       left to the click and Escape handlers above. */
-    var header = toggle.closest('header') || document.body;
-    header.addEventListener('focusout', function (e) {
+    /* Keyboard: once focus leaves the header the panel closes, so it never
+       lands on page content hidden under the open panel (WCAG 2.4.11).
+       relatedTarget is null when focus leaves the document or goes to a
+       non-focusable click, so those are left to the click and Escape
+       handlers above. */
+    bar.addEventListener('focusout', function (e) {
       if (
         nav.dataset.open === 'true' &&
         mq.matches &&
         e.relatedTarget &&
-        !header.contains(e.relatedTarget)
+        !bar.contains(e.relatedTarget)
       ) {
         setOpen(false);
       }
@@ -103,7 +117,7 @@
     mq.addEventListener('change', function () {
       if (!mq.matches) setOpen(false);
     });
-  }
+  })();
 
   /* ---------- Sticky header frost ---------------------------------------- */
 
@@ -595,17 +609,17 @@
   });
 
   /* ---------- Price currency --------------------------------------------
-     Pricing only (/pricing, /pt/precos). Every price is drawn in euros with its reais in data-brl;
-     this swaps the text and remembers the choice. Without JavaScript the
-     toggle stays hidden and the prices stay in euros, which is what they are
-     set in. */
+     Every price is drawn in euros with its reais in data-brl. The switch is on
+     Pricing (/pricing, /pt/precos); it swaps the text and remembers the
+     choice, and the remembered choice is applied wherever prices appear
+     (Services quotes them too). Without JavaScript the switch stays hidden
+     and the prices stay in euros, which is what they are set in. */
 
-  var currency = document.querySelector('[data-currency]');
+  var priceEls = document.querySelectorAll('.price[data-eur]');
 
-  if (currency) {
-    var currencyNote = document.querySelector('[data-currency-note]');
-    var priceEls = document.querySelectorAll('.price[data-eur]');
-    var currencyBtns = currency.querySelectorAll('button[data-cur]');
+  if (priceEls.length) {
+    var currency = document.querySelector('[data-currency]');
+    var currencyBtns = currency ? currency.querySelectorAll('button[data-cur]') : [];
     var CURRENCY_KEY = 'designactiv-currency';
 
     /* Each price re-prints as it swaps (240ms in dots), so the visitor who
@@ -620,7 +634,6 @@
       for (var j = 0; j < currencyBtns.length; j++) {
         currencyBtns[j].setAttribute('aria-pressed', String(currencyBtns[j].dataset.cur === cur));
       }
-      if (currencyNote) currencyNote.hidden = cur !== 'brl';
       if (remember) {
         try {
           window.localStorage.setItem(CURRENCY_KEY, cur);
@@ -628,7 +641,7 @@
       }
     };
 
-    currency.hidden = false;
+    if (currency) currency.hidden = false;
 
     for (var k = 0; k < currencyBtns.length; k++) {
       currencyBtns[k].addEventListener('click', function (e) {

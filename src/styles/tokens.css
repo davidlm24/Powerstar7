@@ -295,11 +295,11 @@
      --header-h is the band the page must keep clear. ANY position:sticky
      offset on this site must use it: making the header sticky silently hid
      three sub-headings that were still offsetting by --s4. */
-  /* A literal now, because there is no bar left to derive it from — the
-     header is the page's own ground with a hairline. The VALUE is unchanged
-     at 92px (the old 3.75rem bar plus 1rem of padding top and bottom), so
-     every sticky offset and scroll-padding that reads it stays put. */
-  --header-h: 5.75rem;
+  /* A literal: the header is the page's own ground with a hairline. 72px
+     since the slim bar (2026-11-28; it was 92px): 14 + 44 + 13 of padding
+     and row, plus the 1px line. Header.astro and themes.css set the padding
+     that adds up to it. */
+  --header-h: 4.5rem;
 
   --gutter: clamp(1.25rem, 5vw, 4rem);
   --measure: 62ch;           /* body copy line length                      */

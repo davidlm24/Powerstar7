@@ -1,6 +1,6 @@
 import type { Lang } from '../i18n/ui';
 
-/* The studio's published prices, in one place. The Services page quotes them
+/* The studio's published prices, in one place. The Pricing page quotes them
    in full, and anything else that mentions a price reads from here — so a
    number changes in this file and nowhere else.
 
@@ -30,15 +30,15 @@ export const PRICING = {
 
 const LOCALE: Record<Lang, string> = { en: 'en-IE', pt: 'pt-BR' };
 
-/** Reais per euro, for the BRL toggle on the Services page. Prices are SET in
- *  euros; reais are a rounded estimate, and the page says so. Nothing here may
+/** Reais per euro, for the BRL switch on the Pricing page. Prices are SET in
+ *  euros; reais are a rounded estimate, and the Pricing FAQ says so. Nothing here may
  *  be fetched live (the site makes no third-party requests), so this is a
  *  number someone updates by hand when the real rate has drifted. */
 export const BRL_PER_EUR = 6.0;
 
 /** The same amount as an estimate in reais, rounded to the nearest R$ 10 so it
  *  reads as a price rather than a conversion. Always Brazilian conventions
- *  ("R$ 4.650"), whichever language the page is in. */
+ *  ("R$ 4.500"), whichever language the page is in. */
 export function reais(amount: number, _lang?: Lang): string {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',

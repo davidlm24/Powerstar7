@@ -1,27 +1,26 @@
 ---
-/* The home hero's stage (Impeccable pass, 2026-11-27): example sites for
-   four kinds of small business (src/data/examples.ts, drawn by
-   ExampleSite.astro), one at a time, in a plain light browser window on the
-   blue. Each is labelled as an example in its caption, and its address ends
-   in .example. It first showed the three client projects of the Powerstar7
-   years; David took those off the site (old, and some have moved on).
+/* The hero's stage (David, 2026-11-28): the four example sites as cards
+   floating over the pixel field, one always in the centre. A card IS the
+   site, as a phone shows it (ExampleSite's phone view): no browser bar, no
+   address, no caption.
 
-   One clock: hero-pixels.js. Each time its field changes (every ~4.5s,
-   only while the hero is on screen, the tab is visible and the footer's
-   Animation switch is on) it sends `px:cycle` on the hero, and the next
-   example develops over the current one in dots (the site's own Bayer
-   steps, dz-in), while the field's bright pixels reshuffle around the
-   window ([data-px-stage]). The caption prints in dots as it changes.
+   - The centre card is always in full colour and on top.
+   - The three around it rest dimmed, dissolving into the field's dots on
+     their far side; hover or keyboard focus makes one whole and brings it
+     forward. That is CSS alone.
+   - With a mouse, every card drifts against the pointer by its own depth,
+     so the stack reads as layers. Without one, the cards drift slowly on
+     their own.
+   - The script snaps every card to the field's 5px cell, measured from the
+     hero's box, and tells the field which card to gather its bright pixels
+     around (`px:focus`, heard by hero-pixels.js).
 
-   With reduced motion, no JavaScript or the Animation switch off, nothing
-   arrives and the first example simply stands. The examples are HTML, so
-   the page fetches nothing for them.
-
-   The whole stage is one link, to the examples on the Work page. Its
-   accessible name is the visually hidden line; the window and caption
-   change, so they are aria-hidden rather than re-announced. */
+   Each card links to its row on the Examples page and is named in words;
+   the drawing inside is hidden from assistive technology. With reduced
+   motion, the footer's Animation switch off, or no JavaScript, the cards
+   stand still where the CSS puts them and still light up on hover. */
 import ExampleSite from './ExampleSite.astro';
-import { EXAMPLES, EXAMPLE_KEYS, EXAMPLE_META } from '../data/examples';
+import { EXAMPLES, EXAMPLE_KEYS } from '../data/examples';
 import { useTranslations, route, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -31,239 +30,208 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const caps = EXAMPLE_KEYS.map((k) => ({
-  host: EXAMPLE_META[k].host,
-  name: EXAMPLES[lang][k].type,
-  tag: t('examples.tag', { feature: EXAMPLES[lang][k].feature }),
-}));
-const first = caps[0];
+/* Where each example sits: the first in the centre, the rest around it. */
+const SLOTS = ['centre', 'a', 'b', 'c'];
 ---
 
-<a class="stage" href={route('work', lang)} data-stage data-caps={JSON.stringify(caps)}>
-  <span class="visually-hidden">{t('home.stage.label')}</span>
-  <div class="stage__window" data-px-stage aria-hidden="true">
-    <div class="stage__bar">
-      <i></i><i></i><i></i>
-      <b class="stage__host" data-stage-host>{first.host}</b>
-    </div>
-    <div class="stage__shots">
-      {EXAMPLE_KEYS.map((k, i) => <ExampleSite name={k} lang={lang} class={i === 0 ? 'stage__shot is-on' : 'stage__shot'} />)}
-    </div>
-    <div class="stage__cap">
-      <span class="stage__text" data-stage-text>
-        <b class="stage__name">{first.name}</b>
-        <span class="stage__tag">{first.tag}</span>
-      </span>
-      <span class="stage__go">&rarr;</span>
-    </div>
-  </div>
-</a>
+<div class="stage" data-stage>
+  {
+    EXAMPLE_KEYS.map((k, i) => (
+      <a
+        class={`stage__card stage__card--${SLOTS[i]}`}
+        href={`${route('work', lang)}#${k}`}
+        data-stage-card
+        data-px-stage={i === 0 ? '' : undefined}
+      >
+        <span class="visually-hidden">{t('home.stage.card', { type: EXAMPLES[lang][k].type })}</span>
+        <ExampleSite
+          name={k}
+          lang={lang}
+          view="phone"
+          eager={i === 0}
+          sizes={i === 0 ? undefined : '(max-width: 60rem) 36vw, 180px'}
+        />
+      </a>
+    ))
+  }
+</div>
 
 <script is:inline>
   (function () {
-    var st = document.querySelector('[data-stage]');
-    var hero = st && st.closest('.hero');
-    if (!hero) return;
-    var shots = st.querySelectorAll('.stage__shot');
-    var host = st.querySelector('[data-stage-host]');
-    var text = st.querySelector('[data-stage-text]');
-    var caps;
-    try { caps = JSON.parse(st.getAttribute('data-caps')); } catch (e) { return; }
-    if (!caps || shots.length < 2) return;
-    var at = 0;
-    var swap = 0;
+    var stage = document.querySelector('[data-stage]');
+    if (!stage) return;
+    var hero = stage.closest('.hero') || stage;
+    var cards = Array.prototype.slice.call(stage.querySelectorAll('[data-stage-card]'));
+    var centre = cards[0];
+    var root = document.documentElement;
+    var CELL = 5;
 
-    // Restart a one-shot dot print (global.css .print-now): off, a layout
-    // read, on again, so the browser sees two changes.
-    var reprint = function (el) {
-      el.classList.remove('print-now');
-      void el.offsetWidth;
-      el.classList.add('print-now');
+    /* Every card on the field's grid: its left and top on a multiple of
+       5px from the hero's own corner (where the field starts), its width
+       on a multiple of 20px, so its 4:5 height lands on the grid too. */
+    var snap = function () {
+      cards.forEach(function (c) { c.style.left = c.style.top = c.style.width = ''; });
+      var h = hero.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      if (!s.width) return;
+      var ox = s.left - h.left, oy = s.top - h.top;
+      var boxes = cards.map(function (c) { return { l: c.offsetLeft, t: c.offsetTop, w: c.offsetWidth }; });
+      cards.forEach(function (c, i) {
+        var b = boxes[i];
+        if (!b.w) return;
+        c.style.width = Math.max(20, Math.round(b.w / 20) * 20) + 'px';
+        c.style.left = Math.round((ox + b.l) / CELL) * CELL - ox + 'px';
+        c.style.top = Math.round((oy + b.t) / CELL) * CELL - oy + 'px';
+      });
     };
+    snap();
+    if (window.ResizeObserver) new ResizeObserver(snap).observe(stage);
+    else window.addEventListener('resize', snap);
 
-    hero.addEventListener('px:cycle', function () {
-      var prev = shots[at];
-      at = (at + 1) % shots.length;
-      var next = shots[at];
-      var c = caps[at];
+    /* The field's bright pixels follow the card being looked at, and go
+       back to the centre card after. */
+    var aim = function (el) {
+      if (window.CustomEvent) hero.dispatchEvent(new CustomEvent('px:focus', { detail: { el: el } }));
+    };
+    cards.slice(1).forEach(function (c) {
+      c.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') aim(c); });
+      c.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') aim(centre); });
+      c.addEventListener('focus', function () { aim(c); });
+      c.addEventListener('blur', function () { aim(centre); });
+    });
 
-      // A change still running ends now, so two never overlap: the one that
-      // was developing becomes the one at rest, and every other is cleared.
-      clearTimeout(swap);
-      for (var i = 0; i < shots.length; i++) if (shots[i] !== prev) shots[i].classList.remove('is-on', 'is-in');
-      prev.classList.remove('is-in');
-      prev.classList.add('is-on');
-
-      next.classList.add('is-in');
-      host.textContent = c.host;
-      text.innerHTML = '';
-      var name = document.createElement('b');
-      name.className = 'stage__name';
-      name.textContent = c.name;
-      var tag = document.createElement('span');
-      tag.className = 'stage__tag';
-      tag.textContent = c.tag;
-      text.appendChild(name);
-      text.appendChild(tag);
-      reprint(text);
-
-      // The develop runs 700ms (CSS); then the new site is the one at rest.
-      swap = setTimeout(function () {
-        prev.classList.remove('is-on');
-        next.classList.remove('is-in');
-        next.classList.add('is-on');
-      }, 760);
+    /* Mouse only: the cards drift against the pointer, each by its depth.
+       Not with reduced motion or the footer's Animation switch off. */
+    var mm = window.matchMedia;
+    if (!mm || !mm('(hover: hover) and (pointer: fine)').matches) return;
+    var still = function () {
+      return root.classList.contains('motion-off') || mm('(prefers-reduced-motion: reduce)').matches;
+    };
+    var queued = 0, mx = 0, my = 0;
+    var put = function () {
+      queued = 0;
+      stage.style.setProperty('--mx', mx.toFixed(3));
+      stage.style.setProperty('--my', my.toFixed(3));
+    };
+    hero.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || still()) return;
+      var r = hero.getBoundingClientRect();
+      mx = (e.clientX - r.left) / r.width - 0.5;
+      my = (e.clientY - r.top) / r.height - 0.5;
+      if (!queued) queued = requestAnimationFrame(put);
+    });
+    hero.addEventListener('pointerleave', function () {
+      mx = my = 0;
+      if (!queued) queued = requestAnimationFrame(put);
     });
   })();
 </script>
 
 <style>
-  /* The window is a light browser on the blue in both themes, so its colours
-     are its own: ink on white, measured 15:1 (name) and 6.6:1 (host, tag). */
+  /* The stage fills the hero's right half; the cards are placed in it by
+     fractions of its box (--x, --y, --w), then snapped by the script. */
   .stage {
-    --stage-ink: #1b1b1b;
-    --stage-muted: #5c5c5c;
-    --stage-line: #e3e6ec;
-
-    display: block;
-    inline-size: min(100%, 34rem);
-    color: var(--stage-ink);
-    text-decoration: none;
-    border-radius: 8px;
-  }
-
-  .stage:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 5px;
-  }
-
-  .stage__window {
-    display: block;
-    overflow: clip;
-    border-radius: 8px;
-    background: #fff;
-    box-shadow:
-      0 2px 6px rgb(6 25 70 / 0.18),
-      0 40px 80px -40px rgb(6 25 70 / 0.65);
-    transform: translateY(0);
-    transition:
-      transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
-      box-shadow 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  .stage__bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0.55rem 0.8rem;
-    border-block-end: 1px solid var(--stage-line);
-    font-size: var(--t-micro);
-    color: var(--stage-muted);
-  }
-
-  .stage__bar i {
-    inline-size: 7px;
-    block-size: 7px;
-    border-radius: 50%;
-    background: #d3d7de;
-  }
-
-  .stage__host {
-    margin-inline-start: 6px;
-    font-weight: var(--weight-text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* The examples, stacked; the one at rest shows, the next develops over
-     it. Each is a 16:10 frame (ExampleSite's own box). */
-  .stage__shots {
     position: relative;
-    display: block;
-    aspect-ratio: 16 / 10;
-    background: #f1f3f6;
+    inline-size: 100%;
+    block-size: 100%;
+    --mx: 0;
+    --my: 0;
   }
 
-  .stage__shots > :global(.stage__shot) {
+  .stage__card {
     position: absolute;
-    inset: 0;
-    opacity: 0;
+    inset-inline-start: var(--x);
+    inset-block-start: var(--y);
+    inline-size: var(--w);
+    z-index: var(--z, 1);
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    /* The pointer's drift, then the lift of the card being looked at. */
+    transform:
+      translate3d(calc(var(--mx) * var(--depth) * -1px), calc(var(--my) * var(--depth) * -1px), 0)
+      scale(var(--lift, 1));
+    transition:
+      transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      filter 240ms var(--ease);
   }
 
-  .stage__shots > :global(.stage__shot.is-on) {
-    opacity: 1;
-    z-index: 1;
+  .stage__card:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
   }
 
-  /* The next site develops in 5px dots (a 4-cell Bayer tile at 20px, the
-     field's own cell size), seventeen steps over 700ms. */
-  .stage__shots > :global(.stage__shot.is-in) {
-    opacity: 1;
-    z-index: 2;
-    -webkit-mask-size: 20px 20px;
-    mask-size: 20px 20px;
-    animation: dz-in 700ms linear both;
+  /* The centre: always whole, always on top of the cards at rest. */
+  .stage__card--centre {
+    --x: 27%;
+    --y: 19%;
+    --w: 46%;
+    --z: 3;
+    --depth: 8;
+    box-shadow: 0 30px 60px -28px rgb(3 24 66 / 0.75), 0 2px 10px rgb(3 24 66 / 0.25);
   }
 
-  .stage__cap {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.8rem 1rem 0.9rem;
-    border-block-start: 1px solid var(--stage-line);
+  /* Around it: upper left, right, lower left, each under its edge. */
+  .stage__card--a { --x: 3%; --y: 6%; --w: 32%; --z: 1; --depth: 26; }
+  .stage__card--b { --x: 65%; --y: 27%; --w: 32%; --z: 2; --depth: 18; }
+  .stage__card--c { --x: 8%; --y: 55%; --w: 30%; --z: 2; --depth: 34; }
+
+  /* At rest the outer cards are dimmed, and each dissolves into the field
+     on the side away from the centre: whole near it, thinning to dots the
+     size of the field's own pixels (the two masks add up, so where the
+     gradient has faded only the dots are left). */
+  .stage__card:not(.stage__card--centre) {
+    filter: saturate(0.5) brightness(0.8);
+    -webkit-mask-image: var(--dz-8), linear-gradient(var(--away), #000 30%, transparent 92%);
+    mask-image: var(--dz-8), linear-gradient(var(--away), #000 30%, transparent 92%);
+    -webkit-mask-size: 20px 20px, 100% 100%;
+    mask-size: 20px 20px, 100% 100%;
   }
 
-  .stage__text {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 0.75rem;
-    row-gap: 0.15rem;
-    min-inline-size: 0;
+  .stage__card--a { --away: to top left; }
+  .stage__card--b { --away: to right; }
+  .stage__card--c { --away: to bottom left; }
+
+  /* Looked at: whole, in colour, in front. */
+  .stage__card:not(.stage__card--centre):is(:hover, :focus-visible) {
+    --z: 5;
+    --lift: 1.04;
+    filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    box-shadow: 0 30px 60px -28px rgb(3 24 66 / 0.75);
   }
 
-  .stage__text.print-now {
-    --print-dur: 420ms;
-  }
-
-  .stage :global(.stage__name) {
-    font-size: 1rem;
-    font-weight: var(--weight-medium);
-    letter-spacing: -0.01em;
-  }
-
-  .stage :global(.stage__tag) {
-    font-size: var(--t-micro);
-    color: var(--stage-muted);
-  }
-
-  .stage__go {
-    flex: none;
-    color: var(--blue-fn);
-    font-weight: var(--weight-medium);
-    transition: transform 220ms var(--ease);
-  }
-
-  @media (hover: hover) {
-    .stage:hover .stage__window {
-      transform: translateY(-4px);
-      box-shadow:
-        0 4px 10px rgb(6 25 70 / 0.2),
-        0 48px 90px -40px rgb(6 25 70 / 0.75);
+  @media (prefers-reduced-motion: no-preference) {
+    /* No mouse: a slow drift of their own, out of step with each other. */
+    @media not ((hover: hover) and (pointer: fine)) {
+      .stage__card { animation: stage-drift 8s ease-in-out infinite alternate; }
+      .stage__card--a { animation-duration: 7s; animation-delay: -2s; }
+      .stage__card--b { animation-duration: 9s; animation-delay: -5s; }
+      .stage__card--c { animation-duration: 7.5s; animation-delay: -1s; }
     }
-
-    .stage:hover .stage__go { transform: translateX(4px); }
   }
 
-  .stage:focus-visible .stage__go { transform: translateX(4px); }
+  @keyframes stage-drift {
+    from { translate: 0 -4px; }
+    to { translate: 0 4px; }
+  }
 
-  .stage:active .stage__window { transform: translateY(-2px); }
+  /* Stacked hero: the stage is a block of its own under the buttons. */
+  @media (max-width: 60rem) {
+    .stage {
+      max-inline-size: 34rem;
+      margin-inline: auto;
+      block-size: auto;
+      aspect-ratio: 1 / 0.92;
+    }
+  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .stage__window,
-    .stage:hover .stage__window,
-    .stage:active .stage__window { transform: none; }
+  /* Phones: a larger centre card and two around it. */
+  @media (max-width: 39.99rem) {
+    .stage { aspect-ratio: 1 / 0.98; }
+    .stage__card--centre { --x: 23%; --y: 13%; --w: 54%; }
+    .stage__card--a { --x: 1%; --y: 3%; --w: 36%; }
+    .stage__card--b { --x: 63%; --y: 40%; --w: 36%; }
+    .stage__card--c { display: none; }
   }
 </style>

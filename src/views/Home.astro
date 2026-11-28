@@ -109,8 +109,8 @@ const TOP_POSITION = [0, 50, 100];
             <a class="btn btn--quiet" href={route('pricing', lang)}>{t('home.cta.secondary')}</a>
           </div>
         </div>
-        {/* Where the drawings go. The motion is paused from the footer's
-            Animation switch (WCAG 2.2.2), not from a button here. */}
+        {/* The example sites, floating (HeroStage). Their motion stops from
+            the footer's Animation switch (WCAG 2.2.2), not a button here. */}
         <div class="hero__px">
           <HeroStage lang={lang} />
         </div>
@@ -344,9 +344,11 @@ const TOP_POSITION = [0, 50, 100];
     padding: clamp(3rem, 6vw, 5.5rem) clamp(1.75rem, 5vw, 5rem);
   }
 
+  /* Sized for a headline of seven or eight words in three lines of the
+     copy's two columns (it was 5.5rem for the three-word one). */
   .hero__h1 {
-    font-size: clamp(2.75rem, 6.4vw, 5.5rem);
-    line-height: 0.98;
+    font-size: clamp(2.5rem, 4.7vw, 4.1rem);
+    line-height: 1;
     letter-spacing: -0.045em;
     font-weight: 500;
     color: #fff;
@@ -376,16 +378,14 @@ const TOP_POSITION = [0, 50, 100];
     margin-block-start: 2rem;
   }
 
-  /* The stage: where the drawings sit. The field itself (HeroPixels)
-     covers the whole hero, under the copy. */
+  /* The stage: the hero's right half, edge to edge, where the example
+     sites float (HeroStage). The field itself (HeroPixels) covers the whole
+     hero, under the copy. */
   .hero__px {
     position: relative;
     z-index: 1;
-    display: grid;
-    place-items: center;
     grid-column: 3 / span 2;
-    align-self: center;
-    padding: clamp(2rem, 4vw, 3.5rem) clamp(1.75rem, 4vw, 4rem);
+    align-self: stretch;
     min-inline-size: 0;
   }
 
@@ -395,7 +395,7 @@ const TOP_POSITION = [0, 50, 100];
   @media (max-width: 60rem) {
     .hero { grid-template-columns: minmax(0, 1fr); min-block-size: 0; }
     .hero__copy, .hero__px { grid-column: 1; }
-    .hero__px { padding-block-start: 0; max-inline-size: 34rem; }
+    .hero__px { padding: 0 var(--s2) var(--s4); }
     .hero__light {
       background:
         radial-gradient(70% 40% at 8% 0%, rgb(255 255 255 / 0.1), transparent 70%),

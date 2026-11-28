@@ -1,12 +1,11 @@
 /* Hero pixels (HeroPixels.astro): one field of small square cells over a
    blue panel, under its content. Three ways to use it:
-   - frame (the home hero since 2026-11-27): the stage ([data-px-stage]) is
-     the window that shows the client sites (HeroStage.astro). Bright pixels
-     gather around its edges, a few blinking; every HOLD they dissolve into
-     a new scatter, and the field sends `px:cycle` on its panel so the
-     window shows the next site at the same moment. This is the stage's
-     only clock: when the field stops, the sites stop too.
-   - drawings (data-frames, the earlier hero): pixel drawings placed around
+   - frame (the home hero): the stage ([data-px-stage]) is the centre card
+     of the example sites (HeroStage.astro). Bright pixels gather around its
+     edges, a few blinking; every HOLD they dissolve into a new scatter.
+     HeroStage sends `px:focus` on the panel with the card being looked at,
+     and the pixels move to that card, then back.
+   - drawings (data-frames, the closing panel): pixel drawings placed on
      the stage, scattered and glitched, dissolving from one into the next.
    - corner (no stage): a cluster around data-focus that reshuffles.
    Every other cell rests at its own faint opacity, and a few light up at
@@ -207,8 +206,6 @@
       nx = F ? (f + 1) % F.length : 0; cycle++;
       next = place(nx, cycle);
       blink = []; moving = true; mt = 0;
-      // The stage changes with the field (HeroStage.astro listens).
-      if (framed && panel && window.CustomEvent) panel.dispatchEvent(new CustomEvent('px:cycle', { detail: { cycle: cycle } }));
     };
 
     var running = function () { return seen && !document.hidden && !dead && !root.classList.contains('motion-off'); };
@@ -308,6 +305,22 @@
       from = colour(); to = ink(); cm = 0;
       if (!running()) { cm = 1; draw(); }
     });
+    // Frame mode: gather around another element (HeroStage's hovered card),
+    // dissolving from the scatter that is there to one around the new box.
+    if (framed && panel) panel.addEventListener('px:focus', function (e) {
+      var el = e.detail && e.detail.el;
+      if (!el || el === stage || dead || !N) return;
+      var br = box.getBoundingClientRect(), sr = el.getBoundingClientRect();
+      if (!br.width || !sr.width) return;
+      stage = el;
+      var dp = W / br.width;
+      FC = Math.round((sr.width * dp) / cell); FR = Math.round((sr.height * dp) / cell);
+      ox = Math.round(((sr.left + sr.width / 2 - br.left) * dp) / cell - FC / 2);
+      oy = Math.round(((sr.top + sr.height / 2 - br.top) * dp) / cell - FR / 2);
+      go();
+      sync();
+    });
+
     if (mq && mq.addEventListener) mq.addEventListener('change', function () {
       if (!mq.matches) return;
       dead = true; sync(); draw();
