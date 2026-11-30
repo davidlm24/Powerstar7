@@ -23,6 +23,15 @@
 		"html_handling": "drop-trailing-slash",
 		"not_found_handling": "404-page"
 	},
+	// The live domain: www is the canonical host (Base.astro's canonical URLs),
+	// the apex redirects to it with a zone redirect rule. Both are Worker
+	// custom domains, so Cloudflare keeps their DNS records and certificates.
+	// The Astro adapter's generated dist/client/wrangler.json drops routes, so
+	// they are attached with: npx wrangler triggers deploy -c wrangler.jsonc
+	"routes": [
+		{ "pattern": "www.designactiv.com", "custom_domain": true },
+		{ "pattern": "designactiv.com", "custom_domain": true }
+	],
 	"observability": {
 		"enabled": true
 	}
