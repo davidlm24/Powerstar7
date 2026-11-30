@@ -7,9 +7,11 @@
    is, how we work, what we need from you, what you get. On the grid that is
    two rows: the service's pixel glyph and name in a title cell beside what
    it is, then how we work (two columns), what we need (one) and what you
-   get (one), with the link to the prices at the foot of that last cell, so
-   the order of ideas is the same as before. Each section's id is what a
-   home-page service cell links to (services#web and so on). */
+   get (one), with the service's price and the link to its row on the
+   Pricing page at the foot of that last cell (2026-11-28: the link used to
+   lead to the top of a page that did not price every service). Each
+   section's id is what a home-page service cell links to (services#web and
+   so on). */
 import Base from '../layouts/Base.astro';
 import Sheet from '../components/Sheet.astro';
 import PageTop from '../components/PageTop.astro';
@@ -17,7 +19,9 @@ import Pluses from '../components/Pluses.astro';
 import Faq from '../components/Faq.astro';
 import ClosingPanel from '../components/ClosingPanel.astro';
 import Glyph, { type GlyphName } from '../components/Glyph.astro';
+import Priced from '../components/Priced.astro';
 import { useTranslations, route, type Lang } from '../i18n/ui';
+import { PRICING } from '../data/pricing';
 
 interface Props {
   lang: Lang;
@@ -25,67 +29,82 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const eur = (amount: number) => `§${amount}§`;
 /* Written out rather than built with t(`svc.${key}.name` as any), so every
    key keeps its static check. The home cards carry only a short line per
    service; the full explanation lives here. */
 const services: {
   id: GlyphName;
   name: string;
-  what: [string, string];
+  what: string;
   how: string;
   need: string;
   get: string[];
+  /** The price in a few words (a §amount§ marker, drawn by Priced)... */
+  price: string;
+  /** ...and where on the Pricing page it is explained (#price-{to}). */
+  to: string;
 }[] = [
   {
     id: 'web',
     name: t('svc.web.name'),
-    what: [t('svc.web.what1'), t('svc.web.what2')],
+    what: t('svc.web.what1'),
     how: t('svc.web.how'),
     need: t('svc.web.need'),
-    get: [t('svc.web.g1'), t('svc.web.g2'), t('svc.web.g3'), t('svc.web.g4'), t('svc.web.g5'), t('svc.web.g6')],
+    get: [t('svc.web.g1'), t('svc.web.g2'), t('svc.web.g3'), t('svc.web.g4'), t('svc.web.g5')],
+    price: t('svc.web.price', { price: eur(PRICING.design) }),
+    to: 'web',
   },
   {
     id: 'brand',
     name: t('svc.brand.name'),
-    what: [t('svc.brand.what1'), t('svc.brand.what2')],
+    what: t('svc.brand.what1'),
     how: t('svc.brand.how'),
     need: t('svc.brand.need'),
     get: [t('svc.brand.g1'), t('svc.brand.g2'), t('svc.brand.g3'), t('svc.brand.g4')],
+    price: t('svc.brand.price', { price: eur(PRICING.addons.brand) }),
+    to: 'brand',
   },
   {
     id: 'seo',
     name: t('svc.seo.name'),
-    what: [t('svc.seo.what1'), t('svc.seo.what2')],
+    what: t('svc.seo.what1'),
     how: t('svc.seo.how'),
     need: t('svc.seo.need'),
     get: [t('svc.seo.g1'), t('svc.seo.g2'), t('svc.seo.g3'), t('svc.seo.g4'), t('svc.seo.g5')],
+    price: t('svc.seo.price'),
+    to: 'seo',
   },
   {
     id: 'email',
     name: t('svc.email.name'),
-    what: [t('svc.email.what1'), t('svc.email.what2')],
+    what: t('svc.email.what1'),
     how: t('svc.email.how'),
     need: t('svc.email.need'),
     get: [t('svc.email.g1'), t('svc.email.g2'), t('svc.email.g3'), t('svc.email.g4')],
+    price: t('svc.email.price', { price: eur(PRICING.addons.email) }),
+    to: 'email',
   },
   {
     id: 'hosting',
     name: t('svc.hosting.name'),
-    what: [t('svc.hosting.what1'), t('svc.hosting.what2')],
+    what: t('svc.hosting.what1'),
     how: t('svc.hosting.how'),
     need: t('svc.hosting.need'),
-    get: [t('svc.hosting.g1'), t('svc.hosting.g2'), t('svc.hosting.g3'), t('svc.hosting.g4'), t('svc.hosting.g5'), t('svc.hosting.g6')],
+    get: [t('svc.hosting.g1'), t('svc.hosting.g2'), t('svc.hosting.g3'), t('svc.hosting.g4'), t('svc.hosting.g5')],
+    price: t('svc.hosting.price', { price: eur(PRICING.care) }),
+    to: 'care',
   },
 ];
 
-/* The questions about working with us: how long, what we need, editing it
-   yourself, and what accessible means. The ones about money, leaving and a
-   language that costs extra moved to the Pricing page. */
+/* The questions about working with us: how long, what to have ready,
+   updating it yourself, and replacing a site you already have. The ones
+   about money, leaving and a second language are on the Pricing page. */
 const faqs = [
   { q: t('services.faq.q1'), a: t('services.faq.a1') },
   { q: t('services.faq.q2'), a: t('services.faq.a2') },
   { q: t('services.faq.q3'), a: t('services.faq.a3') },
-  { q: t('services.faq.q6'), a: t('services.faq.a6') },
+  { q: t('services.faq.q4'), a: t('services.faq.a4') },
 ];
 
 /* The "+" marks: the first row of each service is two halves (title and
@@ -111,8 +130,7 @@ const END = [0, 50, 75, 100];
 
             <div class="cell cell--lead span-2 svc">
               <h3 class="visually-hidden">{t('services.what.h')}</h3>
-              <p class="head__lead">{s.what[0]}</p>
-              <p class="svc__p">{s.what[1]}</p>
+              <p class="head__lead">{s.what}</p>
             </div>
 
             <div class="cell span-2 svc">
@@ -130,8 +148,15 @@ const END = [0, 50, 75, 100];
               <ul class="svc__get">
                 {s.get.map((item) => <li>{item}</li>)}
               </ul>
-              <a class="head__more svc__price" href={`${route('pricing', lang)}#pricing`}>
-                {t('services.price.link')} <span aria-hidden="true">&rarr;</span>
+              {/* What it costs, in a few words, and the way to the full price. */}
+              <a class="svc__price" href={`${route('pricing', lang)}#price-${s.to}`}>
+                <span class="svc__price-v">
+                  <Priced text={s.price} lang={lang} />
+                </span>
+                <span class="head__more">
+                  {t('services.price.link')}
+                  <span class="visually-hidden"> — {s.name}</span> <span aria-hidden="true">&rarr;</span>
+                </span>
               </a>
             </div>
           </div>
@@ -239,8 +264,23 @@ const END = [0, 50, 75, 100];
   }
 
   .svc__price {
+    display: grid;
+    gap: 0.15rem;
     margin-block-start: auto;
     padding-block-start: 1.25rem;
     font-size: var(--t-small);
+    text-decoration: none;
+  }
+
+  .svc__price-v {
+    font-size: var(--t-body);
+    font-weight: var(--weight-heading);
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+
+  .svc__price:hover .head__more {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 </style>

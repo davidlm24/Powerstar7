@@ -1,0 +1,178 @@
+---
+/* The logos of the four example businesses (src/data/examples.ts). They are
+   as made up as the businesses: a small drawn mark and a set wordmark each,
+   so an example site carries a logo the way a real one does, not a name
+   typed in the body font.
+
+     - Studio Maré: an arch with a wave across it (maré is the tide);
+     - Osteria Lume: a flame in a ring (lume is a light);
+     - Clara Dental: a disc with a quarter cut away and a dot, a C of sorts;
+     - Reis Prado Advogados: an RP monogram in a square frame.
+
+   Lengths are multiples of --u, set by ExampleSite on the frame, so a logo
+   scales with its site. Colours come from the site: currentColor for the
+   wordmark, --ex-accent for the mark. Decorative, like the rest of the
+   drawing (the frame is aria-hidden). */
+import type { ExampleKey } from '../data/examples';
+
+interface Props {
+  name: ExampleKey;
+}
+
+const { name } = Astro.props;
+---
+
+{
+  name === 'salon' && (
+    <span class="lg lg--salon">
+      <svg class="lg__mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <path d="M4 22V11a8 8 0 0 1 16 0v11" />
+        <path d="M4 16.5c2.7-2.2 5.3 2.2 8 0s5.3-2.2 8 0" />
+      </svg>
+      <span class="lg__words">
+        <i class="lg__small">Studio</i>
+        <b class="lg__name">Maré</b>
+      </span>
+    </span>
+  )
+}
+{
+  name === 'restaurant' && (
+    <span class="lg lg--restaurant">
+      <svg class="lg__mark" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10.8" fill="none" stroke="currentColor" stroke-width="1.2" />
+        <path
+          fill="currentColor"
+          d="M12.3 5.2c2.5 2.9 3.9 4.9 3.9 7.2a4.2 4.2 0 0 1-8.4 0c0-1.6.8-2.8 1.9-4 .2 1.2.8 1.9 1.6 2.1 0-2 .3-3.6 1-5.3z"
+        />
+      </svg>
+      <span class="lg__words">
+        <i class="lg__small">Osteria</i>
+        <b class="lg__name">Lume</b>
+      </span>
+    </span>
+  )
+}
+{
+  name === 'dental' && (
+    <span class="lg lg--dental">
+      <svg class="lg__mark" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 2.5a9.5 9.5 0 1 0 9.5 9.5H12z" />
+        <circle cx="18" cy="6" r="3" fill="currentColor" fill-opacity="0.45" />
+      </svg>
+      <span class="lg__words">
+        <b class="lg__name">clara</b>
+        <i class="lg__small">dental</i>
+      </span>
+    </span>
+  )
+}
+{
+  name === 'law' && (
+    <span class="lg lg--law">
+      <span class="lg__mono">RP</span>
+      <span class="lg__words">
+        <b class="lg__name">Reis Prado</b>
+        <i class="lg__small">Advogados</i>
+      </span>
+    </span>
+  )
+}
+
+<style>
+  .lg {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(1 * var(--u));
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  .lg i,
+  .lg b { font-style: normal; font-weight: 400; }
+
+  .lg__mark {
+    flex: none;
+    inline-size: calc(3.4 * var(--u));
+    block-size: calc(3.4 * var(--u));
+    color: var(--ex-accent);
+  }
+
+  .lg__words { display: grid; }
+
+  /* Studio Maré: the small word spaced out above the name in the serif. */
+  .lg--salon .lg__words { gap: calc(0.25 * var(--u)); }
+
+  .lg--salon .lg__small,
+  .lg--restaurant .lg__small {
+    font-size: calc(0.92 * var(--u));
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  .lg--salon .lg__name,
+  .lg--restaurant .lg__name {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 500;
+    font-size: calc(2.3 * var(--u));
+    letter-spacing: -0.01em;
+  }
+
+  /* Osteria Lume: mark, then the two words side by side on one line. */
+  .lg--restaurant { gap: calc(1.1 * var(--u)); }
+
+  .lg--restaurant .lg__words {
+    grid-auto-flow: column;
+    align-items: baseline;
+    gap: calc(0.9 * var(--u));
+  }
+
+  .lg--restaurant .lg__name { font-size: calc(2.6 * var(--u)); }
+
+  /* Clara Dental: lowercase, heavy then light, on one line. */
+  .lg--dental { gap: calc(0.8 * var(--u)); }
+  .lg--dental .lg__mark { inline-size: calc(2.9 * var(--u)); block-size: calc(2.9 * var(--u)); }
+
+  .lg--dental .lg__words {
+    grid-auto-flow: column;
+    align-items: baseline;
+    gap: calc(0.45 * var(--u));
+    font-size: calc(2.2 * var(--u));
+    letter-spacing: -0.03em;
+  }
+
+  .lg--dental .lg__name { font-weight: 700; }
+  .lg--dental .lg__small { font-weight: 300; }
+
+  /* Reis Prado: a monogram in a frame, the name spaced out in the serif. */
+  .lg--law { gap: calc(1.2 * var(--u)); }
+
+  .lg__mono {
+    display: grid;
+    place-items: center;
+    inline-size: calc(3.6 * var(--u));
+    block-size: calc(3.6 * var(--u));
+    border: max(1px, calc(0.14 * var(--u))) solid currentColor;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: calc(1.55 * var(--u));
+    letter-spacing: 0.04em;
+  }
+
+  .lg--law .lg__words { gap: calc(0.45 * var(--u)); }
+
+  .lg--law .lg__name {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: calc(1.6 * var(--u));
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .lg--law .lg__small {
+    font-size: calc(0.9 * var(--u));
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+</style>

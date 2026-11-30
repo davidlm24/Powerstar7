@@ -1,0 +1,549 @@
+---
+/* A website as a wireframe, alive (David, 2026-11-30): the hero's two
+   cards. The same page drawn twice, as a computer shows it and as a phone
+   does, in blocks and lines of very light tints of the site's blue: a bar,
+   a headline and a picture, a row of cards, a band, a footer. No business,
+   no words, no photograph: it stands for "your site, on both".
+
+   It moves the way a visitor would move it. On the desktop page a cursor
+   comes to the button and presses it, the page scrolls to the cards (one
+   lifts under the cursor), scrolls on to the band, and returns to the top.
+   The phone page scrolls the same way under a finger's touch. One loop of
+   14 seconds, the phone a beat behind. All of it is CSS, so reduced motion
+   and the footer's Animation switch stop it (global.css) and leave the top
+   of the page, still.
+
+   Lengths are multiples of --u, a fraction of the card's width (the frame
+   is the size container): 1cqw on the desktop page, 100cqw / 39 on the
+   phone, so both scale with their cards. Decorative: aria-hidden. */
+
+interface Props {
+  view?: 'desktop' | 'phone';
+}
+
+const { view = 'desktop' } = Astro.props;
+const phone = view === 'phone';
+---
+
+<span class:list={['wire', `wire--${view}`]} aria-hidden="true">
+  <span class="wire__bar">
+    <i class="wire__logo"></i>
+    {
+      phone ? (
+        <span class="wire__burger">
+          <i />
+          <i />
+        </span>
+      ) : (
+        <span class="wire__nav">
+          <i />
+          <i />
+          <i />
+          <i class="wire__navbtn" />
+        </span>
+      )
+    }
+  </span>
+
+  <span class="wire__view">
+    <span class="wire__page">
+      {/* 1: the headline, its lines and buttons, a picture. */}
+      <span class="wire__hero">
+        <span class="wire__copy">
+          <i class="wire__eyebrow" />
+          <i class="wire__h" />
+          <i class="wire__h wire__h--short" />
+          <i class="wire__line" />
+          <i class="wire__line" />
+          <i class="wire__line wire__line--short" />
+          <span class="wire__btns">
+            <i class="wire__btn wire__btn--main" />
+            <i class="wire__btn" />
+          </span>
+        </span>
+        <i class="wire__img wire__img--hero" />
+      </span>
+
+      {/* 2: a row of three cards (a column of them on the phone). */}
+      <span class="wire__cards">
+        <i class="wire__title" />
+        <span class="wire__row">
+          {[0, 1, 2].map((n) => (
+            <span class:list={['wire__card', n === 1 && 'wire__card--pick']}>
+              <i class="wire__img" />
+              <i class="wire__sub" />
+              <i class="wire__line" />
+              <i class="wire__line wire__line--short" />
+            </span>
+          ))}
+        </span>
+      </span>
+
+      {/* 3: a band with a picture and a short list. */}
+      <span class="wire__band">
+        <i class="wire__img" />
+        <span class="wire__list">
+          <i class="wire__title" />
+          {[0, 1, 2].map(() => (
+            <span class="wire__item">
+              <i class="wire__tick" />
+              <i class="wire__line" />
+            </span>
+          ))}
+          <i class="wire__btn wire__btn--main" />
+        </span>
+      </span>
+
+      {/* 4: the footer. */}
+      <span class="wire__foot">
+        <i class="wire__logo" />
+        <span class="wire__cols">
+          <i />
+          <i />
+          <i />
+        </span>
+      </span>
+    </span>
+  </span>
+
+  {phone ? <i class="wire__touch" /> : <i class="wire__cursor" />}
+</span>
+
+<style>
+  .wire {
+    /* Very light tints of the site's blue, lightest to strongest. */
+    --w-bg: #f6f9ff;
+    --w-1: #e8f0ff;
+    --w-2: #d6e4ff;
+    --w-line: #c7d9fc;
+    --w-edge: #b6cdfb;
+    --w-ink: #94b8f9;
+    --w-btn: #6a9ff7;
+    --w-btn-down: #4a86ee;
+    --w-point: #3b79e6;
+
+    --u: 1cqw;
+    --pad: calc(5 * var(--u));
+    /* How tall the bar is, and how far the page scrolls at each stop. */
+    --bar: calc(7 * var(--u));
+    --s1: calc(40 * var(--u));
+    --s2: calc(81 * var(--u));
+
+    container-type: inline-size;
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--w-bg);
+  }
+
+  .wire--phone {
+    --u: calc(100cqw / 39);
+    --pad: calc(3 * var(--u));
+    --bar: calc(7 * var(--u));
+    --s1: calc(49 * var(--u));
+    --s2: calc(100 * var(--u));
+    aspect-ratio: 1 / 2;
+  }
+
+  .wire span,
+  .wire i { display: block; }
+
+  /* --- The bar: it stays while the page scrolls under it ------------------ */
+  .wire__bar {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 2;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    block-size: var(--bar);
+    padding-inline: var(--pad);
+    background: var(--w-bg);
+    border-block-end: max(1px, calc(0.14 * var(--u))) solid var(--w-1);
+  }
+
+  .wire__logo {
+    inline-size: calc(11 * var(--u));
+    block-size: calc(2.2 * var(--u));
+    border-radius: calc(0.5 * var(--u));
+    background: var(--w-ink);
+  }
+
+  .wire__nav {
+    display: flex !important;
+    align-items: center;
+    gap: calc(2.4 * var(--u));
+  }
+
+  .wire__nav i {
+    inline-size: calc(6 * var(--u));
+    block-size: calc(1.1 * var(--u));
+    border-radius: 99cqw;
+    background: var(--w-line);
+  }
+
+  .wire__nav .wire__navbtn {
+    inline-size: calc(8.5 * var(--u));
+    block-size: calc(3 * var(--u));
+    background: var(--w-btn);
+  }
+
+  .wire__burger {
+    display: grid !important;
+    gap: calc(0.7 * var(--u));
+    inline-size: calc(3 * var(--u));
+  }
+
+  .wire__burger i {
+    block-size: max(1px, calc(0.36 * var(--u)));
+    background: var(--w-ink);
+  }
+
+  /* --- The page ------------------------------------------------------------ */
+  .wire__view {
+    position: absolute;
+    inset: var(--bar) 0 0 0;
+    overflow: hidden;
+  }
+
+  .wire__page {
+    display: grid !important;
+    will-change: transform;
+  }
+
+  /* Shared pieces. */
+  .wire__img {
+    border-radius: calc(1 * var(--u));
+    /* A picture's place: a tinted box crossed corner to corner. */
+    background:
+      linear-gradient(to top right, transparent calc(50% - 0.6px), var(--w-edge) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px)),
+      linear-gradient(to bottom right, transparent calc(50% - 0.6px), var(--w-edge) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px)),
+      var(--w-2);
+  }
+
+  .wire__line {
+    block-size: calc(1.1 * var(--u));
+    border-radius: 99cqw;
+    background: var(--w-line);
+  }
+
+  .wire__line--short { inline-size: 62%; }
+
+  .wire__title,
+  .wire__sub {
+    border-radius: calc(0.5 * var(--u));
+    background: var(--w-ink);
+  }
+
+  .wire__title {
+    inline-size: calc(26 * var(--u));
+    block-size: calc(2.4 * var(--u));
+  }
+
+  .wire__sub {
+    inline-size: 70%;
+    block-size: calc(1.6 * var(--u));
+  }
+
+  .wire__btn {
+    inline-size: calc(11 * var(--u));
+    block-size: calc(4.2 * var(--u));
+    border-radius: 99cqw;
+    border: max(1px, calc(0.2 * var(--u))) solid var(--w-edge);
+  }
+
+  .wire__btn--main {
+    inline-size: calc(13.5 * var(--u));
+    border-color: transparent;
+    background: var(--w-btn);
+  }
+
+  /* 1: headline and picture. */
+  .wire__hero {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: calc(5 * var(--u));
+    block-size: calc(46 * var(--u));
+    padding: 0 var(--pad);
+  }
+
+  .wire__copy {
+    display: grid !important;
+    justify-items: start;
+    gap: calc(1.3 * var(--u));
+  }
+
+  .wire__copy .wire__line { inline-size: 92%; }
+  .wire__copy .wire__line--short { inline-size: 58%; }
+
+  .wire__eyebrow {
+    inline-size: calc(12 * var(--u));
+    block-size: calc(1.2 * var(--u));
+    border-radius: 99cqw;
+    background: var(--w-btn);
+    opacity: 0.6;
+  }
+
+  .wire__h {
+    inline-size: 100%;
+    block-size: calc(3.8 * var(--u));
+    border-radius: calc(0.7 * var(--u));
+    background: var(--w-ink);
+  }
+
+  .wire__h--short {
+    inline-size: 70%;
+    margin-block-end: calc(1 * var(--u));
+  }
+
+  .wire__btns {
+    display: flex !important;
+    gap: calc(1.4 * var(--u));
+    margin-block-start: calc(1.4 * var(--u));
+  }
+
+  /* The picture comes first on both: on the desktop page that puts it on
+     the left, under the phone card, and leaves the headline and the button
+     the cursor presses in the open. */
+  .wire__img--hero {
+    order: -1;
+    block-size: calc(34 * var(--u));
+  }
+
+  /* 2: the cards. */
+  .wire__cards {
+    display: grid !important;
+    align-content: start;
+    gap: calc(3 * var(--u));
+    block-size: calc(41 * var(--u));
+    padding: calc(4 * var(--u)) var(--pad) 0;
+  }
+
+  .wire__row {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(3 * var(--u));
+  }
+
+  .wire__card {
+    display: grid !important;
+    gap: calc(1.2 * var(--u));
+    padding: calc(1.6 * var(--u));
+    border-radius: calc(1.4 * var(--u));
+    background: var(--w-1);
+  }
+
+  .wire__card .wire__img {
+    block-size: calc(12 * var(--u));
+    margin-block-end: calc(0.6 * var(--u));
+  }
+
+  /* 3: the band. */
+  .wire__band {
+    display: grid !important;
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+    gap: calc(5 * var(--u));
+    block-size: calc(38 * var(--u));
+    padding: 0 var(--pad);
+    background: var(--w-1);
+  }
+
+  .wire__band .wire__img {
+    block-size: calc(26 * var(--u));
+    background-color: var(--w-bg);
+  }
+
+  .wire__list {
+    display: grid !important;
+    justify-items: start;
+    gap: calc(1.8 * var(--u));
+  }
+
+  .wire__item {
+    display: flex !important;
+    align-items: center;
+    gap: calc(1.4 * var(--u));
+    inline-size: 100%;
+  }
+
+  .wire__tick {
+    flex: none;
+    inline-size: calc(1.8 * var(--u));
+    block-size: calc(1.8 * var(--u));
+    border-radius: calc(0.4 * var(--u));
+    background: var(--w-btn);
+    opacity: 0.7;
+  }
+
+  .wire__item .wire__line { flex: 1; }
+  .wire__list .wire__btn { margin-block-start: calc(0.8 * var(--u)); }
+
+  /* 4: the footer. */
+  .wire__foot {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    block-size: calc(11.5 * var(--u));
+    padding: 0 var(--pad);
+  }
+
+  .wire__cols {
+    display: flex !important;
+    gap: calc(3 * var(--u));
+  }
+
+  .wire__cols i {
+    inline-size: calc(9 * var(--u));
+    block-size: calc(1.1 * var(--u));
+    border-radius: 99cqw;
+    background: var(--w-line);
+  }
+
+  /* --- The phone: one column ------------------------------------------------ */
+  .wire--phone .wire__hero {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: calc(3 * var(--u));
+    block-size: calc(56 * var(--u));
+    padding-block-start: calc(3 * var(--u));
+  }
+
+  .wire--phone .wire__img--hero { block-size: calc(20 * var(--u)); }
+
+  .wire--phone .wire__btn { block-size: calc(4.6 * var(--u)); }
+
+  .wire--phone .wire__cards {
+    block-size: calc(57 * var(--u));
+    padding-block-start: calc(2 * var(--u));
+  }
+
+  .wire--phone .wire__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(2.4 * var(--u));
+  }
+
+  .wire--phone .wire__card:nth-child(3) { display: none !important; }
+  .wire--phone .wire__card .wire__img { block-size: calc(11 * var(--u)); }
+
+  .wire--phone .wire__band {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: calc(3 * var(--u));
+    block-size: calc(48 * var(--u));
+  }
+
+  .wire--phone .wire__band .wire__img { block-size: calc(14 * var(--u)); }
+  .wire--phone .wire__foot { block-size: calc(13.5 * var(--u)); }
+  .wire--phone .wire__cols i:nth-child(3) { display: none; }
+
+  /* --- The pointer and the finger ------------------------------------------- */
+  /* An arrow, at rest in the lower right corner of the page. */
+  .wire__cursor {
+    position: absolute;
+    z-index: 3;
+    inset-inline-start: calc(88 * var(--u));
+    inset-block-start: calc(50 * var(--u));
+    inline-size: calc(3.2 * var(--u));
+    block-size: calc(4.2 * var(--u));
+    background: var(--w-point);
+    clip-path: polygon(0 0, 0 82%, 26% 62%, 46% 100%, 62% 92%, 43% 56%, 78% 56%);
+    filter: drop-shadow(0 0 calc(0.3 * var(--u)) #fff);
+  }
+
+  /* A fingertip: there only while it drags the page. */
+  .wire__touch {
+    position: absolute;
+    z-index: 3;
+    inset-inline-start: calc(22 * var(--u));
+    inset-block-start: calc(54 * var(--u));
+    inline-size: calc(6 * var(--u));
+    block-size: calc(6 * var(--u));
+    border-radius: 50%;
+    background: var(--w-point);
+    opacity: 0;
+  }
+
+  /* --- The loop: 14 seconds ---------------------------------------------------
+     0-20% at the top (the cursor comes to the button and presses it);
+     20-30% scroll to the cards; 30-48% there (the middle card lifts);
+     48-58% scroll to the band; 58-80% there; 80-92% back to the top. */
+  @keyframes wire-scroll {
+    0%, 20% { transform: translateY(0); }
+    30%, 48% { transform: translateY(calc(-1 * var(--s1))); }
+    58%, 80% { transform: translateY(calc(-1 * var(--s2))); }
+    92%, 100% { transform: translateY(0); }
+  }
+
+  @keyframes wire-cursor {
+    0% { transform: translate(0, 0); }
+    9%, 12% { transform: translate(calc(-29 * var(--u)), calc(-8.5 * var(--u))); }
+    13% { transform: translate(calc(-29 * var(--u)), calc(-8.5 * var(--u))) scale(0.84); }
+    15%, 22% { transform: translate(calc(-29 * var(--u)), calc(-8.5 * var(--u))); }
+    34%, 46% { transform: translate(calc(-37 * var(--u)), calc(-16 * var(--u))); }
+    64%, 70% { transform: translate(calc(-33 * var(--u)), calc(-10 * var(--u))); }
+    71% { transform: translate(calc(-33 * var(--u)), calc(-10 * var(--u))) scale(0.84); }
+    73%, 80% { transform: translate(calc(-33 * var(--u)), calc(-10 * var(--u))); }
+    92%, 100% { transform: translate(0, 0); }
+  }
+
+  /* The first button answers the press. */
+  @keyframes wire-press {
+    0%, 12.5% { background: var(--w-btn); transform: none; }
+    13.5% { background: var(--w-btn-down); transform: scale(0.94); }
+    16%, 100% { background: var(--w-btn); transform: none; }
+  }
+
+  /* The band's button, pressed on the second stop. */
+  @keyframes wire-press-2 {
+    0%, 70.5% { background: var(--w-btn); transform: none; }
+    71.5% { background: var(--w-btn-down); transform: scale(0.94); }
+    74%, 100% { background: var(--w-btn); transform: none; }
+  }
+
+  /* The card under the cursor lifts. */
+  @keyframes wire-pick {
+    0%, 33% { background: var(--w-1); transform: none; }
+    36%, 46% { background: var(--w-2); transform: translateY(calc(-1 * var(--u))); }
+    49%, 100% { background: var(--w-1); transform: none; }
+  }
+
+  /* The finger shows, drags up with the page, lets go. Twice down, then
+     once the other way to bring the page back. */
+  @keyframes wire-touch {
+    0%, 19% { opacity: 0; transform: translateY(0); }
+    20.5% { opacity: 0.38; transform: translateY(0); }
+    29% { opacity: 0.38; transform: translateY(calc(-30 * var(--u))); }
+    30.5%, 47% { opacity: 0; transform: translateY(calc(-30 * var(--u))); }
+    47.1% { opacity: 0; transform: translateY(0); }
+    48.5% { opacity: 0.38; transform: translateY(0); }
+    57% { opacity: 0.38; transform: translateY(calc(-30 * var(--u))); }
+    58.5%, 79% { opacity: 0; transform: translateY(calc(-30 * var(--u))); }
+    80.5% { opacity: 0.38; transform: translateY(calc(-30 * var(--u))); }
+    91% { opacity: 0.38; transform: translateY(0); }
+    92.5%, 100% { opacity: 0; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wire__page { animation: wire-scroll 14s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+    .wire__cursor { animation: wire-cursor 14s cubic-bezier(0.5, 0, 0.2, 1) infinite; }
+    .wire--desktop .wire__hero .wire__btn--main { animation: wire-press 14s linear infinite; }
+    .wire--desktop .wire__band .wire__btn--main { animation: wire-press-2 14s linear infinite; }
+    .wire--desktop .wire__card--pick { animation: wire-pick 14s ease infinite; }
+    .wire__touch { animation: wire-touch 14s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+
+    /* The phone runs a beat behind the page. */
+    .wire--phone .wire__page,
+    .wire--phone .wire__touch { animation-delay: 700ms; }
+  }
+
+  /* Held still, the pointer is put away: an arrow that never moves says
+     nothing. */
+  @media (prefers-reduced-motion: reduce) {
+    .wire__cursor { display: none; }
+  }
+
+  :global(html.motion-off) .wire__cursor { display: none; }
+</style>

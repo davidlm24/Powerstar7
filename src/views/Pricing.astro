@@ -1,7 +1,9 @@
 ---
 /* Pricing (the 2026-11 redesign; trial on /lab/pricing-dark, rolled out
-   2026-11-26). One offer and the plan that follows it, then the extras and
-   the questions about money. Figures come from src/data/pricing.ts as
+   2026-11-26). One offer and the plan that follows it, then a price for
+   each of the five services (2026-11-28: every "price details" link on the
+   Services page lands on its own row or card here), and the questions
+   about money. Figures come from src/data/pricing.ts as
    §amount§ markers drawn by <Priced> (euros, with reais for the currency
    toggle), so a price changes in one place and a string never holds one.
 
@@ -28,24 +30,48 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const eur = (amount: number) => `§${amount}§`;
-const from = (amount: number) => `${t('services.pricing.from')} ${eur(amount)}`;
 
-const designIncludes = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => t(`services.design.i${n}` as 'services.design.i1'));
-const careIncludes = [1, 2, 3, 4, 5, 6].map((n) => t(`services.care.i${n}` as 'services.care.i1'));
+const designIncludes = [1, 2, 3, 4, 5].map((n) => t(`services.design.i${n}` as 'services.design.i1'));
+const careIncludes = [1, 2, 3, 4, 5].map((n) => t(`services.care.i${n}` as 'services.care.i1'));
 
-const addons = [
-  { name: t('services.addons.pages'), price: t('services.pricing.perPage', { price: eur(PRICING.addons.page) }) },
-  { name: t('services.addons.language'), price: from(PRICING.addons.language) },
-  { name: t('services.addons.identity'), price: from(PRICING.addons.identity) },
-  { name: t('services.addons.brand'), price: from(PRICING.addons.brand) },
-  { name: t('services.addons.email'), price: from(PRICING.addons.email) },
-  { name: t('services.addons.automation'), price: from(PRICING.addons.automation) },
+/* One row per service, named and ordered as on the Services page. `to` is
+   that page's section; `anchor` is what its price link points at. The web
+   and care rows have no anchor of their own: their links land on the two
+   cards above (#price-web, #price-care), which say more. */
+const rows: { to: string; anchor?: string; name: string; text: string }[] = [
+  {
+    to: 'web',
+    name: t('svc.web.name'),
+    text: t('pricing.row.web', {
+      design: eur(PRICING.design),
+      page: eur(PRICING.addons.page),
+      language: eur(PRICING.addons.language),
+    }),
+  },
+  {
+    to: 'brand',
+    anchor: 'price-brand',
+    name: t('svc.brand.name'),
+    text: t('pricing.row.brand', { identity: eur(PRICING.addons.identity), brand: eur(PRICING.addons.brand) }),
+  },
+  { to: 'seo', anchor: 'price-seo', name: t('svc.seo.name'), text: t('pricing.row.seo') },
+  {
+    to: 'email',
+    anchor: 'price-email',
+    name: t('svc.email.name'),
+    text: t('pricing.row.email', { email: eur(PRICING.addons.email), automation: eur(PRICING.addons.automation) }),
+  },
+  { to: 'hosting', name: t('svc.hosting.name'), text: t('pricing.row.care', { care: eur(PRICING.care) }) },
 ];
 
+/* The questions about money: the total, monthly costs, leaving, a second
+   language, and how long it takes. */
 const faqs = [
-  { q: t('services.faq.q4'), a: t('services.faq.a4') },
-  { q: t('services.faq.q5'), a: t('services.faq.a5', { price: eur(PRICING.addons.language) }) },
-  { q: t('services.faq.q7'), a: t('services.faq.a7', { price: eur(PRICING.care) }) },
+  { q: t('pricing.faq.q1'), a: t('pricing.faq.a1', { price: eur(PRICING.design) }) },
+  { q: t('pricing.faq.q2'), a: t('pricing.faq.a2', { price: eur(PRICING.care) }) },
+  { q: t('pricing.faq.q3'), a: t('pricing.faq.a3') },
+  { q: t('pricing.faq.q4'), a: t('pricing.faq.a4', { price: eur(PRICING.addons.language) }) },
+  { q: t('services.faq.q1'), a: t('services.faq.a1') },
 ];
 
 const MID = [0, 50, 100];
@@ -72,12 +98,9 @@ const MID = [0, 50, 100];
               <button type="button" class="currency__btn" data-cur="brl" aria-pressed="false">BRL · R$</button>
             </span>
           </div>
-          <p class="currency__note" data-currency-note role="status" hidden>
-            {t('services.currency.note')}
-          </p>
         </div>
 
-        <article class="cell plan plan--design panel on-blue span-2">
+        <article class="cell plan plan--design panel on-blue span-2" id="price-web">
           <div class="panel__light panel__light--even" aria-hidden="true"></div>
           <HeroPixels variant="corner" focus="1 0" />
           <div class="plan__body">
@@ -97,7 +120,7 @@ const MID = [0, 50, 100];
           </div>
         </article>
 
-        <article class="cell plan plan--care span-2">
+        <article class="cell plan plan--care span-2" id="price-care">
           <div class="plan__body">
             <p class="plan__kind">{t('services.care.kind')}</p>
             <h3 class="plan__name">{t('services.care.name')}</h3>
@@ -117,25 +140,31 @@ const MID = [0, 50, 100];
       <Pluses at={MID} end />
     </section>
 
-    {/* --- Extras ---------------------------------------------------------- */}
-    <section class="frame">
+    {/* --- A price for each service ---------------------------------------- */}
+    <section class="frame" id="by-service">
       <Pluses at={MID} />
       <div class="grid">
         <div class="cell cell--head span-2">
-          <h2 class="head__h head__h--sm">{t('services.addons.h')}</h2>
+          <h2 class="head__h head__h--sm"><Accent text={t('services.addons.h')} /></h2>
           <p class="head__lead">{t('services.addons.lead')}</p>
         </div>
         <div class="cell span-2 cell--list">
-          <dl class="addons__list">
+          <ul class="byservice">
             {
-              addons.map((a) => (
-                <div class="addon">
-                  <dt>{a.name}</dt>
-                  <dd class="addon__price"><Priced text={a.price} lang={lang} /></dd>
-                </div>
+              rows.map((r) => (
+                <li class="byservice__row" id={r.anchor}>
+                  <h3 class="byservice__name">{r.name}</h3>
+                  <a class="byservice__link" href={`${route('services', lang)}#${r.to}`}>
+                    {t('pricing.row.link')}
+                    <span class="visually-hidden"> — {r.name}</span> <span aria-hidden="true">&rarr;</span>
+                  </a>
+                  <p class="byservice__b">
+                    <Priced text={r.text} lang={lang} />
+                  </p>
+                </li>
               ))
             }
-          </dl>
+          </ul>
         </div>
       </div>
       <Pluses at={MID} end />
@@ -159,8 +188,7 @@ const MID = [0, 50, 100];
     gap: var(--s2) var(--s3);
   }
 
-  .currency[hidden],
-  .currency__note[hidden] { display: none; }
+  .currency[hidden] { display: none; }
 
   .currency__label {
     font-size: var(--t-small);
@@ -199,12 +227,6 @@ const MID = [0, 50, 100];
     background: var(--ink);
     border-color: var(--ink);
     color: var(--paper);
-  }
-
-  .currency__note {
-    max-inline-size: 52ch;
-    font-size: var(--t-small);
-    color: var(--fg-muted);
   }
 
   /* --- The two plans ------------------------------------------------------------ */
@@ -315,37 +337,91 @@ const MID = [0, 50, 100];
     .plan__list--two { grid-template-columns: minmax(0, 1fr); }
   }
 
-  /* --- Extras --------------------------------------------------------------------- */
+  /* --- A price for each service ------------------------------------------------ */
   .cell--list { align-content: center; }
 
   .cell--lead { gap: 1.25rem; }
 
-  .addons__list { margin: 0; display: grid; }
+  .byservice {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-  .addon {
-    display: flex;
-    flex-wrap: wrap;
+  /* The name and the way back to the service on one line, the price under
+     them in a sentence. */
+  .byservice__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s1) var(--s3);
-    padding-block: 0.8rem;
+    gap: 0.35rem var(--s3);
+    padding-block: 1rem;
     border-block-end: 1px solid var(--rail);
   }
 
-  .addon:first-child { padding-block-start: 0; }
+  .byservice__row:first-child { padding-block-start: 0; }
 
-  .addon:last-child {
+  .byservice__row:last-child {
     padding-block-end: 0;
     border-block-end: 0;
   }
 
-  .addon dt { font-weight: var(--weight-medium); }
+  .byservice__name {
+    font-size: var(--t-body);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.01em;
+  }
 
-  .addon__price {
-    margin: 0;
+  .byservice__link {
+    font-size: var(--t-small);
+    font-weight: var(--weight-medium);
+    color: var(--accent-fn);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .byservice__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .byservice__b {
+    grid-column: 1 / -1;
+    max-inline-size: 56ch;
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--fg-muted);
+  }
+
+  .byservice__b :global(.price) {
     font-weight: var(--weight-heading);
     font-variant-numeric: tabular-nums;
+    color: var(--fg);
     white-space: nowrap;
+  }
+
+  /* A card or a row arrived at by its link clears the bar with room to
+     spare (the entrance rise would otherwise leave it just under it). */
+  .plan,
+  .byservice__row { scroll-margin-block-start: 1.5rem; }
+
+  /* Arriving from a service's "price details": its row is the marked one. */
+  .byservice__row:target .byservice__name { color: var(--accent-fn); }
+
+  .byservice__row:target .byservice__name::before {
+    content: '';
+    display: inline-block;
+    inline-size: 0.4rem;
+    block-size: 0.4rem;
+    margin-inline-end: 0.5rem;
+    vertical-align: 0.15em;
+    background: var(--accent-fn);
+  }
+
+  @media (max-width: 30rem) {
+    .byservice__row { grid-template-columns: minmax(0, 1fr); }
+    .byservice__link { order: 3; }
   }
 
 </style>

@@ -376,10 +376,20 @@
 
 /* The closing panel (ClosingPanel.astro). */
 :where(.hd) .panel--closing {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: clamp(2rem, 5vw, 5rem);
   padding: clamp(2.5rem, 6vw, 4.5rem) var(--cell-pad);
   box-shadow:
     0 40px 90px -40px rgb(12 98 224 / 0.7),
     var(--float-shadow);
+}
+
+/* The pixel drawings' box, right of the text; the still inside it is 66
+   cells wide, so 330px gives the field's own 5px cell. */
+:where(.hd) .panel__art {
+  position: relative;
+  z-index: 1;
+  inline-size: clamp(13.75rem, 26vw, 20.625rem);
 }
 
 :where(.hd) .closing__link {
@@ -469,6 +479,17 @@
 
   :where(.hd) .panel__light {
     background: linear-gradient(180deg, #0b5bd3 0%, var(--blue-fn) 60%, #1f6fe8 100%);
+  }
+
+  /* A stacked closing panel: the drawings sit under the text. */
+  :where(.hd) .panel--closing {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2rem;
+  }
+
+  :where(.hd) .panel__art {
+    inline-size: 13.75rem;
+    justify-self: end;
   }
 
   /* A stacked page head: its text runs the full width, so the shine keeps

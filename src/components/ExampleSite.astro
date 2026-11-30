@@ -1,0 +1,817 @@
+---
+/* One example site (src/data/examples.ts), drawn in HTML and CSS: the home
+   page of a made-up small business as a desktop browser shows it (16:10),
+   with its own logo (ExampleLogo) and one generated photograph. The
+   Examples page shows all four this way.
+
+   The hair salon also has a phone view (1:2): the hero shows that one
+   business twice, on a computer and on a phone (HeroStage, 2026-11-28). The
+   other three have the desktop view only; `view="phone"` on them is ignored.
+
+   Every length is a multiple of --u, a hundredth of the frame's width (the
+   wrapper is the size container), so the site scales like a screenshot,
+   with crisp text.
+
+   Each business has its own page, not one template in four colours, and
+   each carries the details a real one would (2026-11-28, after David found
+   the first set generic): the salon a price list and its address, the
+   restaurant tonight's dishes and a booking bar, the dental clinic a strip
+   of opening hours and the top of its treatments, the law firm its practice
+   areas in ruled columns. Sections run past the bottom edge, as a real page
+   runs past the fold. Type is Geist and the Source Serif 4 italic the site
+   already loads, plus the system serif for the law firm.
+
+   It is a picture: aria-hidden, nothing in it is focusable. What it shows
+   is said in words next to it. */
+import ExampleLogo from './ExampleLogo.astro';
+import { EXAMPLES, type ExampleKey } from '../data/examples';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  name: ExampleKey;
+  lang: Lang;
+  /** The salon only: the same site as a phone shows it. */
+  view?: 'desktop' | 'phone';
+  /** Load the photo at once, ahead of the rest (the hero's centre card). */
+  eager?: boolean;
+  /** The photo's `sizes`, when the frame is not the Examples page's window. */
+  sizes?: string;
+  class?: string;
+}
+
+const { name, lang, view = 'desktop', eager = false, sizes, class: extra } = Astro.props;
+const phone = view === 'phone' && name === 'salon';
+const s = EXAMPLES[lang][name].site;
+
+/* The masters are 1264 x 848 (scripts/example-photos.mjs). */
+const photo = {
+  src: `/assets/examples/${name}-640.webp`,
+  srcset: `/assets/examples/${name}-320.webp 320w, /assets/examples/${name}-640.webp 640w, /assets/examples/${name}-1280.webp 1264w`,
+  sizes: sizes ?? '(max-width: 60rem) 95vw, 62vw',
+  alt: '',
+  width: 1264,
+  height: 848,
+  loading: eager ? ('eager' as const) : ('lazy' as const),
+  decoding: 'async' as const,
+  fetchpriority: eager ? ('high' as const) : undefined,
+};
+---
+
+<div class:list={['ex-box', phone && 'ex-box--phone', extra]} aria-hidden="true">
+  {
+    name === 'salon' && (
+      <div class="ex ex--salon">
+        <div class="salon__pic">
+          <img class="ex__photo" {...photo} />
+        </div>
+        <div class="ex__nav salon__nav">
+          <ExampleLogo name="salon" />
+          <span class="ex__links">
+            <i>{s.nav1}</i>
+            <i>{s.nav2}</i>
+            <i class="ex__navcta">{s.nav3}</i>
+            <span class="ex__burger">
+              <i />
+              <i />
+            </span>
+          </span>
+        </div>
+        <p class="ex__h salon__h">
+          {s.h} <em class="ex__serif">{s.hAccent}</em>.
+        </p>
+        <div class="salon__side">
+          <p class="ex__sub">{s.sub}</p>
+          <span class="salon__list">
+            <b class="salon__listh">{s.listH}</b>
+            <span class="salon__row">
+              <span>{s.r1}</span>
+              <i />
+              <b>{s.r1p}</b>
+            </span>
+            <span class="salon__row">
+              <span>{s.r2}</span>
+              <i />
+              <b>{s.r2p}</b>
+            </span>
+            <span class="salon__row">
+              <span>{s.r3}</span>
+              <i />
+              <b>{s.r3p}</b>
+            </span>
+          </span>
+          <span class="ex__btn">{s.cta}</span>
+        </div>
+        <p class="salon__foot">
+          <span>{s.addr}</span>
+          <span>{s.hours}</span>
+        </p>
+      </div>
+    )
+  }
+  {
+    name === 'restaurant' && (
+      <div class="ex ex--restaurant">
+        <img class="ex__photo restaurant__photo" {...photo} />
+        <div class="ex__nav restaurant__nav">
+          <span class="ex__links">
+            <i>{s.nav1}</i>
+            <i>{s.nav2}</i>
+          </span>
+          <ExampleLogo name="restaurant" />
+          <span class="ex__links restaurant__navend">
+            <i class="ex__navcta">{s.nav3}</i>
+          </span>
+        </div>
+        <div class="restaurant__body">
+          <div class="restaurant__copy">
+            <p class="ex__h ex__serif">
+              {s.h} <em>{s.hAccent}</em>.
+            </p>
+            <p class="ex__sub">{s.sub}</p>
+          </div>
+          <div class="restaurant__menu">
+            <b class="restaurant__menuh">{s.menuH}</b>
+            <span class="restaurant__dish">
+              <span>{s.d1}</span>
+              <b>{s.p1}</b>
+            </span>
+            <span class="restaurant__dish">
+              <span>{s.d2}</span>
+              <b>{s.p2}</b>
+            </span>
+          </div>
+        </div>
+        <p class="restaurant__bar">
+          <span>{s.hours}</span>
+          <b>
+            {s.cta} <i>&rarr;</i>
+          </b>
+        </p>
+      </div>
+    )
+  }
+  {
+    name === 'dental' && (
+      <div class="ex ex--dental">
+        <p class="dental__strip">
+          <span>
+            {s.hours1} &nbsp;&nbsp; {s.hours2}
+          </span>
+          <b>{s.note}</b>
+        </p>
+        <div class="ex__nav">
+          <ExampleLogo name="dental" />
+          <span class="ex__links">
+            <i>{s.nav1}</i>
+            <i>{s.nav2}</i>
+            <i>{s.nav3}</i>
+            <i class="ex__navcta">{s.cta}</i>
+          </span>
+        </div>
+        <div class="dental__hero">
+          <div class="dental__pic">
+            <img class="ex__photo" {...photo} />
+          </div>
+          <div class="dental__panel">
+            <p class="ex__h">
+              {s.h} <em>{s.hAccent}</em>.
+            </p>
+            <p class="ex__sub">{s.sub}</p>
+            <span class="ex__btn">{s.cta}</span>
+          </div>
+        </div>
+        <div class="dental__row">
+          <span class="dental__item">
+            <b>{s.s1}</b>
+            <span>{s.s1b}</span>
+          </span>
+          <span class="dental__item">
+            <b>{s.s2}</b>
+            <span>{s.s2b}</span>
+          </span>
+          <span class="dental__item">
+            <b>{s.s3}</b>
+            <span>{s.s3b}</span>
+          </span>
+        </div>
+      </div>
+    )
+  }
+  {
+    name === 'law' && (
+      <div class="ex ex--law">
+        <div class="law__pic">
+          <img class="ex__photo" {...photo} />
+          <span class="law__note">{s.note}</span>
+        </div>
+        <div class="ex__nav law__nav">
+          <ExampleLogo name="law" />
+          <span class="ex__links">
+            <i>{s.nav1}</i>
+            <i>{s.nav2}</i>
+            <i>{s.nav3}</i>
+            <i class="law__cta">{s.cta}</i>
+          </span>
+        </div>
+        <div class="law__body">
+          <p class="ex__h">
+            {s.h} <em>{s.hAccent}</em>.
+          </p>
+          <p class="ex__sub">{s.sub}</p>
+          <span class="law__cols">
+            <span class="law__col">
+              <b>{s.a1}</b>
+              <span>{s.a1b}</span>
+              <i>&rarr;</i>
+            </span>
+            <span class="law__col">
+              <b>{s.a2}</b>
+              <span>{s.a2b}</span>
+              <i>&rarr;</i>
+            </span>
+            <span class="law__col">
+              <b>{s.a3}</b>
+              <span>{s.a3b}</span>
+              <i>&rarr;</i>
+            </span>
+          </span>
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  /* The frame: a 16:10 size container. Everything inside is in --u. */
+  .ex-box {
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+
+  .ex {
+    --u: 1cqw;
+    --ex-bg: #fff;
+    --ex-ink: #1b1b1b;
+    --ex-muted: #5c5c5c;
+    --ex-accent: #0c62e0;
+    --ex-on-accent: #fff;
+    --ex-line: rgb(0 0 0 / 0.12);
+    --ex-pad: calc(5 * var(--u));
+
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--ex-bg);
+    color: var(--ex-ink);
+    font-family: var(--font-text);
+    font-size: calc(1.5 * var(--u));
+    line-height: 1.35;
+    letter-spacing: 0;
+    text-align: start;
+  }
+
+  .ex p { margin: 0; max-inline-size: none; }
+
+  .ex i,
+  .ex em,
+  .ex b { font-style: normal; }
+
+  .ex__serif {
+    font-family: var(--font-accent);
+    font-style: italic !important;
+    font-weight: 500;
+  }
+
+  .ex__photo {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    object-fit: cover;
+  }
+
+  /* --- Shared parts: the bar, a heading, a button ------------------------- */
+  .ex__nav {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(2 * var(--u));
+    padding: calc(2.2 * var(--u)) var(--ex-pad);
+  }
+
+  .ex__links {
+    display: flex;
+    align-items: center;
+    gap: calc(2.6 * var(--u));
+    font-size: calc(1.35 * var(--u));
+    color: var(--ex-muted);
+    white-space: nowrap;
+  }
+
+  .ex__navcta {
+    padding: calc(0.7 * var(--u)) calc(1.5 * var(--u));
+    border-radius: 99cqw;
+    background: var(--ex-accent);
+    color: var(--ex-on-accent);
+    font-weight: 600;
+  }
+
+  .ex__h {
+    font-size: calc(5.2 * var(--u));
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .ex__h em { color: var(--ex-accent); }
+
+  .ex__sub {
+    font-size: calc(1.6 * var(--u));
+    color: var(--ex-muted);
+  }
+
+  .ex__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(1.3 * var(--u)) calc(2.4 * var(--u));
+    border-radius: 99cqw;
+    background: var(--ex-accent);
+    color: var(--ex-on-accent);
+    font-size: calc(1.45 * var(--u));
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* --- Hair salon: the photo down the left edge, the headline across its
+         edge, a price list where a widget would be ------------------------- */
+  .ex--salon {
+    --ex-bg: #f4ede5;
+    --ex-ink: #2b211c;
+    --ex-muted: #6b5d55;
+    --ex-accent: #a84a35;
+    --ex-line: rgb(43 33 28 / 0.28);
+    --salon-pic: calc(36 * var(--u));
+  }
+
+  .salon__pic {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--salon-pic);
+  }
+
+  /* The shelf, not the mirror; a touch warmer and flatter than it came. */
+  .salon__pic .ex__photo {
+    object-position: 52% 50%;
+    filter: saturate(0.85) sepia(0.12) contrast(0.96);
+  }
+
+  .salon__nav { padding-inline-start: calc(var(--salon-pic) + 4 * var(--u)); }
+
+  .salon__h {
+    position: relative;
+    z-index: 1;
+    margin-block-start: calc(5 * var(--u)) !important;
+    margin-inline-start: calc(var(--salon-pic) - 7 * var(--u)) !important;
+    font-size: calc(7.4 * var(--u));
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 0.96;
+  }
+
+  /* Where the headline lies on the photograph it sits on a strip of the
+     page's own cream, the way a label is laid over a picture. */
+  .salon__h::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1.2 * var(--u)) auto calc(-1.6 * var(--u)) calc(-2.5 * var(--u));
+    inline-size: calc(9.5 * var(--u));
+    background: var(--ex-bg);
+  }
+
+  .salon__side {
+    display: grid;
+    justify-items: start;
+    gap: calc(2.2 * var(--u));
+    margin-block-start: calc(3 * var(--u));
+    margin-inline-start: calc(var(--salon-pic) + 4 * var(--u));
+    margin-inline-end: var(--ex-pad);
+  }
+
+  .salon__list {
+    display: grid;
+    gap: calc(0.9 * var(--u));
+    inline-size: 100%;
+  }
+
+  .salon__listh {
+    font-size: calc(1.15 * var(--u));
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ex-accent);
+  }
+
+  .salon__row {
+    display: flex;
+    align-items: baseline;
+    gap: calc(1 * var(--u));
+    font-size: calc(1.6 * var(--u));
+  }
+
+  /* A dotted leader from the service to its price. */
+  .salon__row i {
+    flex: 1;
+    border-block-end: max(1px, calc(0.14 * var(--u))) dotted var(--ex-line);
+  }
+
+  .salon__row b {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .salon__foot {
+    display: flex;
+    justify-content: space-between;
+    gap: calc(2 * var(--u));
+    margin-block-start: auto !important;
+    margin-inline: calc(var(--salon-pic) + 4 * var(--u)) var(--ex-pad) !important;
+    padding-block: calc(1.5 * var(--u));
+    border-block-start: 1px solid var(--ex-line);
+    font-size: calc(1.2 * var(--u));
+    color: var(--ex-muted);
+  }
+
+  /* The salon on a phone: the bar, the photo across the top, then the same
+     headline, prices and button in one column. */
+  .ex-box--phone { aspect-ratio: 1 / 2; }
+
+  .ex-box--phone .ex {
+    --u: calc(100cqw / 39);
+    --ex-pad: calc(3 * var(--u));
+  }
+
+  .ex__burger {
+    display: none;
+    gap: calc(0.55 * var(--u));
+    inline-size: calc(2.4 * var(--u));
+  }
+
+  .ex__burger i {
+    display: block;
+    block-size: max(1px, calc(0.24 * var(--u)));
+    background: var(--ex-ink);
+  }
+
+  .ex-box--phone .ex__burger { display: grid; }
+  .ex-box--phone .ex__links > i:not(.ex__navcta) { display: none; }
+  .ex-box--phone .ex__links { gap: calc(1.8 * var(--u)); }
+
+  .ex-box--phone .salon__nav {
+    order: -1;
+    padding: calc(2.4 * var(--u)) var(--ex-pad);
+  }
+
+  .ex-box--phone .salon__pic {
+    position: relative;
+    flex: none;
+    inline-size: 100%;
+    block-size: calc(21 * var(--u));
+  }
+
+  .ex-box--phone .salon__h {
+    margin: calc(3.4 * var(--u)) var(--ex-pad) 0 !important;
+    font-size: calc(6 * var(--u));
+  }
+
+  .ex-box--phone .salon__h::before { content: none; }
+
+  .ex-box--phone .salon__side {
+    gap: calc(2.4 * var(--u));
+    margin: calc(2.2 * var(--u)) var(--ex-pad) 0;
+  }
+
+  .ex-box--phone .salon__side .ex__btn {
+    inline-size: 100%;
+    box-sizing: border-box;
+    padding-block: calc(1.6 * var(--u));
+  }
+
+  .ex-box--phone .salon__foot {
+    margin-inline: var(--ex-pad) !important;
+    font-size: calc(1.15 * var(--u));
+  }
+
+  /* --- Restaurant: the room behind everything, the logo in the middle of
+         the bar, tonight's dishes and a booking bar along the bottom ------- */
+  .ex--restaurant {
+    --ex-bg: #171310;
+    --ex-ink: #f3e9dc;
+    --ex-muted: #d6c9b8;
+    --ex-accent: #e3a750;
+    --ex-on-accent: #1c140c;
+    --ex-line: rgb(243 233 220 / 0.22);
+  }
+
+  .restaurant__photo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    filter: brightness(0.78) saturate(0.9);
+  }
+
+  /* The room darkens toward the text, so the type holds on it. */
+  .ex--restaurant::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(0deg, rgb(23 19 16 / 0.94) 0%, rgb(23 19 16 / 0.72) 34%, rgb(23 19 16 / 0.28) 70%, rgb(23 19 16 / 0.6) 100%);
+  }
+
+  .restaurant__nav > * { flex: 1; }
+  .restaurant__nav > :global(.lg) { flex: none; }
+  .restaurant__navend { justify-content: flex-end; }
+  .ex--restaurant .ex__links { color: var(--ex-ink); }
+
+  .restaurant__body {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-block-size: 0;
+    display: grid;
+    grid-template-columns: 1.35fr 0.65fr;
+    align-items: end;
+    gap: calc(7 * var(--u));
+    padding: 0 var(--ex-pad) calc(3.4 * var(--u));
+  }
+
+  .restaurant__copy {
+    display: grid;
+    gap: calc(1.6 * var(--u));
+  }
+
+  .ex--restaurant .ex__h {
+    font-size: calc(7 * var(--u));
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 0.98;
+  }
+
+  .ex--restaurant .ex__sub { max-inline-size: 34ch; }
+
+  .restaurant__menu {
+    display: grid;
+    gap: calc(0.9 * var(--u));
+  }
+
+  .restaurant__menuh {
+    font-size: calc(1.1 * var(--u));
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ex-accent);
+  }
+
+  .restaurant__dish {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(1 * var(--u));
+    padding-block-end: calc(0.9 * var(--u));
+    border-block-end: 1px solid var(--ex-line);
+    font-size: calc(1.5 * var(--u));
+  }
+
+  .restaurant__dish span {
+    font-family: var(--font-accent);
+    font-style: italic;
+  }
+
+  .restaurant__dish b {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ex-muted);
+  }
+
+  .restaurant__bar {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(2 * var(--u));
+    padding: calc(1.6 * var(--u)) var(--ex-pad);
+    border-block-start: 1px solid var(--ex-line);
+    font-size: calc(1.3 * var(--u));
+    color: var(--ex-muted);
+  }
+
+  .restaurant__bar b {
+    font-weight: 600;
+    color: var(--ex-accent);
+  }
+
+  /* --- Dental clinic: an hours strip, the photo wide and rounded, the
+         headline in a panel over its edge, treatments running off the fold - */
+  .ex--dental {
+    --ex-bg: #fbfdfd;
+    --ex-ink: #10302e;
+    --ex-muted: #4d6664;
+    --ex-accent: #0f857b;
+    --ex-line: rgb(16 48 46 / 0.14);
+    --dental-tint: #e2f2f0;
+  }
+
+  .dental__strip {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    gap: calc(2 * var(--u));
+    padding: calc(0.9 * var(--u)) var(--ex-pad);
+    background: var(--dental-tint);
+    font-size: calc(1.15 * var(--u));
+    color: var(--ex-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dental__strip b {
+    font-weight: 600;
+    color: var(--ex-accent);
+  }
+
+  .ex--dental .ex__nav { padding-block: calc(1.8 * var(--u)); }
+  .ex--dental .ex__btn { border-radius: calc(1.1 * var(--u)); }
+  .ex--dental .ex__navcta { border-radius: calc(0.9 * var(--u)); }
+
+  .dental__hero {
+    position: relative;
+    flex: none;
+    block-size: calc(36 * var(--u));
+    margin-inline: var(--ex-pad);
+  }
+
+  .dental__pic {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(26 * var(--u)) 0;
+    overflow: hidden;
+    border-radius: calc(2.4 * var(--u));
+  }
+
+  .dental__pic .ex__photo { filter: saturate(0.9) brightness(1.03); }
+
+  .dental__panel {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: calc(3.4 * var(--u));
+    inline-size: calc(40 * var(--u));
+    display: grid;
+    justify-items: start;
+    gap: calc(1.7 * var(--u));
+    padding: calc(3 * var(--u));
+    border-radius: calc(2 * var(--u));
+    background: #fff;
+    box-shadow: 0 calc(0.4 * var(--u)) calc(1 * var(--u)) rgb(16 48 46 / 0.07), 0 calc(3 * var(--u)) calc(6 * var(--u)) calc(-3 * var(--u)) rgb(16 48 46 / 0.3);
+  }
+
+  .ex--dental .ex__h {
+    font-size: calc(4.3 * var(--u));
+    letter-spacing: -0.04em;
+  }
+
+  .ex--dental .ex__sub { font-size: calc(1.45 * var(--u)); }
+
+  /* The next section starts here and runs past the bottom edge. */
+  .dental__row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(3 * var(--u));
+    margin: calc(4 * var(--u)) var(--ex-pad) 0;
+  }
+
+  .dental__item {
+    display: grid;
+    align-content: start;
+    gap: calc(0.7 * var(--u));
+    padding-block-start: calc(1.6 * var(--u));
+    border-block-start: max(2px, calc(0.3 * var(--u))) solid var(--ex-accent);
+    font-size: calc(1.3 * var(--u));
+    color: var(--ex-muted);
+  }
+
+  .dental__item b {
+    font-size: calc(1.9 * var(--u));
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ex-ink);
+  }
+
+  /* --- Law firm: a headline the width of the page, the practice areas in
+         ruled columns, the room as a strip off the right edge -------------- */
+  .ex--law {
+    --ex-bg: #f5f3ee;
+    --ex-ink: #17233b;
+    --ex-muted: #56607a;
+    --ex-accent: #8a6a2c;
+    --ex-line: rgb(23 35 59 / 0.22);
+    --law-serif: Georgia, 'Times New Roman', Times, serif;
+    --law-pic: calc(25 * var(--u));
+  }
+
+  .law__pic {
+    position: absolute;
+    inset-block: calc(8.6 * var(--u)) 0;
+    inset-inline-end: 0;
+    inline-size: var(--law-pic);
+  }
+
+  /* The bookcase and the table's end; cooler and flatter than it came. */
+  .law__pic .ex__photo {
+    object-position: 38% 50%;
+    filter: saturate(0.8) contrast(0.95);
+  }
+
+  .law__note {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: calc(4 * var(--u));
+    padding: calc(1 * var(--u)) calc(1.5 * var(--u));
+    background: var(--ex-ink);
+    color: #f5f3ee;
+    font-size: calc(1.15 * var(--u));
+  }
+
+  .law__nav {
+    block-size: calc(8.6 * var(--u));
+    padding-block: 0;
+    border-block-end: 1px solid var(--ex-line);
+  }
+
+  .law__cta {
+    padding: calc(0.85 * var(--u)) calc(1.5 * var(--u));
+    border: 1px solid var(--ex-ink);
+    color: var(--ex-ink);
+    font-weight: 500;
+  }
+
+  .law__body {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--u));
+    padding: calc(5 * var(--u)) calc(var(--law-pic) + 5 * var(--u)) calc(4 * var(--u)) var(--ex-pad);
+  }
+
+  .ex--law .ex__h {
+    font-family: var(--law-serif);
+    font-size: calc(6 * var(--u));
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.04;
+  }
+
+  .ex--law .ex__h em { font-style: italic; }
+  .ex--law .ex__sub { max-inline-size: 40ch; }
+
+  .law__cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(2.4 * var(--u));
+    margin-block-start: auto;
+  }
+
+  .law__col {
+    display: grid;
+    align-content: start;
+    gap: calc(0.7 * var(--u));
+    padding-block-start: calc(1.5 * var(--u));
+    border-block-start: 1px solid var(--ex-ink);
+    font-size: calc(1.25 * var(--u));
+    color: var(--ex-muted);
+  }
+
+  .law__col b {
+    font-family: var(--law-serif);
+    font-size: calc(2 * var(--u));
+    font-weight: 400;
+    color: var(--ex-ink);
+  }
+
+  .law__col i {
+    margin-block-start: calc(0.6 * var(--u));
+    color: var(--ex-accent);
+  }
+</style>
