@@ -4,10 +4,6 @@
    with its own logo (ExampleLogo) and one generated photograph. The
    Examples page shows all four this way.
 
-   The hair salon also has a phone view (1:2): the hero shows that one
-   business twice, on a computer and on a phone (HeroStage, 2026-11-28). The
-   other three have the desktop view only; `view="phone"` on them is ignored.
-
    Every length is a multiple of --u, a hundredth of the frame's width (the
    wrapper is the size container), so the site scales like a screenshot,
    with crisp text.
@@ -30,17 +26,14 @@ import type { Lang } from '../i18n/ui';
 interface Props {
   name: ExampleKey;
   lang: Lang;
-  /** The salon only: the same site as a phone shows it. */
-  view?: 'desktop' | 'phone';
-  /** Load the photo at once, ahead of the rest (the hero's centre card). */
+  /** Load the photo at once, ahead of the rest, where it is above the fold. */
   eager?: boolean;
   /** The photo's `sizes`, when the frame is not the Examples page's window. */
   sizes?: string;
   class?: string;
 }
 
-const { name, lang, view = 'desktop', eager = false, sizes, class: extra } = Astro.props;
-const phone = view === 'phone' && name === 'salon';
+const { name, lang, eager = false, sizes, class: extra } = Astro.props;
 const s = EXAMPLES[lang][name].site;
 
 /* The masters are 1264 x 848 (scripts/example-photos.mjs). */
@@ -57,7 +50,7 @@ const photo = {
 };
 ---
 
-<div class:list={['ex-box', phone && 'ex-box--phone', extra]} aria-hidden="true">
+<div class:list={['ex-box', extra]} aria-hidden="true">
   {
     name === 'salon' && (
       <div class="ex ex--salon">
@@ -70,10 +63,6 @@ const photo = {
             <i>{s.nav1}</i>
             <i>{s.nav2}</i>
             <i class="ex__navcta">{s.nav3}</i>
-            <span class="ex__burger">
-              <i />
-              <i />
-            </span>
           </span>
         </div>
         <p class="ex__h salon__h">
@@ -449,66 +438,6 @@ const photo = {
     border-block-start: 1px solid var(--ex-line);
     font-size: calc(1.2 * var(--u));
     color: var(--ex-muted);
-  }
-
-  /* The salon on a phone: the bar, the photo across the top, then the same
-     headline, prices and button in one column. */
-  .ex-box--phone { aspect-ratio: 1 / 2; }
-
-  .ex-box--phone .ex {
-    --u: calc(100cqw / 39);
-    --ex-pad: calc(3 * var(--u));
-  }
-
-  .ex__burger {
-    display: none;
-    gap: calc(0.55 * var(--u));
-    inline-size: calc(2.4 * var(--u));
-  }
-
-  .ex__burger i {
-    display: block;
-    block-size: max(1px, calc(0.24 * var(--u)));
-    background: var(--ex-ink);
-  }
-
-  .ex-box--phone .ex__burger { display: grid; }
-  .ex-box--phone .ex__links > i:not(.ex__navcta) { display: none; }
-  .ex-box--phone .ex__links { gap: calc(1.8 * var(--u)); }
-
-  .ex-box--phone .salon__nav {
-    order: -1;
-    padding: calc(2.4 * var(--u)) var(--ex-pad);
-  }
-
-  .ex-box--phone .salon__pic {
-    position: relative;
-    flex: none;
-    inline-size: 100%;
-    block-size: calc(21 * var(--u));
-  }
-
-  .ex-box--phone .salon__h {
-    margin: calc(3.4 * var(--u)) var(--ex-pad) 0 !important;
-    font-size: calc(6 * var(--u));
-  }
-
-  .ex-box--phone .salon__h::before { content: none; }
-
-  .ex-box--phone .salon__side {
-    gap: calc(2.4 * var(--u));
-    margin: calc(2.2 * var(--u)) var(--ex-pad) 0;
-  }
-
-  .ex-box--phone .salon__side .ex__btn {
-    inline-size: 100%;
-    box-sizing: border-box;
-    padding-block: calc(1.6 * var(--u));
-  }
-
-  .ex-box--phone .salon__foot {
-    margin-inline: var(--ex-pad) !important;
-    font-size: calc(1.15 * var(--u));
   }
 
   /* --- Restaurant: the room behind everything, the logo in the middle of
