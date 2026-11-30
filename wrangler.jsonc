@@ -3,6 +3,13 @@
 	"compatibility_date": "2026-10-12",
 	"compatibility_flags": ["global_fetch_strictly_public"],
 	"name": "designactiv",
+	// The site answers only on its own domain (www.designactiv.com, attached to
+	// the Worker in the Cloudflare dashboard). Without these two lines every
+	// deploy turns the designactiv.<account>.workers.dev address and the
+	// per-version preview addresses back on, and the whole site is served a
+	// second time there.
+	"workers_dev": false,
+	"preview_urls": false,
 	// Every route is prerendered, so this is a static-assets Worker: the adapter
 	// writes the real config to dist/client/wrangler.json and `wrangler deploy`
 	// follows the redirect in .wrangler/deploy/config.json. These three settings
