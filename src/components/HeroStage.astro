@@ -1,26 +1,33 @@
 ---
-/* The hero's stage (David, 2026-11-28): the four example sites as cards
-   floating over the pixel field, one always in the centre. A card IS the
-   site, as a phone shows it (ExampleSite's phone view): no browser bar, no
-   address, no caption.
+/* The hero's stage (David, 2026-11-30): a website as an animated wireframe,
+   shown the two ways a visitor will see it, on a computer and on a phone
+   (HeroWire.astro: light tints of the site's blue, a page that scrolls
+   under a cursor and a finger). The two cards float over the pixel field,
+   the phone over the page's lower left corner, with rounded corners and no
+   device drawn around them. Around each card runs a frame of the field's
+   own pixels, one cell away from the card and rounding its corners with
+   it: every cell at its own brightness, most of them faint, each drifting
+   to a new brightness now and then, with a brighter stretch travelling
+   slowly round it. The script draws it on a small canvas per card.
 
-   - The centre card is always in full colour and on top.
-   - The three around it rest dimmed, dissolving into the field's dots on
-     their far side; hover or keyboard focus makes one whole and brings it
-     forward. That is CSS alone.
-   - With a mouse, every card drifts against the pointer by its own depth,
-     so the stack reads as layers. Without one, the cards drift slowly on
-     their own.
-   - The script snaps every card to the field's 5px cell, measured from the
+   (Before this the cards were example sites: four of them floating, then
+   the hair salon alone in both sizes. David asked to try wireframes. The
+   example sites are on the Examples page, which this links to.)
+
+   - With a mouse, each card drifts against the pointer by its own depth, so
+     the phone reads as nearer than the page. Without one, they drift slowly
+     on their own. Hover lifts the card under the pointer a little.
+   - The script snaps both cards to the field's 5px cell, measured from the
      hero's box, and tells the field which card to gather its bright pixels
-     around (`px:focus`, heard by hero-pixels.js).
+     around (`px:focus`, heard by hero-pixels.js): the page, or the phone
+     while the pointer is on it.
 
-   Each card links to its row on the Examples page and is named in words;
-   the drawing inside is hidden from assistive technology. With reduced
-   motion, the footer's Animation switch off, or no JavaScript, the cards
-   stand still where the CSS puts them and still light up on hover. */
-import ExampleSite from './ExampleSite.astro';
-import { EXAMPLES, EXAMPLE_KEYS } from '../data/examples';
+   The whole stage is one link to the Examples page, named in words; the
+   drawings inside are hidden from assistive technology. With reduced
+   motion or the footer's Animation switch off the cards and their pages
+   stand still and the frames hold still too; without JavaScript there is
+   no frame, only the cards where the CSS puts them. */
+import HeroWire from './HeroWire.astro';
 import { useTranslations, route, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -29,32 +36,17 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-
-/* Where each example sits: the first in the centre, the rest around it. */
-const SLOTS = ['centre', 'a', 'b', 'c'];
 ---
 
-<div class="stage" data-stage>
-  {
-    EXAMPLE_KEYS.map((k, i) => (
-      <a
-        class={`stage__card stage__card--${SLOTS[i]}`}
-        href={`${route('work', lang)}#${k}`}
-        data-stage-card
-        data-px-stage={i === 0 ? '' : undefined}
-      >
-        <span class="visually-hidden">{t('home.stage.card', { type: EXAMPLES[lang][k].type })}</span>
-        <ExampleSite
-          name={k}
-          lang={lang}
-          view="phone"
-          eager={i === 0}
-          sizes={i === 0 ? undefined : '(max-width: 60rem) 36vw, 180px'}
-        />
-      </a>
-    ))
-  }
-</div>
+<a class="stage" href={route('work', lang)} data-stage>
+  <span class="visually-hidden">{t('home.stage.link')}</span>
+  <span class="stage__card stage__card--desk" data-stage-card data-px-stage>
+    <HeroWire />
+  </span>
+  <span class="stage__card stage__card--phone" data-stage-card>
+    <HeroWire view="phone" />
+  </span>
+</a>
 
 <script is:inline>
   (function () {
@@ -62,13 +54,15 @@ const SLOTS = ['centre', 'a', 'b', 'c'];
     if (!stage) return;
     var hero = stage.closest('.hero') || stage;
     var cards = Array.prototype.slice.call(stage.querySelectorAll('[data-stage-card]'));
-    var centre = cards[0];
+    var desk = cards[0];
     var root = document.documentElement;
     var CELL = 5;
 
-    /* Every card on the field's grid: its left and top on a multiple of
-       5px from the hero's own corner (where the field starts), its width
-       on a multiple of 20px, so its 4:5 height lands on the grid too. */
+    /* Both cards on the field's grid: left and top on a multiple of 5px
+       from the hero's own corner (where the field starts). The page's width
+       goes to a multiple of 40px, so its 16:10 height lands on the grid
+       too; the phone's to a multiple of 10px (it is 1:2). Their pixel
+       frames (below) then fall on the field's own cells. */
     var snap = function () {
       cards.forEach(function (c) { c.style.left = c.style.top = c.style.width = ''; });
       var h = hero.getBoundingClientRect(), s = stage.getBoundingClientRect();
@@ -76,36 +70,148 @@ const SLOTS = ['centre', 'a', 'b', 'c'];
       var ox = s.left - h.left, oy = s.top - h.top;
       var boxes = cards.map(function (c) { return { l: c.offsetLeft, t: c.offsetTop, w: c.offsetWidth }; });
       cards.forEach(function (c, i) {
-        var b = boxes[i];
+        var b = boxes[i], step = c === desk ? 40 : 10;
         if (!b.w) return;
-        c.style.width = Math.max(20, Math.round(b.w / 20) * 20) + 'px';
+        c.style.width = Math.max(step, Math.round(b.w / step) * step) + 'px';
         c.style.left = Math.round((ox + b.l) / CELL) * CELL - ox + 'px';
         c.style.top = Math.round((oy + b.t) / CELL) * CELL - oy + 'px';
       });
+      frames.forEach(layout);
+      settle();
     };
+
+    /* --- The pixel frames ------------------------------------------------
+       One canvas per card, two cells larger than the card on every side.
+       Only a ring of cells along its edge is drawn, rounded at the corners
+       like the card: 4px squares on the 5px
+       step, like the field's. Each cell has its own brightness (most
+       faint, some middling, a few bright) and picks a new one every second
+       or three; a brighter stretch goes round the ring every few seconds.
+       About 15 frames a second, and nothing while the hero is off screen,
+       the tab is hidden, or motion is off. */
+    var mm = window.matchMedia;
+    var still = function () {
+      return root.classList.contains('motion-off') || !!(mm && mm('(prefers-reduced-motion: reduce)').matches);
+    };
+    var pick = function () {
+      var r = Math.random();
+      if (r < 0.1) return 0.85 + Math.random() * 0.15;
+      if (r < 0.38) return 0.38 + Math.random() * 0.27;
+      return 0.1 + Math.random() * 0.22;
+    };
+    var frames = cards.map(function (c, i) {
+      var cv = document.createElement('canvas');
+      cv.className = 'stage__frame';
+      cv.setAttribute('aria-hidden', 'true');
+      c.appendChild(cv);
+      return { card: c, cv: cv, ctx: cv.getContext('2d'), cells: [], lap: 6500 + i * 1700, phase: i * 0.43 };
+    });
+    var layout = function (f) {
+      var w = f.card.offsetWidth, h = f.card.offsetHeight;
+      if (!w || !h || !f.ctx) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var cols = Math.round(w / CELL) + 4, rows = Math.round(h / CELL) + 4, x, y, ring = [];
+      f.dpr = dpr;
+      f.cv.width = cols * CELL * dpr;
+      f.cv.height = rows * CELL * dpr;
+      f.cv.style.width = cols * CELL + 'px';
+      f.cv.style.height = rows * CELL + 'px';
+      /* The ring follows the card's rounded corners: it is the cells inside
+         a rounded box the size of the canvas but outside the same box one
+         cell smaller. The corner radius is the card's own plus the two
+         cells the canvas stands out by, in cells. */
+      var rad = (parseFloat(getComputedStyle(f.card).borderTopLeftRadius) || 0) / CELL + 2;
+      var inside = function (cx, cy, inset, r) {
+        var x0 = inset + r, x1 = cols - inset - r, y0 = inset + r, y1 = rows - inset - r;
+        var px = Math.max(x0, Math.min(x1, cx)), py = Math.max(y0, Math.min(y1, cy));
+        if (cx < inset || cy < inset || cx > cols - inset || cy > rows - inset) return false;
+        return (cx - px) * (cx - px) + (cy - py) * (cy - py) <= r * r;
+      };
+      for (y = 0; y < rows; y++) {
+        for (x = 0; x < cols; x++) {
+          if (inside(x + 0.5, y + 0.5, 0, rad) && !inside(x + 0.5, y + 0.5, 1, Math.max(0, rad - 1))) ring.push([x, y]);
+        }
+      }
+      // In order round the ring (the shape is convex, so by angle), which
+      // is what lets the bright stretch travel along it.
+      ring.sort(function (a, b) {
+        return Math.atan2(a[1] + 0.5 - rows / 2, a[0] + 0.5 - cols / 2) - Math.atan2(b[1] + 0.5 - rows / 2, b[0] + 0.5 - cols / 2);
+      });
+      f.cells = ring.map(function (q) {
+        var t = pick();
+        return { x: q[0], y: q[1], v: t, t: t, next: 0 };
+      });
+    };
+    var paint = function (f, now, wave) {
+      var ctx = f.ctx, n = f.cells.length, i, c, v, d, at;
+      if (!ctx || !n) return;
+      ctx.setTransform(f.dpr, 0, 0, f.dpr, 0, 0);
+      ctx.clearRect(0, 0, f.cv.width, f.cv.height);
+      ctx.fillStyle = '#fff';
+      at = (((now / f.lap + f.phase) % 1) + 1) % 1 * n;
+      for (i = 0; i < n; i++) {
+        c = f.cells[i];
+        v = c.v;
+        if (wave) {
+          // Distance round the ring to the bright stretch, about 7 cells wide.
+          d = Math.abs(i - at);
+          if (d > n / 2) d = n - d;
+          v = Math.min(1, v + 0.75 * Math.exp(-(d * d) / 98));
+        }
+        ctx.globalAlpha = v;
+        ctx.fillRect(c.x * CELL, c.y * CELL, 4, 4);
+      }
+      ctx.globalAlpha = 1;
+    };
+    var seen = true, raf = 0, last = 0;
+    var alive = function () { return seen && !document.hidden && !still(); };
+    var tick = function (now) {
+      raf = 0;
+      if (!alive()) return;
+      raf = requestAnimationFrame(tick);
+      if (now - last < 64) return;
+      last = now;
+      frames.forEach(function (f) {
+        f.cells.forEach(function (c) {
+          if (now > c.next) { c.t = pick(); c.next = now + 500 + Math.random() * 2600; }
+          var e = c.t - c.v;
+          c.v += e * (e > 0 ? 0.3 : 0.1);
+        });
+        paint(f, now, true);
+      });
+    };
+    // Held still: every cell at the brightness it was heading for, no wave.
+    var settle = function () {
+      if (alive()) { if (!raf) raf = requestAnimationFrame(tick); return; }
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      frames.forEach(function (f) {
+        f.cells.forEach(function (c) { c.v = c.t; });
+        paint(f, 0, false);
+      });
+    };
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; settle(); }).observe(hero);
+    }
+    document.addEventListener('visibilitychange', settle);
+    window.addEventListener('motionchange', settle);
+
     snap();
     if (window.ResizeObserver) new ResizeObserver(snap).observe(stage);
     else window.addEventListener('resize', snap);
 
-    /* The field's bright pixels follow the card being looked at, and go
-       back to the centre card after. */
+    /* The field's bright pixels gather around the phone while the pointer
+       is on it, and go back to the page after. */
     var aim = function (el) {
       if (window.CustomEvent) hero.dispatchEvent(new CustomEvent('px:focus', { detail: { el: el } }));
     };
     cards.slice(1).forEach(function (c) {
       c.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') aim(c); });
-      c.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') aim(centre); });
-      c.addEventListener('focus', function () { aim(c); });
-      c.addEventListener('blur', function () { aim(centre); });
+      c.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') aim(desk); });
     });
 
     /* Mouse only: the cards drift against the pointer, each by its depth.
        Not with reduced motion or the footer's Animation switch off. */
-    var mm = window.matchMedia;
     if (!mm || !mm('(hover: hover) and (pointer: fine)').matches) return;
-    var still = function () {
-      return root.classList.contains('motion-off') || mm('(prefers-reduced-motion: reduce)').matches;
-    };
     var queued = 0, mx = 0, my = 0;
     var put = function () {
       queued = 0;
@@ -131,10 +237,20 @@ const SLOTS = ['centre', 'a', 'b', 'c'];
      fractions of its box (--x, --y, --w), then snapped by the script. */
   .stage {
     position: relative;
+    display: block;
     inline-size: 100%;
     block-size: 100%;
+    color: inherit;
+    text-decoration: none;
     --mx: 0;
     --my: 0;
+  }
+
+  .stage:focus-visible { outline: none; }
+
+  .stage:focus-visible .stage__card--desk {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
   }
 
   .stage__card {
@@ -144,70 +260,57 @@ const SLOTS = ['centre', 'a', 'b', 'c'];
     inline-size: var(--w);
     z-index: var(--z, 1);
     display: block;
-    color: inherit;
-    text-decoration: none;
-    /* The pointer's drift, then the lift of the card being looked at. */
+    /* Rounded: a picture of another site, not a part of this one. The
+       card itself is not clipped (its frame is drawn outside it); the site
+       inside is. */
+    border-radius: var(--r, 8px);
+    box-shadow: 0 30px 60px -28px rgb(3 24 66 / 0.75), 0 2px 10px rgb(3 24 66 / 0.25);
+    /* The pointer's drift, then the lift of the card under the pointer. */
     transform:
       translate3d(calc(var(--mx) * var(--depth) * -1px), calc(var(--my) * var(--depth) * -1px), 0)
       scale(var(--lift, 1));
-    transition:
-      transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1),
-      filter 240ms var(--ease);
+    transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  .stage__card:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 3px;
+  .stage__card :global(.wire) { border-radius: var(--r, 8px); }
+
+  /* The pixel frame's canvas (made by the script above): two cells larger
+     than the card on every side, so its ring sits one cell clear of it. */
+  .stage__card :global(.stage__frame) {
+    position: absolute;
+    inset-block-start: -10px;
+    inset-inline-start: -10px;
+    max-inline-size: none;
+    pointer-events: none;
   }
 
-  /* The centre: always whole, always on top of the cards at rest. */
-  .stage__card--centre {
-    --x: 27%;
-    --y: 19%;
-    --w: 46%;
-    --z: 3;
-    --depth: 8;
-    box-shadow: 0 30px 60px -28px rgb(3 24 66 / 0.75), 0 2px 10px rgb(3 24 66 / 0.25);
+  .stage__card:hover { --lift: 1.02; }
+
+  /* The page: most of the stage, to the right, a little above its middle. */
+  .stage__card--desk {
+    --x: 15%;
+    --y: 14%;
+    --w: 79%;
+    --z: 1;
+    --depth: 10;
   }
 
-  /* Around it: upper left, right, lower left, each under its edge. */
-  .stage__card--a { --x: 3%; --y: 6%; --w: 32%; --z: 1; --depth: 26; }
-  .stage__card--b { --x: 65%; --y: 27%; --w: 32%; --z: 2; --depth: 18; }
-  .stage__card--c { --x: 8%; --y: 55%; --w: 30%; --z: 2; --depth: 34; }
-
-  /* At rest the outer cards are dimmed, and each dissolves into the field
-     on the side away from the centre: whole near it, thinning to dots the
-     size of the field's own pixels (the two masks add up, so where the
-     gradient has faded only the dots are left). */
-  .stage__card:not(.stage__card--centre) {
-    filter: saturate(0.5) brightness(0.8);
-    -webkit-mask-image: var(--dz-8), linear-gradient(var(--away), #000 30%, transparent 92%);
-    mask-image: var(--dz-8), linear-gradient(var(--away), #000 30%, transparent 92%);
-    -webkit-mask-size: 20px 20px, 100% 100%;
-    mask-size: 20px 20px, 100% 100%;
-  }
-
-  .stage__card--a { --away: to top left; }
-  .stage__card--b { --away: to right; }
-  .stage__card--c { --away: to bottom left; }
-
-  /* Looked at: whole, in colour, in front. */
-  .stage__card:not(.stage__card--centre):is(:hover, :focus-visible) {
-    --z: 5;
-    --lift: 1.04;
-    filter: none;
-    -webkit-mask-image: none;
-    mask-image: none;
-    box-shadow: 0 30px 60px -28px rgb(3 24 66 / 0.75);
+  /* The phone: nearer, over the page's lower left corner, where it covers
+     only part of the photograph and none of the text. */
+  .stage__card--phone {
+    --x: 2%;
+    --y: 31%;
+    --w: 27%;
+    --z: 2;
+    --depth: 30;
+    --r: 16px;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     /* No mouse: a slow drift of their own, out of step with each other. */
     @media not ((hover: hover) and (pointer: fine)) {
       .stage__card { animation: stage-drift 8s ease-in-out infinite alternate; }
-      .stage__card--a { animation-duration: 7s; animation-delay: -2s; }
-      .stage__card--b { animation-duration: 9s; animation-delay: -5s; }
-      .stage__card--c { animation-duration: 7.5s; animation-delay: -1s; }
+      .stage__card--phone { animation-duration: 7s; animation-delay: -3s; }
     }
   }
 
@@ -224,14 +327,8 @@ const SLOTS = ['centre', 'a', 'b', 'c'];
       block-size: auto;
       aspect-ratio: 1 / 0.92;
     }
-  }
 
-  /* Phones: a larger centre card and two around it. */
-  @media (max-width: 39.99rem) {
-    .stage { aspect-ratio: 1 / 0.98; }
-    .stage__card--centre { --x: 23%; --y: 13%; --w: 54%; }
-    .stage__card--a { --x: 1%; --y: 3%; --w: 36%; }
-    .stage__card--b { --x: 63%; --y: 40%; --w: 36%; }
-    .stage__card--c { display: none; }
+    .stage__card--desk { --x: 16%; --y: 5%; --w: 84%; }
+    .stage__card--phone { --x: 0%; --y: 22%; --w: 31%; --r: 12px; }
   }
 </style>

@@ -1,6 +1,6 @@
 /* The example sites' photographs (src/data/examples.ts, ExampleSite.astro).
    They are generated pictures of made-up businesses, and the Examples page
-   says so. The masters live in scripts/examples-src/{key}.jpg (1536x1024);
+   says so. The masters live in scripts/examples-src/{key}.jpg (1264x848);
    this writes the two sizes the site serves:
 
      node scripts/example-photos.mjs
@@ -16,7 +16,7 @@ mkdirSync('public/assets/examples', { recursive: true });
 for (const key of KEYS) {
   for (const [w, q] of SIZES) {
     const out = `public/assets/examples/${key}-${w}.webp`;
-    await sharp(`scripts/examples-src/${key}.jpg`).resize({ width: w }).webp({ quality: q, effort: 6 }).toFile(out);
+    await sharp(`scripts/examples-src/${key}.jpg`).resize({ width: w, withoutEnlargement: true }).webp({ quality: q, effort: 6 }).toFile(out);
     console.log(out, (statSync(out).size / 1024).toFixed(1) + ' KB');
   }
 }

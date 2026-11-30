@@ -102,7 +102,7 @@ export const ui = {
     'home.cta.secondary': 'See prices',
     /* The hero's stage (HeroStage.astro): its link's name, and the caption
        tag under each example ({feature} from src/data/examples.ts). */
-    'home.stage.card': 'Example site: {type}',
+    'home.stage.link': 'See example sites',
     'examples.tag': 'Example · {feature}',
     /* The facts row under the hero (2026-11-27, replacing the services strip):
        a value and one line each. {price} comes from src/data/pricing.ts. */
@@ -457,7 +457,7 @@ export const ui = {
     'home.title': 'DesignActiv — agência web para pequenas empresas',
     'home.cta': 'Começar um projeto',
     'home.cta.secondary': 'Ver preços',
-    'home.stage.card': 'Exemplo de site: {type}',
+    'home.stage.link': 'Ver sites de exemplo',
     'examples.tag': 'Exemplo · {feature}',
     'home.fact.price.v': 'A partir de {price}',
     'home.fact.price.b': 'Sim, nossos preços são públicos.',
