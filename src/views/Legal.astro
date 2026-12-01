@@ -6,7 +6,9 @@
    above its content instead.
 
    The angle-bracket placeholders (.pending, styled in global.css) stay
-   visibly unfilled until the real details are in. */
+   visibly unfilled until the real details are in. DesignActiv is a sole
+   trader, not yet registered (David, 2026-11-30): the notice names a
+   person and has no commercial-register row. */
 import Base from '../layouts/Base.astro';
 import Sheet from '../components/Sheet.astro';
 import PageTop from '../components/PageTop.astro';
@@ -39,7 +41,7 @@ const t = useTranslations(lang);
             <div class="prose">
               <p>
                 <span class="pending"
-                  >&lt;{lang === 'pt' ? 'razão social registrada' : 'registered legal entity'}&gt;</span
+                  >&lt;{lang === 'pt' ? 'nome completo' : 'full name'}&gt;</span
                 ><br />
                 <span class="pending">&lt;{lang === 'pt' ? 'endereço postal' : 'postal address'}&gt;</span
                 ><br />
@@ -66,17 +68,6 @@ const t = useTranslations(lang);
             <div class="prose">
               <p class="pending">
                 &lt;{lang === 'pt' ? 'número de IVA, se houver' : 'VAT ID, if any'}&gt;
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section class="row doc__row">
-          <div class="cell doc__t"><h2 class="doc__h">{t('legal.register.h')}</h2></div>
-          <div class="cell span-3 doc__b">
-            <div class="prose">
-              <p class="pending">
-                &lt;{lang === 'pt' ? 'tribunal de registro e número, se houver' : 'register court and number, if any'}&gt;
               </p>
             </div>
           </div>
