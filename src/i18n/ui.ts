@@ -308,12 +308,10 @@ export const ui = {
       'DesignActiv is a small web agency. This page carries the details German law requires a business website to publish.',
     'legal.basis': 'Information pursuant to § 5 DDG',
     'legal.todo.h': 'This page is not complete.',
-    'legal.todo.b':
-      'A German legal notice must carry a real name, postal address, contact details and, where applicable, VAT and register numbers. Those details are not published here yet. This page must be completed before the site goes live.',
+    'legal.todo.b': 'The name and postal address of the person behind DesignActiv, and a VAT ID if one is issued, are not published here yet. They will be added as soon as the business is registered.',
     'legal.contact.h': 'Contact',
     'legal.responsible.h': 'Responsible for content',
     'legal.vat.h': 'VAT ID',
-    'legal.register.h': 'Commercial register',
 
     /* --- Privacy -------------------------------------------------------- */
     'privacy.title': 'Privacy — DesignActiv',
@@ -321,14 +319,13 @@ export const ui = {
     'privacy.lead':
       'How this website handles personal data, and the rights you have over it under the GDPR.',
     'privacy.summary.h': 'The short version',
-    'privacy.summary.b':
-      'This website sets no cookies, runs no analytics, and loads nothing from other domains. Fonts, styles, scripts and images all come from this domain. If you do not use the contact form, we do not learn anything about you beyond what your browser tells our host in order to send you this page.',
-    'privacy.hosting.h': 'Hosting and server logs',
-    'privacy.hosting.b':
-      'Our host records standard access logs — IP address, time, requested page, referrer and user agent — which are necessary to deliver the site and keep it secure. Legal basis: Art. 6(1)(f) GDPR, our legitimate interest in operating the site.',
+    'privacy.summary.b': 'This website sets no cookies, runs no analytics, and loads nothing from other domains. Fonts, styles, scripts and images all come from this domain. It remembers three settings you choose (theme, animation and currency) in your own browser. If you do not write to us, we do not learn anything about you beyond what your browser tells our host in order to send you this page.',
+    'privacy.hosting.h': 'Hosting and access logs',
+    'privacy.hosting.b': 'This site is hosted by Cloudflare. To deliver it and keep it secure, Cloudflare records standard access data — IP address, time, requested page, referrer and user agent. Cloudflare, Inc. is based in the United States and certified under the EU-U.S. Data Privacy Framework, the basis for that transfer (Art. 45 GDPR). Legal basis for the processing: Art. 6(1)(f) GDPR, our legitimate interest in operating the site.',
     'privacy.form.h': 'The contact form',
-    'privacy.form.b':
-      'If you write to us, we process the name, email address, company or business name (if you give one), topic and message you send in order to reply. Legal basis: Art. 6(1)(b) and (f) GDPR. We keep the correspondence for as long as it takes to deal with your enquiry and any legal retention periods that apply, and we do not use it for marketing.',
+    'privacy.form.b': 'The contact form does not send anything through this site: it opens your own email app with your message, and you send it from there. If you write to us, we process the name, email address, company or business name (if you give one), topic and message you send in order to reply. Legal basis: Art. 6(1)(b) and (f) GDPR. We keep the correspondence for as long as it takes to deal with your enquiry and any legal retention periods that apply, and we do not use it for marketing.',
+    'privacy.storage.h': 'Settings kept in your browser',
+    'privacy.storage.b': 'If you switch the theme, the animation or the price currency, your choice is saved in your browser’s local storage (designactiv-theme, designactiv-motion, designactiv-currency) so the next page remembers it. It stays on your device, is never sent to us or anyone else, and you can delete it by clearing this site’s data in your browser. Storing a setting you asked for needs no consent, because it is strictly necessary for a function you requested (Art. 5(3) ePrivacy Directive).',
     'privacy.fonts.h': 'Fonts and other companies',
     'privacy.fonts.b':
       'Apart from our host, no other company receives your data through this site. Typefaces are served from this domain rather than from Google Fonts, so your IP address is never passed to another provider in order to render text. There are no embedded maps, videos, chat widgets, pixels or social buttons.',
@@ -336,8 +333,7 @@ export const ui = {
     'privacy.rights.b':
       'You have the right to access, rectification, erasure, restriction, data portability and objection under Art. 15–21 GDPR, and the right to complain to a supervisory authority. Write to us and we will deal with it.',
     'privacy.todo.h': 'This page is not complete.',
-    'privacy.todo.b':
-      'The responsible party and the competent supervisory authority still have to be named, and this text should be reviewed by a lawyer before the site goes live.',
+    'privacy.todo.b': 'The name and address of the controller, and the competent supervisory authority, are not named here yet; they will be added when the business is registered. This text has not yet been reviewed by a lawyer.',
     'privacy.updated': 'Last updated',
 
     /* --- 404 ------------------------------------------------------------ */
@@ -660,12 +656,10 @@ export const ui = {
       'A DesignActiv é uma pequena agência web. Esta página traz os dados que a lei alemã exige que um site comercial publique.',
     'legal.basis': 'Informações conforme o § 5 DDG',
     'legal.todo.h': 'Esta página não está completa.',
-    'legal.todo.b':
-      'Um aviso legal alemão precisa trazer nome real, endereço postal, dados de contato e, quando aplicável, número de IVA e de registro. Esses dados ainda não estão publicados aqui. Esta página precisa ser concluída antes de o site ir ao ar.',
+    'legal.todo.b': 'O nome e o endereço postal da pessoa responsável pela DesignActiv, e um número de IVA quando houver, ainda não estão publicados aqui. Serão incluídos assim que a empresa for registrada.',
     'legal.contact.h': 'Contato',
     'legal.responsible.h': 'Responsável pelo conteúdo',
     'legal.vat.h': 'Número de IVA',
-    'legal.register.h': 'Registro comercial',
 
     /* --- Privacy -------------------------------------------------------- */
     'privacy.title': 'Privacidade — DesignActiv',
@@ -673,20 +667,20 @@ export const ui = {
     'privacy.lead':
       'Como este site trata dados pessoais, e os direitos que você tem sobre eles pelo GDPR.',
     'privacy.summary.h': 'A versão curta',
-    'privacy.summary.b': 'Este site não usa cookies, não usa ferramentas de análise de tráfego e não carrega nada de outros domínios. Fontes, estilos, scripts e imagens vêm todos deste domínio. Se você não usar o formulário de contato, não ficamos sabendo nada sobre você além do que seu navegador informa ao nosso servidor para poder entregar esta página.',
-    'privacy.hosting.h': 'Hospedagem e registros de servidor',
-    'privacy.hosting.b': 'Nosso provedor registra logs de acesso padrão — endereço IP, horário, página solicitada, página de origem e navegador — necessários para entregar o site e mantê-lo seguro. Base legal: art. 6(1)(f) do GDPR, nosso interesse legítimo em operar o site.',
+    'privacy.summary.b': 'Este site não usa cookies, não usa ferramentas de análise de tráfego e não carrega nada de outros domínios. Fontes, estilos, scripts e imagens vêm todos deste domínio. Ele guarda no seu próprio navegador três preferências que você escolhe (tema, animação e moeda). Se você não nos escrever, não ficamos sabendo nada sobre você além do que seu navegador informa ao nosso servidor para poder entregar esta página.',
+    'privacy.hosting.h': 'Hospedagem e registros de acesso',
+    'privacy.hosting.b': 'Este site é hospedado pela Cloudflare. Para entregá-lo e mantê-lo seguro, a Cloudflare registra dados de acesso padrão — endereço IP, horário, página solicitada, página de origem e navegador. A Cloudflare, Inc. tem sede nos Estados Unidos e é certificada pelo EU-U.S. Data Privacy Framework, que é a base dessa transferência (art. 45 do GDPR). Base legal do tratamento: art. 6(1)(f) do GDPR, nosso interesse legítimo em operar o site.',
     'privacy.form.h': 'O formulário de contato',
-    'privacy.form.b':
-      'Se você nos escrever, tratamos o nome, o e-mail, a empresa ou nome do negócio (se você informar), o assunto e a mensagem enviados para poder responder. Base legal: art. 6(1)(b) e (f) do GDPR. Guardamos a correspondência pelo tempo necessário para resolver a solicitação e cumprir prazos legais de retenção, e não a usamos para marketing.',
+    'privacy.form.b': 'O formulário de contato não envia nada por este site: ele abre o seu próprio aplicativo de e-mail com a sua mensagem, e você a envia de lá. Se você nos escrever, tratamos o nome, o e-mail, a empresa ou nome do negócio (se você informar), o assunto e a mensagem enviados para poder responder. Base legal: art. 6(1)(b) e (f) do GDPR. Guardamos a correspondência pelo tempo necessário para resolver a solicitação e cumprir prazos legais de retenção, e não a usamos para marketing.',
+    'privacy.storage.h': 'Preferências guardadas no seu navegador',
+    'privacy.storage.b': 'Se você trocar o tema, a animação ou a moeda dos preços, a escolha fica salva no armazenamento local do seu navegador (designactiv-theme, designactiv-motion, designactiv-currency) para que a próxima página se lembre dela. Ela fica no seu dispositivo, nunca é enviada para nós nem para ninguém, e você pode apagá-la limpando os dados deste site no navegador. Guardar uma preferência que você pediu não exige consentimento, porque é estritamente necessário para uma função que você solicitou (art. 5(3) da Diretiva ePrivacy).',
     'privacy.fonts.h': 'Fontes e outras empresas',
     'privacy.fonts.b':
       'Além da hospedagem, nenhuma outra empresa recebe seus dados por este site. As fontes são servidas a partir deste domínio, e não do Google Fonts, então seu endereço IP nunca é repassado a outro provedor para exibir texto. Não há mapas incorporados, vídeos, chats, pixels ou botões de redes sociais.',
     'privacy.rights.h': 'Seus direitos',
     'privacy.rights.b': 'Você tem direito de acesso, retificação, exclusão, limitação, portabilidade e oposição conforme os arts. 15 a 21 do GDPR, e o direito de apresentar uma reclamação a uma autoridade de proteção de dados. Escreva para nós e resolvemos.',
     'privacy.todo.h': 'Esta página não está completa.',
-    'privacy.todo.b':
-      'Ainda é preciso nomear o responsável e a autoridade de controle competente, e este texto deve passar por revisão jurídica antes de o site ir ao ar.',
+    'privacy.todo.b': 'O nome e o endereço do controlador, e a autoridade de controle competente, ainda não estão indicados aqui; serão incluídos quando a empresa for registrada. Este texto ainda não passou por revisão jurídica.',
     'privacy.updated': 'Última atualização',
 
     /* --- 404 ------------------------------------------------------------ */

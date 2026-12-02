@@ -24,13 +24,14 @@ const t = useTranslations(lang);
 const sections = [
   { h: t('privacy.hosting.h'), b: t('privacy.hosting.b') },
   { h: t('privacy.form.h'), b: t('privacy.form.b') },
+  { h: t('privacy.storage.h'), b: t('privacy.storage.b') },
   { h: t('privacy.fonts.h'), b: t('privacy.fonts.b') },
   { h: t('privacy.rights.h'), b: t('privacy.rights.b') },
 ];
 
 /* Kept in step with the content by hand: bump it whenever the policy text
    below changes, not whenever the site is rebuilt. */
-const updated = '2026-10-09';
+const updated = '2026-11-30';
 ---
 
 <Base lang={lang} page="privacy" title={t('privacy.title')} description={t('privacy.lead')}>
