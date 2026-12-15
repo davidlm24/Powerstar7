@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Osteria Lume — brand sheet</title>
+<link rel="stylesheet" href="../comp.css">
+<link rel="stylesheet" href="lume.css">
+<style>
+  html, body { width: 1440px; }
+  .stage { background: #e6dac4; padding: 48px; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: 1fr 1fr; gap: 16px; }
+  .tile { position: relative; overflow: hidden; border-radius: 4px; padding: 30px 32px; }
+  .cap { position: absolute; left: 32px; bottom: 26px; font: 700 11px/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.75; }
+  .cap--r { left: auto; right: 32px; }
+
+  /* The logo, large, on ink. */
+  .t-logo { grid-column: 1 / span 5; grid-row: 1 / span 2; background: var(--ink); color: var(--cream); display: grid; place-items: center; }
+  .t-logo .logo { gap: 26px; color: var(--cream); }
+  .t-logo .logo svg { width: 116px; height: 116px; color: var(--lamp); }
+  .t-logo .logo__small { font-size: 17px; letter-spacing: 0.4em; margin-left: 4px; }
+  .t-logo .logo__name { font-size: 92px; }
+  .t-logo .minis { position: absolute; right: 32px; bottom: 22px; display: flex; gap: 14px; align-items: center; }
+  .t-logo .minis svg { width: 34px; height: 34px; }
+  .t-logo .minis span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; }
+
+  /* The type. */
+  .t-type { grid-column: 6 / span 7; grid-row: 1; background: var(--cream); color: var(--ink); display: grid; grid-template-columns: 250px 1fr; gap: 36px; align-items: center; }
+  .t-type .aa { font: 500 190px/0.8 var(--serif); letter-spacing: -0.02em; }
+  .t-type .aa em { font-weight: 400; color: var(--terra); }
+  .spec { display: grid; gap: 22px; }
+  .spec b { display: block; font: 700 11px/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+  .spec .s1 { font: italic 400 36px/1.05 var(--serif); }
+  .spec .s2 { font: 500 17px/1.45 var(--sans); color: var(--ink-2); }
+  .spec .s2 i { font-style: normal; color: var(--ink); font-weight: 700; }
+
+  /* The colours. */
+  .t-col { grid-column: 6 / span 4; grid-row: 2; padding: 0; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; }
+  .sw { position: relative; display: grid; align-content: end; padding: 0 0 22px 16px; font: 600 12.5px/1.35 var(--sans); }
+  .sw small { display: block; font-weight: 500; font-size: 11px; opacity: 0.72; letter-spacing: 0.04em; }
+
+  /* In use: the card left on a reserved table. */
+  .t-use { grid-column: 10 / span 3; grid-row: 2; background: var(--olive); display: grid; place-items: center; }
+  .card { width: 210px; padding: 26px 22px 22px; background: var(--cream); color: var(--ink); text-align: center; box-shadow: 0 24px 40px -18px rgba(10, 12, 4, 0.7); border-radius: 2px; }
+  .card svg { width: 34px; height: 34px; color: var(--terra); }
+  .card .eyebrow { margin-top: 14px; font-size: 11px; color: var(--terra); }
+  .card p { margin-top: 8px; font: italic 500 34px/1 var(--serif); }
+  .card span { display: block; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font: 600 13px/1 var(--sans); font-variant-numeric: tabular-nums lining-nums; }
+  .t-use .cap { color: var(--cream); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="22.3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+    <path fill="currentColor" d="M24.6 9.8c5 5.8 7.8 9.8 7.8 14.4a8.4 8.4 0 0 1-16.8 0c0-3.2 1.6-5.6 3.8-8 .4 2.4 1.6 3.8 3.2 4.2 0-4 .6-7.2 2-10.6z"/>
+    <path d="M19 37.6h10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+  </symbol>
+</svg>
+<div class="stage grain">
+  <div class="tile t-logo">
+    <span class="logo"><svg><use href="#mark"/></svg><span class="logo__words"><span class="logo__small">Osteria</span><span class="logo__name">Lume</span></span></span>
+    <span class="cap">Logo</span>
+    <span class="minis">
+      <span style="background:var(--terra);color:var(--cream)"><svg><use href="#mark"/></svg></span>
+      <span style="background:var(--cream);color:var(--ink)"><svg><use href="#mark"/></svg></span>
+      <span style="background:var(--lamp);color:var(--ink)"><svg><use href="#mark"/></svg></span>
+    </span>
+  </div>
+
+  <div class="tile t-type">
+    <p class="aa">A<em>a</em></p>
+    <div class="spec">
+      <div><b>Cormorant Garamond · the voice</b><p class="s1">Rolled this morning, served tonight.</p></div>
+      <div><b>Karla · everything you read and tap</b><p class="s2"><i>Reserve a table</i> &nbsp;·&nbsp; Tagliatelle al ragù €16<br>ABCDEFGHIJKLM abcdefghijklm 0123456789</p></div>
+    </div>
+    <span class="cap cap--r" style="bottom:22px">Type</span>
+  </div>
+
+  <div class="tile t-col">
+    <div class="sw" style="background:#f4ecdf;color:#231c15">Farina<small>#F4ECDF</small></div>
+    <div class="sw" style="background:#231c15;color:#f4ecdf">Inchiostro<small>#231C15</small></div>
+    <div class="sw" style="background:#a3432a;color:#f4ecdf">Terracotta<small>#A3432A</small></div>
+    <div class="sw" style="background:#e2a748;color:#231c15">Lume<small>#E2A748</small></div>
+    <div class="sw" style="background:#4b5230;color:#f4ecdf">Oliva<small>#4B5230</small></div>
+  </div>
+
+  <div class="tile t-use">
+    <div class="card">
+      <svg><use href="#mark"/></svg>
+      <p class="eyebrow">Riservato</p>
+      <p>Marta</p>
+      <span>Sat 13 · 20:30 · 2</span>
+    </div>
+    <span class="cap">The table card</span>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,651 @@
+---
+/* The home hero's picture (David, 2026-12-15: "that's better"; mockup in
+   hairline-lab/cards.part.html). The studio in the middle, joined by dashed
+   lines to seven service cards around it, each looping one small piece of
+   its work. Flat cards in the style of the C3a direction, on the site's own
+   pixel field.
+
+   One picture at every width: the whole composition is drawn on an
+   820 x 620 plan and scaled with the hub's width (--u is one plan unit), so
+   the phone sees the same layout, smaller, and the hero never grows taller
+   for it.
+
+   Each service card is a link to its section on the Services page; its name
+   is the link's text, and the moving demonstration inside is hidden from
+   assistive technology. The studio card is the pixel field's stage
+   ([data-px-stage]): the bright pixels gather around it, and move to a card
+   while it is hovered or has keyboard focus (the script below sends
+   `px:focus`, hero-pixels.js does the rest).
+
+   At rest (reduced motion, the footer's Animation switch off) every card
+   shows its finished state: the base styles are the end of each loop. The
+   loops also stop while the hub is off screen. */
+import HeroPixels from './HeroPixels.astro';
+import { useTranslations, route, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const to = (id: string) => `${route('services', lang)}#${id}`;
+
+const query = t('hub.seo.query');
+const steps = [t('hub.step.brief'), t('hub.step.design'), t('hub.step.build'), t('hub.step.launch'), t('hub.step.care')];
+
+/* The lines from each card to the studio, on the 820 x 620 plan. Each ends
+   on a port at the studio card's edge. */
+const LINKS = [
+  'M210 87 C245 87, 240 232, 270 232',
+  'M410 126 V198',
+  'M610 87 C575 87, 580 232, 550 232',
+  'M210 304 H270',
+  'M610 304 H550',
+  'M165 478 C165 432, 330 432, 330 378',
+  'M655 478 C655 432, 490 432, 490 378',
+];
+const PORTS = [[270, 232], [410, 198], [550, 232], [270, 304], [550, 304], [330, 378], [490, 378]];
+const BARS = Array.from({ length: 20 }, (_, i) => i);
+---
+
+<div class="hub" data-hub role="group" aria-label={t('hub.label')}>
+  <HeroPixels variant="hub" />
+
+  <svg class="hub__links" viewBox="0 0 820 620" aria-hidden="true" focusable="false">
+    {LINKS.map((d) => <path class="hub__ln" d={d} />)}
+    {LINKS.map((d, i) => <circle class="hub__dot" r="4.5" style={`offset-path: path('${d}'); --d: ${-i * 0.5}s`} />)}
+    {PORTS.map(([x, y]) => <circle class="hub__port" cx={x} cy={y} r="4" />)}
+  </svg>
+
+  <div class="hub__card hub__studio" data-px-stage style="--x: 270; --y: 198; --w: 280; --h: 180; --f: -2s" aria-hidden="true">
+    <div class="hub__row">
+      <span class="hub__logo">DesignActiv<i>.</i></span>
+      <span class="hub__chip">{t('hub.studio.chip')}</span>
+    </div>
+    <div class="hub__pipe">
+      {steps.map((s, i) => <span style={`--s: ${i * 1.5}s`}>{s}</span>)}
+    </div>
+    <p class="hub__foot">{t('hub.studio.foot')}</p>
+  </div>
+
+  <a class="hub__card" href={to('web')} style="--x: 0; --y: 24; --f: -1s">
+    <span class="hub__tag">{t('hub.web')} <b aria-hidden="true">&rarr;</b></span>
+    <span class="hub__demo" aria-hidden="true">
+      <span class="hub__screens"><i class="hub__ph"></i><i class="hub__pc"></i></span>
+      <span class="hub__row"><span>{t('hub.web.phone')}</span><span class="hub__ok hub__tick">✓ {t('hub.web.checked')}</span></span>
+      <span class="hub__row"><span>{t('hub.web.computer')}</span><span class="hub__ok hub__tick" style="--k: 0.8s">✓ {t('hub.web.checked')}</span></span>
+    </span>
+  </a>
+
+  <a class="hub__card" href={to('brand')} style="--x: 305; --y: 0; --f: -4s">
+    <span class="hub__tag">{t('hub.brand')} <b aria-hidden="true">&rarr;</b></span>
+    <span class="hub__demo" aria-hidden="true">
+      <span class="hub__row">
+        <span class="hub__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 20V11a7 7 0 0 1 14 0v9" /><path d="M5 15.5c2.3-2 4.7 2 7 0s4.7-2 7 0" /></svg>
+        </span>
+        <span class="hub__aa"><em>Aa</em>Aa</span>
+      </span>
+      <span class="hub__sw">
+        <i style="background: #0c62e0"></i><i style="background: #5c9dff"></i><i style="background: #b9d3ff"></i><i class="hub__sw-blank"></i>
+        <span class="hub__sel"></span>
+      </span>
+    </span>
+  </a>
+
+  <a class="hub__card" href={to('systems')} style="--x: 610; --y: 24; --f: -6s">
+    <span class="hub__tag">{t('hub.booking')} <b aria-hidden="true">&rarr;</b></span>
+    <span class="hub__demo" aria-hidden="true">
+      <span class="hub__times">
+        <span class="hub__pick"></span>
+        <span class="hub__chip">9:30</span><span class="hub__chip">10:30</span><span class="hub__chip hub__taken">11:00</span><span class="hub__chip">12:00</span>
+      </span>
+      <span class="hub__row hub__booked"><span>{t('hub.booking.day')}</span><span class="hub__ok">✓ {t('hub.booking.done')}</span></span>
+    </span>
+  </a>
+
+  <a class="hub__card" href={to('seo')} style="--x: 0; --y: 241; --f: -3s">
+    <span class="hub__tag">{t('hub.seo')} <b aria-hidden="true">&rarr;</b></span>
+    <span class="hub__demo" aria-hidden="true">
+      <span class="hub__q">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+        <span style={`--n: ${[...query].length}`}>{query}</span>
+      </span>
+      <span class="hub__res"><span class="hub__res-t">{t('hub.seo.result')}</span><span class="hub__res-u">{t('hub.seo.url')}</span></span>
+    </span>
+  </a>
+
+  <a class="hub__card" href={to('systems')} style="--x: 610; --y: 241; --f: -5s">
+    <span class="hub__tag">{t('hub.systems')} <b aria-hidden="true">&rarr;</b></span>
+    <span class="hub__demo hub__feedbox" aria-hidden="true">
+      <span class="hub__feed">
+        <span class="hub__row"><span>{t('hub.systems.row')} #1043</span><span class="hub__st hub__st--new">{t('hub.systems.new')}</span></span>
+        <span class="hub__row"><span>{t('hub.systems.row')} #1042</span><span class="hub__st">{t('hub.systems.booked')}</span></span>
+        <span class="hub__row"><span>{t('hub.systems.row')} #1041</span><span class="hub__st">{t('hub.systems.done')}</span></span>
+        <span class="hub__row"><span>{t('hub.systems.row')} #1040</span><span class="hub__st">{t('hub.systems.done')}</span></span>
+      </span>
+    </span>
+  </a>
+
+  <a class="hub__card" href={to('email')} style="--x: 60; --y: 478; --f: -2.5s">
+    <span class="hub__tag">{t('hub.email')} <b aria-hidden="true">&rarr;</b></span>
+    <span class="hub__demo" aria-hidden="true">
+      <span class="hub__row"><span>{t('hub.email.one')}</span><span class="hub__ok hub__tick" style="--k: 0s; --tk: 4.8s">✓</span></span>
+      <span class="hub__row"><span>{t('hub.email.two')}</span><span class="hub__ok hub__tick" style="--k: 0.8s; --tk: 4.8s">✓</span></span>
+      <span class="hub__row"><span>{t('hub.email.three')}</span><span class="hub__ok hub__tick" style="--k: 1.6s; --tk: 4.8s">✓</span></span>
+    </span>
+  </a>
+
+  <a class="hub__card" href={to('hosting')} style="--x: 550; --y: 478; --f: -0.5s">
+    <span class="hub__tag">{t('hub.care')} <b aria-hidden="true">&rarr;</b></span>
+    <span class="hub__demo" aria-hidden="true">
+      <span class="hub__row"><span>{t('hub.care.backup')}</span><span class="hub__ok">✓ 03:00</span></span>
+      <span class="hub__row"><span>{t('hub.care.updates')}</span><span class="hub__ok">✓ {t('hub.care.installed')}</span></span>
+      <span class="hub__bars">{BARS.map((n) => <i style={`--n: ${n}`}></i>)}</span>
+    </span>
+  </a>
+</div>
+
+<script is:inline>
+  /* The pixel field follows the card being looked at (a mouse over it, or
+     keyboard focus on it), and goes back to the studio after. The cards'
+     loops pause while the hub is off screen. */
+  (function () {
+    var hub = document.querySelector('[data-hub]');
+    if (!hub) return;
+    var home = hub.querySelector('[data-px-stage]');
+    var aim = function (el) {
+      hub.dispatchEvent(new CustomEvent('px:focus', { detail: { el: el } }));
+    };
+    Array.prototype.forEach.call(hub.querySelectorAll('a.hub__card'), function (card) {
+      card.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') aim(card); });
+      card.addEventListener('focus', function () { aim(card); });
+    });
+    hub.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') aim(home); });
+    hub.addEventListener('focusout', function (e) { if (!hub.contains(e.relatedTarget)) aim(home); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        hub.classList.toggle('is-away', !es[es.length - 1].isIntersecting);
+      }).observe(hub);
+    }
+  })();
+</script>
+
+<style>
+  /* --- The plan ------------------------------------------------------------ */
+  .hub {
+    --u: calc(100cqw / 820);
+    --hub-card: var(--surface);
+    --hub-edge: rgb(242 239 232 / 0.12);
+    --hub-chip-edge: rgb(242 239 232 / 0.16);
+    --hub-chip: rgb(242 239 232 / 0.06);
+    --hub-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.85);
+    --hub-glow: rgb(12 98 224 / 0.12);
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: 820 / 620;
+    font-size: calc(13 * var(--u));
+    line-height: 1.3;
+  }
+
+  :global(.theme-light) .hub {
+    --hub-edge: #e3e3e3;
+    --hub-chip-edge: #dcdcdc;
+    --hub-chip: #f2f3f5;
+    --hub-shadow: 0 18px 40px -22px rgb(20 30 60 / 0.28);
+    --hub-glow: rgb(14 111 255 / 0.06);
+  }
+
+  /* A soft blue light behind the studio, under the pixels. */
+  .hub::before {
+    content: '';
+    position: absolute;
+    inset: -4% -2% -3%;
+    pointer-events: none;
+    background: radial-gradient(48% 52% at 50% 50%, var(--hub-glow), transparent 80%);
+  }
+
+  /* --- The lines to the studio --------------------------------------------- */
+  .hub__links {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .hub__ln {
+    fill: none;
+    stroke: var(--accent-fn);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 7;
+    opacity: 0.7;
+    animation: hub-flow 1.4s linear infinite;
+  }
+
+  .hub__port {
+    fill: var(--bg);
+    stroke: var(--accent-fn);
+    stroke-width: 1.5;
+  }
+
+  .hub__dot {
+    fill: var(--accent-fn);
+    stroke: var(--bg);
+    stroke-width: 2;
+    offset-rotate: 0deg;
+    opacity: 0;
+    animation: hub-run 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    animation-delay: var(--d);
+  }
+
+  @keyframes hub-flow { to { stroke-dashoffset: -24; } }
+
+  @keyframes hub-run {
+    0% { offset-distance: 0%; opacity: 0; }
+    10%, 85% { opacity: 1; }
+    100% { offset-distance: 100%; opacity: 0; }
+  }
+
+  /* --- The cards ------------------------------------------------------------ */
+  .hub__card {
+    position: absolute;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+    inline-size: calc(var(--w, 210) * var(--u));
+    block-size: calc(var(--h, 126) * var(--u));
+    display: block;
+    padding: calc(14 * var(--u)) calc(15 * var(--u));
+    border: 1px solid var(--hub-edge);
+    border-radius: calc(14 * var(--u));
+    background: var(--hub-card);
+    box-shadow: var(--hub-shadow);
+    color: var(--fg);
+    text-decoration: none;
+    overflow: hidden;
+    animation: hub-float 7s ease-in-out infinite alternate;
+    animation-delay: var(--f, 0s);
+    transition: border-color 220ms var(--ease);
+  }
+
+  @keyframes hub-float {
+    from { translate: 0 calc(-3 * var(--u)); }
+    to { translate: 0 calc(3 * var(--u)); }
+  }
+
+  a.hub__card:focus-visible {
+    outline: 2px solid var(--accent-fn);
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) {
+    a.hub__card:hover { border-color: color-mix(in srgb, var(--accent-fn) 55%, var(--hub-edge)); }
+    a.hub__card:hover .hub__tag b { transform: translateX(3px); }
+  }
+
+  .hub__demo,
+  .hub__row,
+  .hub__tag { display: block; }
+
+  .hub__tag {
+    margin-block-end: calc(10 * var(--u));
+    font-size: calc(12.5 * var(--u));
+    color: var(--fg-muted);
+  }
+
+  .hub__tag b {
+    display: inline-block;
+    font-weight: 400;
+    color: var(--accent-fn);
+    transition: transform 220ms var(--ease);
+  }
+
+  .hub__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: calc(8 * var(--u));
+    white-space: nowrap;
+  }
+
+  .hub__row + .hub__row { margin-block-start: calc(7 * var(--u)); }
+
+  .hub__ok { color: var(--accent-fn); }
+
+  .hub__chip {
+    display: inline-grid;
+    place-items: center;
+    padding: calc(5 * var(--u)) calc(8 * var(--u));
+    border: 1px solid var(--hub-chip-edge);
+    border-radius: calc(7 * var(--u));
+    font-size: calc(12 * var(--u));
+    color: var(--fg-muted);
+  }
+
+  /* A tick that fades in, holds, and fades out again; at rest it is on. */
+  .hub__tick { animation: hub-tick var(--tk, 4s) linear infinite; animation-delay: var(--k, 0s); }
+
+  @keyframes hub-tick {
+    0%, 15% { opacity: 0.15; }
+    25%, 90% { opacity: 1; }
+    100% { opacity: 0.15; }
+  }
+
+  /* --- The studio: the five steps light in turn ------------------------------ */
+  .hub__studio {
+    padding: calc(16 * var(--u)) calc(18 * var(--u));
+    border-color: color-mix(in srgb, var(--accent-fn) 45%, var(--hub-edge));
+  }
+
+  .hub__logo {
+    font-size: calc(19 * var(--u));
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.02em;
+  }
+
+  .hub__logo i { font-style: normal; color: var(--accent-fn); }
+
+  .hub__pipe {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-block-start: calc(18 * var(--u));
+    font-size: calc(11.5 * var(--u));
+    text-align: center;
+    color: var(--fg-muted);
+  }
+
+  .hub__pipe::before {
+    content: '';
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: calc(6 * var(--u));
+    block-size: 1px;
+    background: var(--hub-edge);
+  }
+
+  .hub__pipe span {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: calc(8 * var(--u));
+    white-space: nowrap;
+    animation: hub-step-t 7.5s linear infinite;
+    animation-delay: var(--s);
+  }
+
+  .hub__pipe span::before {
+    content: '';
+    inline-size: calc(12 * var(--u));
+    block-size: calc(12 * var(--u));
+    box-sizing: border-box;
+    border: 1.5px solid var(--hub-chip-edge);
+    border-radius: 50%;
+    background: var(--hub-card);
+    animation: hub-step 7.5s linear infinite;
+    animation-delay: var(--s);
+  }
+
+  @keyframes hub-step {
+    0%, 20% { background: var(--accent-fn); border-color: var(--accent-fn); }
+    24%, 100% { background: var(--hub-card); border-color: var(--hub-chip-edge); }
+  }
+
+  @keyframes hub-step-t {
+    0%, 20% { color: var(--fg); }
+    24%, 100% { color: var(--fg-muted); }
+  }
+
+  .hub__foot {
+    margin-block-start: calc(18 * var(--u));
+    font-size: calc(12 * var(--u));
+    color: var(--fg-muted);
+  }
+
+  /* --- Web design: checked on both screens ----------------------------------- */
+  .hub__screens {
+    display: flex;
+    align-items: flex-end;
+    gap: calc(10 * var(--u));
+    margin-block-end: calc(10 * var(--u));
+  }
+
+  .hub__screens i {
+    display: block;
+    border: 1.5px solid var(--hub-chip-edge);
+    border-radius: calc(4 * var(--u));
+  }
+
+  .hub__ph { inline-size: calc(14 * var(--u)); block-size: calc(24 * var(--u)); border-color: var(--accent-fn) !important; }
+  .hub__pc { flex: 1; block-size: calc(20 * var(--u)); }
+
+  /* --- Branding: the selection walks the colours ------------------------------ */
+  .hub__mark {
+    display: grid;
+    place-items: center;
+    inline-size: calc(34 * var(--u));
+    block-size: calc(34 * var(--u));
+    border-radius: calc(8 * var(--u));
+    background: var(--blue-fn);
+  }
+
+  .hub__mark svg { inline-size: 60%; block-size: 60%; }
+
+  .hub__aa {
+    font-size: calc(22 * var(--u));
+    letter-spacing: -0.03em;
+  }
+
+  .hub__aa em {
+    margin-inline-end: calc(8 * var(--u));
+    font-family: var(--font-accent);
+    font-style: italic;
+  }
+
+  .hub__sw {
+    position: relative;
+    display: flex;
+    gap: calc(6 * var(--u));
+    margin-block-start: calc(10 * var(--u));
+  }
+
+  .hub__sw i {
+    inline-size: calc(26 * var(--u));
+    block-size: calc(20 * var(--u));
+    border-radius: calc(5 * var(--u));
+  }
+
+  .hub__sw .hub__sw-blank { background: var(--hub-chip); outline: 1px solid var(--hub-chip-edge); }
+
+  .hub__sel {
+    position: absolute;
+    left: calc(-3 * var(--u));
+    top: calc(-3 * var(--u));
+    inline-size: calc(32 * var(--u));
+    block-size: calc(26 * var(--u));
+    border: 1.5px solid var(--fg);
+    border-radius: calc(7 * var(--u));
+    animation: hub-walk 6s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+  }
+
+  @keyframes hub-walk {
+    0%, 20% { transform: translateX(0); }
+    25%, 45% { transform: translateX(calc(32 * var(--u))); }
+    50%, 70% { transform: translateX(calc(64 * var(--u))); }
+    75%, 95% { transform: translateX(calc(96 * var(--u))); }
+    100% { transform: translateX(0); }
+  }
+
+  /* --- Online booking: a free time is picked, then booked --------------------- */
+  .hub__times {
+    position: relative;
+    display: flex;
+    gap: calc(5 * var(--u));
+  }
+
+  .hub__times .hub__chip {
+    position: relative;
+    inline-size: calc(40 * var(--u));
+    padding-inline: 0;
+  }
+
+  .hub__times .hub__taken {
+    background: repeating-linear-gradient(135deg, var(--hub-chip) 0 3px, transparent 3px 6px);
+    color: transparent;
+  }
+
+  /* At rest: on 12:00, the time that was booked. */
+  .hub__pick {
+    position: absolute;
+    left: 0;
+    top: 0;
+    inline-size: calc(40 * var(--u));
+    block-size: 100%;
+    box-sizing: border-box;
+    border: 1.5px solid var(--accent-fn);
+    border-radius: calc(7 * var(--u));
+    background: color-mix(in srgb, var(--accent-fn) 14%, transparent);
+    transform: translateX(calc(135 * var(--u)));
+    animation: hub-pick 5s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+  }
+
+  @keyframes hub-pick {
+    0%, 18% { transform: translateX(0); }
+    30%, 48% { transform: translateX(calc(45 * var(--u))); }
+    60%, 100% { transform: translateX(calc(135 * var(--u))); }
+  }
+
+  .hub__booked {
+    margin-block-start: calc(12 * var(--u));
+    animation: hub-booked 5s linear infinite;
+  }
+
+  @keyframes hub-booked {
+    0%, 62% { opacity: 0; }
+    70%, 95% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* --- SEO: a search, and the page that answers it ---------------------------- */
+  .hub__q {
+    display: flex;
+    align-items: center;
+    gap: calc(7 * var(--u));
+    padding: calc(6 * var(--u)) calc(10 * var(--u));
+    border: 1px solid var(--hub-chip-edge);
+    border-radius: 999px;
+    font-size: calc(12 * var(--u));
+    white-space: nowrap;
+  }
+
+  .hub__q svg {
+    flex: none;
+    inline-size: calc(11 * var(--u));
+    block-size: calc(11 * var(--u));
+  }
+
+  /* Typed one letter at a time (--n letters); at rest, the whole query. */
+  .hub__q span {
+    overflow: hidden;
+    animation: hub-type 6s steps(var(--n, 19)) infinite;
+  }
+
+  @keyframes hub-type {
+    0% { clip-path: inset(0 100% 0 0); }
+    35%, 90% { clip-path: inset(0 0 0 0); }
+    100% { clip-path: inset(0 100% 0 0); }
+  }
+
+  .hub__res {
+    display: block;
+    margin-block-start: calc(10 * var(--u));
+    padding: calc(7 * var(--u)) calc(9 * var(--u));
+    border: 1px solid color-mix(in srgb, var(--accent-fn) 55%, transparent);
+    border-radius: calc(8 * var(--u));
+    animation: hub-res 6s linear infinite;
+  }
+
+  .hub__res-t,
+  .hub__res-u { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  .hub__res-t { color: var(--accent-fn); }
+  .hub__res-u { font-size: calc(11 * var(--u)); color: var(--fg-muted); }
+
+  @keyframes hub-res {
+    0%, 38% { border-color: transparent; opacity: 0.35; }
+    45%, 90% { border-color: color-mix(in srgb, var(--accent-fn) 55%, transparent); opacity: 1; }
+    100% { opacity: 0.35; }
+  }
+
+  /* --- Custom systems: requests come in, the newest marked -------------------- */
+  .hub__feedbox {
+    block-size: calc(64 * var(--u));
+    overflow: hidden;
+  }
+
+  .hub__feed {
+    display: block;
+    animation: hub-feed 4.5s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+  }
+
+  .hub__feed .hub__row {
+    block-size: calc(18 * var(--u));
+    margin: 0 0 calc(4 * var(--u));
+    font-size: calc(12 * var(--u));
+  }
+
+  @keyframes hub-feed {
+    0%, 35% { transform: translateY(calc(-22 * var(--u))); }
+    55%, 100% { transform: translateY(0); }
+  }
+
+  .hub__st {
+    padding: calc(1 * var(--u)) calc(7 * var(--u));
+    border-radius: calc(5 * var(--u));
+    background: var(--hub-chip);
+    font-size: calc(11 * var(--u));
+    color: var(--fg-muted);
+  }
+
+  .hub__st--new { background: var(--blue-fn); color: #fff; }
+
+  /* --- Website care: the checks, and a month of uptime ------------------------- */
+  .hub__bars {
+    display: flex;
+    gap: calc(2 * var(--u));
+    margin-block-start: calc(10 * var(--u));
+  }
+
+  .hub__bars i {
+    flex: 1;
+    block-size: calc(14 * var(--u));
+    border-radius: calc(2 * var(--u));
+    background: var(--accent-fn);
+    animation: hub-bar 5s linear infinite;
+    animation-delay: calc(var(--n) * 0.12s);
+  }
+
+  @keyframes hub-bar {
+    0%, 4% { opacity: 0.2; }
+    10%, 85% { opacity: 1; }
+    95%, 100% { opacity: 0.2; }
+  }
+
+  /* --- Still: off screen the loops pause; with less motion they never run ----- */
+  .hub.is-away *,
+  .hub.is-away *::before { animation-play-state: paused; }
+
+  :global(html.motion-off) .hub *,
+  :global(html.motion-off) .hub *::before { animation: none; }
+
+  :global(html.motion-off) .hub__dot { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hub *,
+    .hub *::before { animation: none !important; transition: none !important; }
+
+    .hub__dot { display: none; }
+  }
+</style>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reserve a table — Osteria Lume (phone)</title>
+<link rel="stylesheet" href="lume.css">
+<link rel="stylesheet" href="phone.css">
+<style>
+  .bar { justify-content: space-between; box-shadow: 0 1px 0 var(--line); }
+  .back { display: flex; align-items: center; gap: 8px; font: 600 15px/1 var(--sans); }
+  .back i { width: 10px; height: 10px; border-left: 1.8px solid currentColor; border-bottom: 1.8px solid currentColor; transform: rotate(45deg); margin-left: 4px; }
+  .bar__mark { width: 30px; height: 30px; color: var(--terra); }
+  .step { font: 600 13px/1 var(--sans); color: var(--ink-3); }
+
+  .main { padding-top: 22px; }
+  h1 { font: 500 38px/1 var(--serif); letter-spacing: -0.012em; }
+  h1 em { font-weight: 400; color: var(--terra); }
+
+  .block { margin-top: 26px; }
+  .block .label { margin-bottom: 12px; }
+  .guests { display: flex; align-items: center; justify-content: space-between; height: 58px; padding: 0 8px 0 18px; background: #fbf7f0; box-shadow: inset 0 0 0 1px var(--line); border-radius: 2px; }
+  .guests b { font: 600 17px/1 var(--sans); }
+  .stepper { display: flex; align-items: center; gap: 6px; }
+  .stepper span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); font: 400 22px/1 var(--sans); }
+  .stepper span:last-child { background: var(--ink); color: var(--cream); box-shadow: none; }
+
+  .days { display: flex; gap: 8px; margin-right: -20px; }
+  .day { flex: none; width: 62px; height: 76px; display: grid; place-content: center; justify-items: center; gap: 5px; border-radius: 2px; background: #fbf7f0; box-shadow: inset 0 0 0 1px var(--line); }
+  .day small { font: 700 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+  .day b { font: 500 26px/1 var(--serif); font-variant-numeric: lining-nums; }
+  .day em { font: 600 11px/1 var(--sans); font-style: normal; color: var(--ink-3); }
+  .day--off { background: transparent; }
+  .day--off b { color: var(--ink-3); }
+  .day--on { background: var(--ink); color: var(--cream); box-shadow: none; }
+  .day--on small, .day--on em { color: rgba(244, 236, 223, 0.7); }
+
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .slot { height: 48px; font-size: 16px; }
+  .hold { margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+
+  .sum { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .sum b { font: 500 21px/1 var(--serif); }
+  .sum span { font-size: 13px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="22.3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path fill="currentColor" d="M24.6 9.8c5 5.8 7.8 9.8 7.8 14.4a8.4 8.4 0 0 1-16.8 0c0-3.2 1.6-5.6 3.8-8 .4 2.4 1.6 3.8 3.2 4.2 0-4 .6-7.2 2-10.6z"/>
+    <path d="M19 37.6h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div class="status"><span>18:13</span><span class="status__icons">
+  <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+  <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 7a6.3 6.3 0 0 1 9 0l-1.4 1.4a4.3 4.3 0 0 0-6.2 0zM1 4.4a9.9 9.9 0 0 1 14 0L13.6 5.8a7.9 7.9 0 0 0-11.2 0z" fill="currentColor"/></svg>
+  <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="currentColor"/><rect x="25" y="4.5" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg>
+</span></div>
+
+<div class="bar">
+  <span class="back"><i></i>Menu</span>
+  <svg class="bar__mark"><use href="#mark"/></svg>
+  <span class="step">Step 1 of 2</span>
+</div>
+
+<main class="main">
+  <h1>Reserve a table, <em>pick your time</em></h1>
+
+  <div class="block">
+    <span class="label">Guests</span>
+    <div class="guests"><b>2 people</b><span class="stepper"><span>−</span><span>+</span></span></div>
+  </div>
+
+  <div class="block">
+    <span class="label">December</span>
+    <div class="days">
+      <span class="day day--off"><small>Fri</small><b>12</b><em>Full</em></span>
+      <span class="day day--on"><small>Sat</small><b>13</b><em>8 times</em></span>
+      <span class="day"><small>Sun</small><b>14</b><em>5 times</em></span>
+      <span class="day day--off"><small>Mon</small><b>15</b><em>Closed</em></span>
+      <span class="day"><small>Tue</small><b>16</b><em>9 times</em></span>
+      <span class="day"><small>Wed</small><b>17</b><em>9 times</em></span>
+    </div>
+  </div>
+
+  <div class="block">
+    <span class="label">Dinner, Saturday 13</span>
+    <div class="slots">
+      <span class="slot">18:30</span><span class="slot slot--off">19:00</span><span class="slot slot--off">19:30</span>
+      <span class="slot">20:00</span><span class="slot slot--on">20:30</span><span class="slot">21:00</span>
+      <span class="slot slot--off">21:30</span><span class="slot">22:00</span><span class="slot">22:15</span>
+    </div>
+    <p class="hold">Tables are held for 15 minutes. Seven or more? Write to us.</p>
+  </div>
+</main>
+
+<div class="foot">
+  <p class="sum"><b>Sat 13 Dec · 20:30</b><span>2 guests</span></p>
+  <a class="btn">Continue</a>
+</div>
+<span class="home-ind"></span>
+</body>
+</html>

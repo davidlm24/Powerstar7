@@ -1,0 +1,434 @@
+---
+/* A concept case study (David, 2026-12-15): one made-up business, presented
+   the way a studio presents a project. From the top: the name and what it
+   is, the cover shot, the brief and what we designed, the brand sheet, the
+   whole home page with notes beside it, the main flow on three phones, one
+   more screen, and the way on to the next project.
+
+   Every picture of the concept site is a rendered image
+   (scripts/render-work.mjs): plain <img>, not a link, not draggable, no
+   lightbox, so nothing of a made-up site can be clicked or selected here.
+   The page says plainly that the business is a concept. */
+import Base from '../layouts/Base.astro';
+import Sheet from '../components/Sheet.astro';
+import Pluses from '../components/Pluses.astro';
+import ClosingPanel from '../components/ClosingPanel.astro';
+import { CASES, casePath, nextCase, shot, type ShotName, type WorkSlug } from '../data/work';
+import { useTranslations, route, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  slug: WorkSlug;
+}
+
+const { lang, slug } = Astro.props;
+const t = useTranslations(lang);
+const cs = CASES[slug];
+const c = cs.copy[lang];
+const next = nextCase(slug);
+const paths = { en: casePath(slug, 'en'), pt: casePath(slug, 'pt') };
+
+/* One image's attributes. Everything below the cover loads lazily. */
+const img = (name: ShotName, sizes: string, eager = false) => {
+  const s = shot(slug, name);
+  return {
+    src: s.src,
+    srcset: s.srcset,
+    sizes,
+    width: s.width,
+    height: s.height,
+    alt: c.alt[name],
+    loading: eager ? ('eager' as const) : ('lazy' as const),
+    decoding: 'async' as const,
+    draggable: 'false' as const,
+  };
+};
+
+const WIDE = '(max-width: 90rem) 100vw, 88rem';
+const HALF = '(max-width: 60rem) 100vw, 44rem';
+---
+
+<Base lang={lang} page="work" paths={paths} title={t('case.title', { name: cs.name })} description={c.summary}>
+  <Sheet>
+    {/* --- The name, what it is, the cover ------------------------------------- */}
+    <section class="frame frame--top">
+      <Pluses at={[0, 75, 100]} narrow={[0, 100]} />
+      <div class="grid">
+        <div class="cell span-3 case__head">
+          <a class="case__back" href={route('work', lang)}>
+            <span aria-hidden="true">&larr;</span> {t('case.back')}
+          </a>
+          <p class="case__tag">{t('case.concept')}</p>
+          <h1 class="case__h1">{cs.name}</h1>
+          <p class="case__lead">{c.summary}</p>
+        </div>
+        <dl class="cell case__facts">
+          <div>
+            <dt>{t('case.type')}</dt>
+            <dd>{c.type}</dd>
+          </div>
+          <div>
+            <dt>{t('case.services')}</dt>
+            <dd>
+              <ul class="case__services">
+                {c.services.map((s) => <li>{s}</li>)}
+              </ul>
+            </dd>
+          </div>
+        </dl>
+        <figure class="cell cell--flush span-4 case__shot">
+          <img {...img('cover', WIDE, true)} />
+        </figure>
+      </div>
+      <Pluses at={[0, 100]} end />
+    </section>
+
+    {/* --- The brief, what we designed, how it works ------------------------------ */}
+    <section class="frame">
+      <Pluses at={[0, 50, 75, 100]} narrow={[0, 100]} />
+      <div class="grid">
+        <div class="cell span-2 case__text">
+          <h2 class="case__label">{t('case.brief')}</h2>
+          <p class="case__brief">{c.brief}</p>
+        </div>
+        <div class="cell case__text">
+          <h2 class="case__label">{t('case.designed')}</h2>
+          <ul class="case__list">
+            {c.designed.map((d) => <li>{d}</li>)}
+          </ul>
+        </div>
+        <div class="cell case__text">
+          <h2 class="case__label">{t('case.how')}</h2>
+          <p class="case__body">{c.how}</p>
+        </div>
+        <p class="cell span-4 case__note">{t('case.note')}</p>
+      </div>
+      <Pluses at={[0, 100]} end />
+    </section>
+
+    {/* --- The brand ------------------------------------------------------------- */}
+    <section class="frame">
+      <Pluses at={[0, 50, 100]} narrow={[0, 100]} />
+      <div class="grid">
+        <div class="cell cell--head span-2">
+          <h2 class="head__h">{t('case.brand')}</h2>
+        </div>
+        <div class="cell cell--lead span-2">
+          <p class="head__lead">{c.brandCaption}</p>
+        </div>
+        <figure class="cell cell--flush span-4 case__shot">
+          <img {...img('brand', WIDE)} />
+        </figure>
+      </div>
+      <Pluses at={[0, 100]} end />
+    </section>
+
+    {/* --- The whole home page, with notes ----------------------------------------- */}
+    <section class="frame">
+      <Pluses at={[0, 50, 100]} narrow={[0, 100]} />
+      <div class="grid">
+        <figure class="cell cell--flush span-2 case__shot case__shot--tall">
+          <img {...img('home', HALF)} />
+        </figure>
+        <div class="cell span-2 case__notes">
+          <div class="case__sticky">
+            <h2 class="head__h">{t('case.home')}</h2>
+            <ul class="case__notelist">
+              {
+                c.homeNotes.map((n) => (
+                  <li>
+                    <h3 class="cell__h">{n.h}</h3>
+                    <p class="cell__b">{n.b}</p>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+      <Pluses at={[0, 50, 100]} narrow={[0, 100]} end />
+    </section>
+
+    {/* --- The main flow on three phones ------------------------------------------ */}
+    <section class="frame">
+      <Pluses at={[0, 100]} />
+      <div class="grid">
+        <div class="cell cell--head span-4 case__flowhead">
+          <h2 class="head__h">{c.flowH}</h2>
+        </div>
+        <figure class="cell cell--flush span-4 case__shot">
+          <img {...img('flow', WIDE)} />
+        </figure>
+        <ol class="row case__steps">
+          {c.flow.map((f) => <li class="cell cell__b case__step">{f}</li>)}
+        </ol>
+      </div>
+      <Pluses at={[0, 100]} end />
+    </section>
+
+    {/* --- One more screen ------------------------------------------------------------ */}
+    <section class="frame">
+      <Pluses at={[0, 50, 100]} narrow={[0, 100]} />
+      <div class="grid">
+        <div class="cell cell--head span-2">
+          <h2 class="head__h">{c.extraH}</h2>
+        </div>
+        <div class="cell cell--lead span-2">
+          <p class="head__lead">{c.extraCaption}</p>
+        </div>
+        <figure class="cell cell--flush span-4 case__shot">
+          <img {...img('extra', WIDE)} />
+        </figure>
+      </div>
+      <Pluses at={[0, 100]} end />
+    </section>
+
+    {/* --- On to the next one ------------------------------------------------------------ */}
+    <section class="frame">
+      <Pluses at={[0, 50, 100]} narrow={[0, 100]} />
+      <div class="grid">
+        {
+          next ? (
+            <a class="cell cell--link span-2 case__go" href={casePath(next, lang)}>
+              <span class="case__label">{t('case.next')}</span>
+              <span class="cell__h cell__h--big">
+                {CASES[next].name} <span class="cell__go" aria-hidden="true">&rarr;</span>
+              </span>
+              <span class="cell__b">{CASES[next].copy[lang].summary}</span>
+            </a>
+          ) : (
+            <a class="cell cell--link span-2 case__go" href={route('work', lang)}>
+              <span class="cell__h cell__h--big">
+                <span aria-hidden="true">&larr;</span> {t('case.back')}
+              </span>
+            </a>
+          )
+        }
+        <a class="cell cell--link span-2 case__go" href={route('contact', lang)}>
+          <span class="cell__h cell__h--big">
+            {t('case.cta')} <span class="cell__go" aria-hidden="true">&rarr;</span>
+          </span>
+        </a>
+      </div>
+      <Pluses at={[0, 50, 100]} narrow={[0, 100]} end />
+    </section>
+
+    <ClosingPanel lang={lang} />
+  </Sheet>
+</Base>
+
+<style>
+  /* --- The head ----------------------------------------------------------------- */
+  .case__head {
+    align-content: end;
+    gap: 0.9rem;
+    min-block-size: 17rem;
+  }
+
+  .case__back {
+    justify-self: start;
+    margin-block-end: auto;
+    font-size: var(--t-small);
+    color: var(--fg-muted);
+    text-decoration: none;
+    transition: color 200ms var(--ease);
+  }
+
+  .case__back:hover,
+  .case__back:focus-visible {
+    color: var(--accent-fn);
+  }
+
+  .case__tag {
+    font-size: var(--t-small);
+    font-weight: var(--weight-medium);
+    color: var(--accent-fn);
+  }
+
+  .case__h1 {
+    font-size: clamp(2.6rem, 6vw, 4.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+  }
+
+  .case__lead {
+    max-inline-size: 46ch;
+    font-size: var(--t-lead);
+    line-height: 1.45;
+    color: var(--fg-muted);
+  }
+
+  .case__facts {
+    align-content: end;
+    gap: 1.25rem;
+    margin: 0;
+  }
+
+  .case__facts dt {
+    font-size: var(--t-micro);
+    color: var(--fg-muted);
+  }
+
+  .case__facts dd {
+    margin: 0.3rem 0 0;
+    font-size: var(--t-small);
+    font-weight: var(--weight-medium);
+  }
+
+  .case__services {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* --- The images ----------------------------------------------------------------- */
+  .case__shot {
+    margin: 0;
+    overflow: clip;
+  }
+
+  .case__shot img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* --- The write-up ---------------------------------------------------------------- */
+  .case__text {
+    gap: 0.9rem;
+  }
+
+  .case__label {
+    font-size: var(--t-micro);
+    font-weight: var(--weight-medium);
+    color: var(--accent-fn);
+  }
+
+  .case__brief {
+    max-inline-size: 52ch;
+    font-size: var(--t-lead);
+    line-height: 1.5;
+  }
+
+  .case__body {
+    font-size: var(--t-small);
+    line-height: 1.55;
+    color: var(--fg-muted);
+  }
+
+  .case__list {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--fg-muted);
+  }
+
+  .case__list li {
+    display: grid;
+    grid-template-columns: 5px 1fr;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .case__list li::before {
+    content: '';
+    inline-size: 5px;
+    block-size: 5px;
+    background: var(--accent-fn);
+    transform: translateY(-0.15em);
+  }
+
+  .case__note {
+    font-size: var(--t-small);
+    color: var(--fg-muted);
+  }
+
+  /* --- The home page and its notes ----------------------------------------------------- */
+  .case__notes {
+    align-content: start;
+  }
+
+  .case__sticky {
+    position: sticky;
+    inset-block-start: calc(var(--header-h) + 2rem);
+    display: grid;
+    gap: 2rem;
+  }
+
+  .case__notelist {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .case__notelist li {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  /* --- The flow --------------------------------------------------------------------- */
+  .case__flowhead {
+    min-block-size: 10rem;
+  }
+
+  .case__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .case__step {
+    max-inline-size: none;
+  }
+
+  /* --- The way on --------------------------------------------------------------------- */
+  .case__go {
+    gap: 0.6rem;
+    align-content: end;
+    min-block-size: 10rem;
+  }
+
+  @media (max-width: 60rem) {
+    .case__head {
+      min-block-size: 0;
+    }
+
+    .case__facts {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .case__sticky {
+      position: static;
+    }
+
+    .case__shot--tall {
+      grid-column: 1 / -1;
+    }
+
+    .case__notes {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 39.99rem) {
+    .case__steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .case__back {
+      transition: none;
+    }
+  }
+</style>

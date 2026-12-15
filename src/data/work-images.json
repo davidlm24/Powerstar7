@@ -1,0 +1,143 @@
+{
+  "osteria-lume": {
+    "cover": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        640,
+        1280,
+        2400
+      ]
+    },
+    "brand": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        640,
+        1280,
+        2400
+      ]
+    },
+    "flow": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        640,
+        1280,
+        2400
+      ]
+    },
+    "home": {
+      "width": 2000,
+      "height": 7821,
+      "widths": [
+        640,
+        1280,
+        2000
+      ]
+    },
+    "menu": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        640,
+        1280,
+        2400
+      ]
+    }
+  },
+  "studio-mare": {
+    "cover": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        640,
+        1280,
+        2400
+      ]
+    },
+    "brand": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        640,
+        1280,
+        2400
+      ]
+    },
+    "flow": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        640,
+        1280,
+        2400
+      ]
+    },
+    "home": {
+      "width": 2000,
+      "height": 6313,
+      "widths": [
+        640,
+        1280,
+        2000
+      ]
+    },
+    "prices": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        640,
+        1280,
+        2400
+      ]
+    }
+  },
+  "clara-dental": {
+    "cover": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        640,
+        1280,
+        2400
+      ]
+    },
+    "brand": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        640,
+        1280,
+        2400
+      ]
+    },
+    "flow": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        640,
+        1280,
+        2400
+      ]
+    },
+    "home": {
+      "width": 2000,
+      "height": 5844,
+      "widths": [
+        640,
+        1280,
+        2000
+      ]
+    },
+    "desk": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        640,
+        1280,
+        2400
+      ]
+    }
+  }
+}

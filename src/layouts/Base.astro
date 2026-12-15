@@ -12,6 +12,10 @@ interface Props {
   lang: Lang;
   /** Omitted only by the 404, which has no canonical URL of its own. */
   page?: PageKey;
+  /** A page that is not in ROUTES (a case study under Work): its own URL in
+      each language, for the canonical link, the alternates and the header's
+      language switch. `page` still names the section it belongs to. */
+  paths?: Record<Lang, string>;
   title: string;
   description?: string;
   /** The themes (src/styles/themes.css). Every page uses 'switch' since the
@@ -20,7 +24,7 @@ interface Props {
   theme?: 'dark' | 'light' | 'switch';
 }
 
-const { lang, page, title, description, theme = 'switch' } = Astro.props;
+const { lang, page, paths, title, description, theme = 'switch' } = Astro.props;
 // Every page is themed since the 2026-11-26 rollout (theme defaults to
 // 'switch'); kept as a name so the head reads clearly.
 const themed = true;
@@ -29,7 +33,8 @@ const t = useTranslations(lang);
 
 const site = Astro.site ?? new URL('https://www.designactiv.com');
 const desc = description ?? t('site.description');
-const canonical = page ? new URL(ROUTES[page][lang], site).href : null;
+const urls = paths ?? (page ? ROUTES[page] : null);
+const canonical = urls ? new URL(urls[lang], site).href : null;
 /* A WhatsApp referral sees this card before it sees the site, so PT pages get
    the Portuguese card. Both come from scripts/og-card.mjs. */
 const ogImage = new URL(lang === 'pt' ? '/assets/img/og-card-pt.png' : '/assets/img/og-card.png', site).href;
@@ -52,17 +57,17 @@ const dz = `:root{${levelsCss()}}${stepsKeyframes('dz-in', 0, 16)}`;
     <title>{title}</title>
     <meta name="description" content={desc} />
     {canonical && <link rel="canonical" href={canonical} />}
-    {!page && <meta name="robots" content="noindex" />}
+    {!urls && <meta name="robots" content="noindex" />}
 
     {/* Both languages are declared on every page, so a Portuguese-speaking
         visitor landing on an English URL is offered the real Portuguese page
         rather than a 301 to English — which is what the old site did. */}
     {
-      page && (
+      urls && (
         <>
-          <link rel="alternate" hreflang="en" href={new URL(ROUTES[page].en, site).href} />
-          <link rel="alternate" hreflang="pt" href={new URL(ROUTES[page].pt, site).href} />
-          <link rel="alternate" hreflang="x-default" href={new URL(ROUTES[page].en, site).href} />
+          <link rel="alternate" hreflang="en" href={new URL(urls.en, site).href} />
+          <link rel="alternate" hreflang="pt" href={new URL(urls.pt, site).href} />
+          <link rel="alternate" hreflang="x-default" href={new URL(urls.en, site).href} />
         </>
       )
     }
@@ -153,7 +158,7 @@ const dz = `:root{${levelsCss()}}${stepsKeyframes('dz-in', 0, 16)}`;
 
   <body>
     <a class="skip-link" href="#main">{t('nav.skip')}</a>
-    <Header lang={lang} page={page} cta={themed} themeToggle={theme === 'switch'} />
+    <Header lang={lang} page={page} paths={paths} cta={themed} themeToggle={theme === 'switch'} />
     <main id="main" tabindex="-1">
       <slot />
     </main>

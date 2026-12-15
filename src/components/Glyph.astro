@@ -17,7 +17,7 @@
    and again each time its [data-glyph-zone] is hovered or takes keyboard
    focus. At rest, without JavaScript, and under reduced motion there is no
    animation at all: the glyph is simply drawn. */
-export type GlyphName = 'web' | 'brand' | 'seo' | 'email' | 'hosting' | 'use' | 'consent' | 'own' | 'more';
+export type GlyphName = 'web' | 'brand' | 'seo' | 'email' | 'systems' | 'hosting' | 'use' | 'consent' | 'own' | 'more';
 
 interface Props {
   name: GlyphName;
@@ -84,6 +84,22 @@ const art: Record<GlyphName, string[]> = {
     '.#........#.',
     '.##########.',
     '............',
+    '............',
+    '............',
+  ],
+  // Custom systems: an app window, a sidebar on the left and rows on the
+  // right, the newest row in blue.
+  systems: [
+    '............',
+    '............',
+    '.##########.',
+    '.#:.#.....#.',
+    '.#..#.oooo#.',
+    '.#:.#.....#.',
+    '.#..#.::::#.',
+    '.#:.#.....#.',
+    '.#..#.::::#.',
+    '.##########.',
     '............',
     '............',
   ],

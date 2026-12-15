@@ -40,6 +40,8 @@ const services: {
   how: string;
   need: string;
   get: string[];
+  /** A heading for the list, when it is not "What you get". */
+  getH?: string;
   /** The price in a few words (a §amount§ marker, drawn by Priced)... */
   price: string;
   /** ...and where on the Pricing page it is explained (#price-{to}). */
@@ -84,6 +86,17 @@ const services: {
     get: [t('svc.email.g1'), t('svc.email.g2'), t('svc.email.g3'), t('svc.email.g4')],
     price: t('svc.email.price', { price: eur(PRICING.addons.email) }),
     to: 'email',
+  },
+  {
+    id: 'systems',
+    name: t('svc.systems.name'),
+    what: t('svc.systems.what1'),
+    how: t('svc.systems.how'),
+    need: t('svc.systems.need'),
+    get: [t('svc.systems.g1'), t('svc.systems.g2'), t('svc.systems.g3'), t('svc.systems.g4'), t('svc.systems.g5')],
+    getH: t('svc.systems.getH'),
+    price: t('svc.systems.price'),
+    to: 'systems',
   },
   {
     id: 'hosting',
@@ -144,7 +157,7 @@ const END = [0, 50, 75, 100];
             </div>
 
             <div class="cell svc svc__getcell">
-              <h3 class="svc__h">{t('services.deliverables')}</h3>
+              <h3 class="svc__h">{s.getH ?? t('services.deliverables')}</h3>
               <ul class="svc__get">
                 {s.get.map((item) => <li>{item}</li>)}
               </ul>
