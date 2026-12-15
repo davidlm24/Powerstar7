@@ -12,3 +12,6 @@ dist/
 .env*
 !.env.example
 scripts/work-src/.out/
+
+# Design exploration (rejected hero mockups); not part of the site
+hairline-lab/
