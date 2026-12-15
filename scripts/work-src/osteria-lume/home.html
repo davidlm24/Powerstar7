@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Osteria Lume — Fresh pasta, seasonal Italian cooking</title>
+<link rel="stylesheet" href="lume.css">
+<style>
+  .wrap { padding-inline: 64px; }
+
+  /* Header */
+  .hdr { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 92px; padding-inline: 64px; background: var(--cream); }
+  .hdr nav { display: flex; gap: 40px; font: 500 15px/1 var(--sans); }
+  .hdr nav a:first-child { box-shadow: inset 0 -1px 0 currentColor; padding-bottom: 6px; margin-bottom: -6px; }
+  .hdr__end { display: flex; justify-content: flex-end; align-items: center; gap: 28px; }
+  .lang { font: 600 13px/1 var(--sans); letter-spacing: 0.06em; color: var(--ink-3); }
+  .lang b { color: var(--ink); font-weight: 700; }
+  .hdr .btn { height: 46px; padding: 0 22px; font-size: 14.5px; }
+
+  /* Hero */
+  .hero { position: relative; height: 808px; color: var(--cream); overflow: hidden; }
+  .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 42%; filter: saturate(0.92) contrast(1.02); }
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: 1; background:
+      linear-gradient(90deg, rgba(22, 17, 12, 0.86) 0%, rgba(22, 17, 12, 0.62) 38%, rgba(22, 17, 12, 0.12) 72%, rgba(22, 17, 12, 0.05) 100%),
+      linear-gradient(0deg, rgba(22, 17, 12, 0.55) 0%, rgba(22, 17, 12, 0) 30%); }
+  .hero__body { position: relative; z-index: 2; padding: 104px 64px 0; max-width: 1120px; }
+  .hero .eyebrow { color: var(--lamp); }
+  .hero h1 { margin-top: 28px; font: 500 100px/0.96 var(--serif); letter-spacing: -0.018em; }
+  .hero h1 em { font-weight: 400; color: #f7dfb1; }
+  .hero p { margin-top: 28px; max-width: 31em; font-size: 19px; line-height: 1.55; color: rgba(244, 236, 223, 0.86); }
+  .hero__cta { display: flex; align-items: center; gap: 34px; margin-top: 40px; }
+  .hero__cta .link { color: var(--cream); }
+  .hero__facts { position: absolute; z-index: 2; left: 64px; right: 64px; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-c); }
+  .hero__facts div { padding: 24px 0 30px; display: grid; gap: 6px; }
+  .hero__facts div + div { padding-left: 32px; border-left: 1px solid var(--line-c); }
+  .hero__facts dt { font: 700 11px/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: rgba(244, 236, 223, 0.62); }
+  .hero__facts dd { font: 500 17px/1.3 var(--sans); }
+
+  /* Intro */
+  .intro { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 32px; padding: 140px 64px 130px; }
+  .intro__label { grid-column: 1 / span 3; display: grid; align-content: start; gap: 22px; }
+  .intro__label svg { width: 44px; height: 44px; color: var(--terra); }
+  .intro__text { grid-column: 4 / span 9; font: 400 50px/1.16 var(--serif); letter-spacing: -0.006em; }
+  .intro__text em { color: var(--terra); }
+  .intro__row { grid-column: 4 / span 9; display: grid; grid-template-columns: 1fr 1.55fr; gap: 32px; margin-top: 72px; align-items: end; }
+  .intro__row p { font-size: 16.5px; line-height: 1.6; color: var(--ink-2); max-width: 26em; }
+  .intro__row p + p { margin-top: 14px; }
+  .intro__img { aspect-ratio: 4 / 3; overflow: hidden; }
+  .intro__img img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
+
+  /* Tonight */
+  .tonight { background: var(--cream-2); padding: 120px 64px 130px; }
+  .tonight__head { display: flex; align-items: end; justify-content: space-between; padding-bottom: 44px; border-bottom: 1px solid var(--line); }
+  .tonight__head .eyebrow { color: var(--terra); }
+  .tonight__head h2 { margin-top: 20px; font: 500 82px/0.95 var(--serif); letter-spacing: -0.015em; }
+  .tonight__body { display: grid; grid-template-columns: 5fr 7fr; gap: 72px; margin-top: 56px; }
+  .tonight__img { height: 100%; min-height: 640px; overflow: hidden; }
+  .tonight__img img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
+  .menu { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; row-gap: 52px; align-content: start; }
+  .course h3 { display: flex; align-items: baseline; gap: 14px; padding-bottom: 14px; margin-bottom: 22px; border-bottom: 1px solid var(--line); font: italic 500 30px/1 var(--serif); color: var(--terra); }
+  .course h3 span { font: 700 11px/1 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); font-style: normal; }
+  .course ul { display: grid; gap: 22px; }
+  .menu__note { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding-top: 28px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--ink-2); }
+
+  /* Reserve */
+  .reserve { background: var(--terra); color: var(--cream); padding: 110px 64px; display: grid; grid-template-columns: 1fr 560px; gap: 96px; align-items: center; }
+  .reserve .eyebrow { color: var(--cream); }
+  .reserve h2 { margin-top: 22px; font: 500 88px/0.95 var(--serif); letter-spacing: -0.016em; }
+  .reserve h2 em { font-weight: 400; }
+  .reserve__lead { margin-top: 28px; max-width: 28em; font-size: 18px; line-height: 1.55; color: var(--cream); }
+  .reserve__more { margin-top: 36px; display: flex; gap: 36px; font-size: 15px; color: var(--cream); }
+  .reserve__more b { display: block; font: 700 11px/1 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--cream); margin-bottom: 8px; }
+  .book { background: var(--cream); color: var(--ink); padding: 34px 34px 30px; border-radius: 3px; box-shadow: 0 30px 60px -30px rgba(40, 12, 4, 0.55); }
+  .book__fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; }
+  .field { display: grid; gap: 8px; }
+  .field span { font: 700 11px/1 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); }
+  .field b { display: flex; align-items: center; justify-content: space-between; height: 54px; padding: 0 16px; background: #fbf7f0; box-shadow: inset 0 0 0 1px var(--line); border-radius: 2px; font: 600 16px/1 var(--sans); }
+  .field b i { width: 9px; height: 9px; border-right: 1.6px solid var(--ink-2); border-bottom: 1.6px solid var(--ink-2); transform: rotate(45deg) translate(-2px, -2px); }
+  .book__times { margin-top: 26px; }
+  .book__times > span { display: block; font: 700 11px/1 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 12px; }
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .book .btn { width: 100%; margin-top: 26px; height: 56px; font-size: 16px; }
+  .book__note { margin-top: 16px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); text-align: center; }
+
+  /* Pasta */
+  .pasta { display: grid; grid-template-columns: 7fr 5fr; gap: 96px; align-items: center; padding: 150px 64px; }
+  .pasta__img { aspect-ratio: 5 / 4; overflow: hidden; }
+  .pasta__img img { width: 100%; height: 100%; object-fit: cover; }
+  .pasta .eyebrow { color: var(--terra); }
+  .pasta h2 { margin-top: 22px; font: 500 68px/1 var(--serif); letter-spacing: -0.014em; }
+  .pasta p { margin-top: 26px; font-size: 17.5px; line-height: 1.6; color: var(--ink-2); max-width: 27em; }
+  .shapes { margin-top: 40px; border-top: 1px solid var(--line); }
+  .shapes li { display: flex; justify-content: space-between; align-items: baseline; padding: 15px 0; border-bottom: 1px solid var(--line); }
+  .shapes li b { font: italic 500 24px/1 var(--serif); }
+  .shapes li span { font-size: 14px; color: var(--ink-3); }
+
+  /* Wine and groups */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; margin: 0 64px 150px; border-top: 1px solid var(--ink); }
+  .pair article { padding: 40px 56px 8px 0; display: grid; gap: 18px; align-content: start; }
+  .pair article + article { padding-left: 56px; border-left: 1px solid var(--line); }
+  .pair .eyebrow { color: var(--terra); }
+  .pair h3 { font: 500 46px/1.04 var(--serif); letter-spacing: -0.012em; max-width: 12em; }
+  .pair p { font-size: 16.5px; line-height: 1.6; color: var(--ink-2); max-width: 30em; }
+  .pair .link { justify-self: start; margin-top: 10px; }
+
+  /* Visit */
+  .visit { background: var(--olive-d); color: var(--cream); display: grid; grid-template-columns: 1fr 1fr; }
+  .visit__text { padding: 110px 64px 100px; }
+  .visit .eyebrow { color: var(--lamp); }
+  .visit h2 { margin-top: 22px; font: 500 76px/0.98 var(--serif); letter-spacing: -0.016em; }
+  .visit__lead { margin-top: 24px; font-size: 17.5px; line-height: 1.6; color: rgba(244, 236, 223, 0.8); max-width: 26em; }
+  .hours { margin-top: 48px; border-top: 1px solid var(--line-c); }
+  .hours div { display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid var(--line-c); font-size: 16.5px; font-variant-numeric: tabular-nums lining-nums; }
+  .hours dt { color: rgba(244, 236, 223, 0.75); }
+  .hours dd { font-weight: 600; }
+  .visit__cta { margin-top: 44px; display: flex; gap: 32px; align-items: center; }
+  .visit__cta .link { color: var(--cream); }
+  .map { position: relative; overflow: hidden; background: #343a20; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* Footer */
+  .ftr { background: var(--night); color: var(--cream); padding: 90px 64px 40px; }
+  .ftr__top { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.6fr; gap: 48px; padding-bottom: 72px; }
+  .ftr .logo { color: var(--cream); }
+  .ftr .logo svg { width: 52px; height: 52px; color: var(--lamp); }
+  .ftr .logo__name { font-size: 40px; }
+  .ftr__col { display: grid; gap: 12px; align-content: start; font-size: 15.5px; color: rgba(244, 236, 223, 0.78); }
+  .ftr__col b { font: 700 11px/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: rgba(244, 236, 223, 0.62); margin-bottom: 8px; }
+  .news p { font: 500 30px/1.15 var(--serif); color: var(--cream); }
+  .news__form { display: flex; margin-top: 22px; border-bottom: 1px solid rgba(244, 236, 223, 0.45); }
+  .news__form span { flex: 1; padding: 14px 0; font-size: 15.5px; color: rgba(244, 236, 223, 0.62); }
+  .news__form b { padding: 14px 0; font: 600 15px/1 var(--sans); align-self: center; }
+  .ftr__end { display: flex; justify-content: space-between; padding-top: 28px; border-top: 1px solid rgba(244, 236, 223, 0.14); font-size: 13.5px; color: rgba(244, 236, 223, 0.64); }
+  .ftr__end span + span { margin-left: 28px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="22.3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <path fill="currentColor" d="M24.6 9.8c5 5.8 7.8 9.8 7.8 14.4a8.4 8.4 0 0 1-16.8 0c0-3.2 1.6-5.6 3.8-8 .4 2.4 1.6 3.8 3.2 4.2 0-4 .6-7.2 2-10.6z"/>
+    <path d="M19 37.6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<header class="hdr">
+  <a class="logo" href="#"><svg><use href="#mark"/></svg><span class="logo__words"><span class="logo__small">Osteria</span><span class="logo__name">Lume</span></span></a>
+  <nav><a>Menu</a><a>Wine</a><a>Groups</a><a>Visit</a></nav>
+  <div class="hdr__end"><span class="lang"><b>EN</b> / PT</span><a class="btn">Reserve a table</a></div>
+</header>
+
+<section class="hero">
+  <img class="hero__img" src="../photos/lume-room.jpg" alt="">
+  <div class="hero__body">
+    <p class="eyebrow">Fresh pasta · Seasonal Italian</p>
+    <h1>Rolled this morning,<br><em>served tonight.</em></h1>
+    <p>A small osteria with thirty-four seats. Pasta made by hand every day, a short menu that follows the market, and wine from small producers.</p>
+    <div class="hero__cta"><a class="btn">Reserve a table</a><a class="link">See tonight’s menu</a></div>
+  </div>
+  <dl class="hero__facts">
+    <div><dt>Dinner</dt><dd>Tuesday to Sunday, 18:00–23:00</dd></div>
+    <div><dt>Sunday lunch</dt><dd>12:30–15:00</dd></div>
+    <div><dt>Find us</dt><dd>Rua da Lapa 41</dd></div>
+  </dl>
+</section>
+
+<section class="intro">
+  <div class="intro__label"><svg><use href="#mark"/></svg><p class="eyebrow">The osteria</p></div>
+  <p class="intro__text"><em>Lume</em> is the old word for an oil lamp. We light ours at six, roll the pasta before we open, and change the menu when the market does.</p>
+  <div class="intro__row">
+    <div>
+      <p>Thirty-four seats, one kitchen, and a menu of around ten dishes, written again every morning from what came in.</p>
+      <p>Come for a bowl of tagliatelle at the bar, or stay for four courses. Both are the point.</p>
+    </div>
+    <div class="intro__img"><img src="../photos/lume-egg.jpg" alt=""></div>
+  </div>
+</section>
+
+<section class="tonight">
+  <div class="tonight__head">
+    <div><p class="eyebrow">Friday 12 December</p><h2>Tonight’s menu</h2></div>
+    <a class="link">Full menu and allergens</a>
+  </div>
+  <div class="tonight__body">
+    <div class="tonight__img"><img src="../photos/lume-hands.jpg" alt=""></div>
+    <div class="menu">
+      <div class="course"><h3>Antipasti <span>To start</span></h3><ul>
+        <li class="dish"><span class="dish__name">Burrata, blood orange <span class="v">V</span></span><span class="dish__price">€11</span><span class="dish__desc">Shaved fennel, olive oil from the Sabina hills</span></li>
+        <li class="dish"><span class="dish__name">Vitello tonnato</span><span class="dish__price">€13</span><span class="dish__desc">Cold veal, tuna and caper sauce, celery leaves</span></li>
+      </ul></div>
+      <div class="course"><h3>Primi <span>Made this morning</span></h3><ul>
+        <li class="dish"><span class="dish__name">Tagliatelle al ragù</span><span class="dish__price">€16</span><span class="dish__desc">Beef and pork, slow-cooked for six hours</span></li>
+        <li class="dish"><span class="dish__name">Pappardelle ai funghi <span class="v">V</span></span><span class="dish__price">€17</span><span class="dish__desc">Wild mushrooms, brown butter, thyme</span></li>
+        <li class="dish"><span class="dish__name">Tonnarelli cacio e pepe <span class="v">V</span></span><span class="dish__price">€14</span><span class="dish__desc">Pecorino romano, black pepper</span></li>
+      </ul></div>
+      <div class="course"><h3>Secondi <span>To follow</span></h3><ul>
+        <li class="dish"><span class="dish__name">Pork belly, borlotti beans</span><span class="dish__price">€22</span><span class="dish__desc">Salsa verde, charred lemon</span></li>
+        <li class="dish"><span class="dish__name">Sea bream, capers</span><span class="dish__price">€24</span><span class="dish__desc">Whole fish for one, potatoes roasted in its juices</span></li>
+      </ul></div>
+      <div class="course"><h3>Dolci <span>To finish</span></h3><ul>
+        <li class="dish"><span class="dish__name">Tiramisù</span><span class="dish__price">€7</span><span class="dish__desc">The house recipe, made in the afternoon</span></li>
+        <li class="dish"><span class="dish__name">Panna cotta, figs</span><span class="dish__price">€7</span><span class="dish__desc">Vanilla, honey from the Algarve</span></li>
+      </ul></div>
+      <p class="menu__note"><span><span class="v" style="margin:0 6px 0 0">V</span> Vegetarian. Tell us about allergies when you book.</span><span>Bread and olive oil, €2.50 a table</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="reserve">
+  <div>
+    <p class="eyebrow">Reservations</p>
+    <h2>Book a table, <em>pick your time.</em></h2>
+    <p class="reserve__lead">Tables for one to six, booked in under a minute. You’ll get a confirmation by email, and a reminder the day before.</p>
+    <div class="reserve__more">
+      <span><b>Seven or more</b>Write to us and we’ll find a night</span>
+      <span><b>Walk-ins</b>Four seats kept at the bar</span>
+    </div>
+  </div>
+  <div class="book">
+    <div class="book__fields">
+      <div class="field"><span>Guests</span><b>2 people <i></i></b></div>
+      <div class="field"><span>Date</span><b>Saturday 13 December <i></i></b></div>
+    </div>
+    <div class="book__times">
+      <span>Times</span>
+      <div class="slots">
+        <span class="slot">18:30</span><span class="slot slot--off">19:00</span><span class="slot slot--off">19:30</span><span class="slot">20:00</span>
+        <span class="slot slot--on">20:30</span><span class="slot">21:00</span><span class="slot slot--off">21:30</span><span class="slot">22:00</span>
+      </div>
+    </div>
+    <a class="btn">Reserve for 20:30</a>
+    <p class="book__note">We hold tables for fifteen minutes. Changes up to 24 hours before.</p>
+  </div>
+</section>
+
+<section class="pasta">
+  <div class="pasta__img"><img src="../photos/lume-nests.jpg" alt=""></div>
+  <div>
+    <p class="eyebrow">The pasta</p>
+    <h2>Rolled by hand, every morning</h2>
+    <p>Five shapes, made at the back of the dining room before the doors open. When a tray runs out, that dish comes off the menu until tomorrow.</p>
+    <ul class="shapes">
+      <li><b>Tagliatelle</b><span>egg, 7 mm</span></li>
+      <li><b>Pappardelle</b><span>egg, 2 cm</span></li>
+      <li><b>Tonnarelli</b><span>square-cut</span></li>
+      <li><b>Ravioli</b><span>filled, changes weekly</span></li>
+      <li><b>Garganelli</b><span>rolled on a comb</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="pair">
+  <article>
+    <p class="eyebrow">Wine</p>
+    <h3>Forty bottles, and six by the glass</h3>
+    <p>Mostly from small producers in Piedmont, Tuscany and Sicily, chosen to go with what’s on the menu this week.</p>
+    <a class="link">See the wine list</a>
+  </article>
+  <article>
+    <p class="eyebrow">Groups</p>
+    <h3>On Mondays, the whole room is yours</h3>
+    <p>We close to the public on Mondays and open for private dinners of twelve to thirty-four guests, with a set menu planned with you.</p>
+    <a class="link">Ask about a date</a>
+  </article>
+</section>
+
+<section class="visit">
+  <div class="visit__text">
+    <p class="eyebrow">Visit</p>
+    <h2>Rua da Lapa 41</h2>
+    <p class="visit__lead">Five minutes’ walk up from the river. The door is the green one, under the lamp.</p>
+    <dl class="hours">
+      <div><dt>Monday</dt><dd>Private dinners only</dd></div>
+      <div><dt>Tuesday – Saturday</dt><dd>18:00 – 23:00</dd></div>
+      <div><dt>Sunday</dt><dd>12:30 – 15:00 · 18:00 – 22:00</dd></div>
+    </dl>
+    <div class="visit__cta"><a class="btn btn--cream">Reserve a table</a><a class="link">ciao@osteria-lume.example</a></div>
+  </div>
+  <div class="map">
+    <svg viewBox="0 0 720 860" preserveAspectRatio="xMidYMid slice">
+      <rect width="720" height="860" fill="#343a20"/>
+      <g fill="#3d4426">
+        <path d="M40 60h190l-20 170H30z"/><path d="M260 40h170l10 150H250z"/><path d="M470 70h200l-15 130H480z"/>
+        <path d="M30 270h170l-10 160H40z"/><path d="M240 250h200l-10 180H230z"/><path d="M480 240h190v170H470z"/>
+        <path d="M50 470h150l10 130H40z"/><path d="M480 450h170l10 120H470z"/>
+      </g>
+      <path d="M0 690c120-30 250-18 380-40s240-60 340-50v260H0z" fill="#2a2f19"/>
+      <path d="M0 700c120-30 250-18 380-40s240-60 340-50" fill="none" stroke="#c9b98f" stroke-opacity=".28" stroke-width="1.5"/>
+      <g fill="none" stroke="#f4ecdf" stroke-linecap="round">
+        <path d="M0 240C160 250 300 228 460 236S640 232 720 226" stroke-width="16" stroke-opacity=".09"/>
+        <path d="M222 0c-6 170 22 340 8 470s-18 160-12 220" stroke-width="22" stroke-opacity=".12"/>
+        <path d="M458 0c-8 140 4 300 2 446s14 160 6 250" stroke-width="14" stroke-opacity=".09"/>
+        <path d="M0 448c150 6 300-10 470-2s180 6 250 0" stroke-width="12" stroke-opacity=".08"/>
+        <path d="M216 452c80 30 170 60 250 122" stroke-width="10" stroke-opacity=".08"/>
+      </g>
+      <g fill="#f4ecdf" fill-opacity=".42" font-family="Karla, sans-serif" font-size="13" font-weight="700" letter-spacing="2.6">
+        <text x="246" y="200" transform="rotate(-88 246 200)">RUA DA LAPA</text>
+        <text x="520" y="230">CALÇADA DO MARQUÊS</text>
+        <text x="60" y="440">TRAVESSA DO PASSADIÇO</text>
+        <text x="520" y="770" fill-opacity=".3" font-style="italic" font-family="Cormorant Garamond, serif" font-size="22" font-weight="500" letter-spacing="1">the river</text>
+      </g>
+      <g transform="translate(226 340)">
+        <circle r="64" fill="#e2a748" fill-opacity=".12"/>
+        <circle r="34" fill="#e2a748"/>
+        <use href="#mark" x="-21" y="-21" width="42" height="42" color="#231c15"/>
+      </g>
+      <g font-family="Karla, sans-serif">
+        <rect x="282" y="314" width="196" height="54" rx="2" fill="#f4ecdf"/>
+        <text x="298" y="337" font-size="15" font-weight="700" fill="#231c15">Osteria Lume</text>
+        <text x="298" y="356" font-size="13" fill="#5d5247">Rua da Lapa 41</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<footer class="ftr">
+  <div class="ftr__top">
+    <div><a class="logo"><svg><use href="#mark"/></svg><span class="logo__words"><span class="logo__small">Osteria</span><span class="logo__name">Lume</span></span></a></div>
+    <div class="ftr__col"><b>Visit</b><span>Rua da Lapa 41</span><span>ciao@osteria-lume.example</span></div>
+    <div class="ftr__col"><b>Elsewhere</b><span>Instagram</span><span>Wine list (PDF)</span><span>Gift vouchers</span></div>
+    <div class="news"><p>Next week’s menu, every Friday.</p><div class="news__form"><span>Your email</span><b>Sign up</b></div></div>
+  </div>
+  <div class="ftr__end"><span>© 2026 Osteria Lume</span><span><span>Privacy</span><span>Allergens</span><span>EN / PT</span></span></div>
+</footer>
+</body>
+</html>

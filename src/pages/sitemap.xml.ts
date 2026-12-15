@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { ROUTES, LANGS, type PageKey } from '../i18n/ui';
+import { ROUTES, LANGS, type Lang, type PageKey } from '../i18n/ui';
+import { WORK_SLUGS, casePath } from '../data/work';
 
 /* Generated from ROUTES, so a page cannot be added to the site and left out
    of the sitemap — which is how the Portuguese pages quietly disappeared
@@ -20,30 +21,36 @@ const PRIORITY: Record<PageKey, string> = {
   privacy: '0.3',
 };
 
+/* Every page with its URL in each language: the pages in ROUTES, then the
+   case studies under Work (src/data/work.ts). */
+const PAGES: { paths: Record<Lang, string>; priority: string }[] = [
+  ...(Object.keys(ROUTES) as PageKey[]).map((key) => ({ paths: ROUTES[key], priority: PRIORITY[key] })),
+  ...WORK_SLUGS.map((slug) => ({
+    paths: { en: casePath(slug, 'en'), pt: casePath(slug, 'pt') },
+    priority: '0.6',
+  })),
+];
+
 export const GET: APIRoute = () => {
-  const keys = Object.keys(ROUTES) as PageKey[];
   const today = new Date().toISOString().slice(0, 10);
 
-  const urls = keys
-    .flatMap((key) =>
-      LANGS.map((lang) => {
-        const alternates = LANGS.map(
-          (l) =>
-            `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${ROUTES[key][l]}" />`
-        ).join('\n');
+  const urls = PAGES.flatMap(({ paths, priority }) =>
+    LANGS.map((lang) => {
+      const alternates = LANGS.map(
+        (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${paths[l]}" />`
+      ).join('\n');
 
-        return [
-          '  <url>',
-          `    <loc>${SITE}${ROUTES[key][lang]}</loc>`,
-          alternates,
-          `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${ROUTES[key].en}" />`,
-          `    <lastmod>${today}</lastmod>`,
-          `    <priority>${PRIORITY[key]}</priority>`,
-          '  </url>',
-        ].join('\n');
-      })
-    )
-    .join('\n');
+      return [
+        '  <url>',
+        `    <loc>${SITE}${paths[lang]}</loc>`,
+        alternates,
+        `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${paths.en}" />`,
+        `    <lastmod>${today}</lastmod>`,
+        `    <priority>${priority}</priority>`,
+        '  </url>',
+      ].join('\n');
+    })
+  ).join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"

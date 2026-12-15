@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Request an appointment — Clara Dental (phone)</title>
+<link rel="stylesheet" href="clara.css">
+<link rel="stylesheet" href="phone.css">
+<style>
+  body { background: var(--mist); }
+  .foot { background: var(--mist); }
+  h1 { margin-top: 14px; font: 600 30px/1.1 var(--sans); letter-spacing: -0.04em; }
+  h1 + p { margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+  .block { margin-top: 20px; }
+  .days { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .days .chip { justify-content: center; padding: 0; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 48 48"><path fill="currentColor" d="M24 4.5A19.5 19.5 0 1 0 43.5 24H24z"/><circle cx="34.6" cy="13.4" r="5.3" fill="currentColor"/></symbol>
+</svg>
+<div class="status"><span>08:10</span><span class="status__icons">
+  <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+  <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 7a6.3 6.3 0 0 1 9 0l-1.4 1.4a4.3 4.3 0 0 0-6.2 0zM1 4.4a9.9 9.9 0 0 1 14 0L13.6 5.8a7.9 7.9 0 0 0-11.2 0z" fill="currentColor"/></svg>
+  <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="currentColor"/><rect x="25" y="4.5" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg>
+</span></div>
+<div class="bar">
+  <span class="bar__back"><i></i>Back</span>
+  <a class="logo"><svg><use href="#mark"/></svg><span>Clara</span></a>
+  <span class="bar__end">1 minute</span>
+</div>
+
+<main class="main">
+  <h1>Ask for an appointment</h1>
+  <p>We reply within one working day with a time.</p>
+
+  <div class="block">
+    <span class="label">What is it for?</span>
+    <div class="chips">
+      <span class="chip chip--on">Check-up</span><span class="chip chip--on">Cleaning</span><span class="chip">Pain or a broken tooth</span><span class="chip">Whitening</span><span class="chip">Something else</span>
+    </div>
+  </div>
+
+  <div class="block">
+    <span class="label">Have you been here before?</span>
+    <div class="seg"><span>Yes</span><span class="on">No, I’m new</span></div>
+  </div>
+
+  <div class="block">
+    <span class="label">Which days suit you?</span>
+    <div class="days"><span class="chip">Mon</span><span class="chip chip--on">Tue</span><span class="chip">Wed</span><span class="chip chip--on">Thu</span><span class="chip">Fri</span><span class="chip">Sat</span></div>
+    <div class="seg" style="margin-top:8px"><span class="on">Mornings</span><span>Afternoons</span><span>Any time</span></div>
+  </div>
+
+  <div class="block">
+    <span class="label">Your name and email</span>
+    <div class="field">Marta Ribeiro</div>
+    <div class="field" style="margin-top:8px">marta@email.example</div>
+  </div>
+</main>
+
+<div class="foot"><a class="btn">Send request</a></div>
+<span class="home-ind"></span>
+</body>
+</html>

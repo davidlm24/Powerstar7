@@ -1,0 +1,12 @@
+---
+import CaseStudy from '../../../views/CaseStudy.astro';
+import { WORK_SLUGS, type WorkSlug } from '../../../data/work';
+
+export function getStaticPaths() {
+  return WORK_SLUGS.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug as WorkSlug;
+---
+
+<CaseStudy lang="pt" slug={slug} />

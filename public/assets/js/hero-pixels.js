@@ -1,10 +1,10 @@
 /* Hero pixels (HeroPixels.astro): one field of small square cells over a
    blue panel, under its content. Three ways to use it:
-   - frame (the home hero): the stage ([data-px-stage]) is the centre card
-     of the example sites (HeroStage.astro). Bright pixels gather around its
-     edges, a few blinking; every HOLD they dissolve into a new scatter.
-     HeroStage sends `px:focus` on the panel with the card being looked at,
-     and the pixels move to that card, then back.
+   - frame (the home hero): the stage ([data-px-stage]) is the studio card
+     of the hub (HeroHub.astro). Bright pixels gather around its edges, a
+     few blinking; every HOLD they dissolve into a new scatter. HeroHub
+     sends `px:focus` on the hub with the card being looked at, and the
+     pixels move to that card, then back.
    - drawings (data-frames, the closing panel): pixel drawings placed on
      the stage, scattered and glitched, dissolving from one into the next.
    - corner (no stage): a cluster around data-focus that reshuffles.
@@ -305,7 +305,7 @@
       from = colour(); to = ink(); cm = 0;
       if (!running()) { cm = 1; draw(); }
     });
-    // Frame mode: gather around another element (HeroStage's hovered card),
+    // Frame mode: gather around another element (HeroHub's hovered card),
     // dissolving from the scatter that is there to one around the new box.
     if (framed && panel) panel.addEventListener('px:focus', function (e) {
       var el = e.detail && e.detail.el;

@@ -61,6 +61,7 @@ const rows: { to: string; anchor?: string; name: string; text: string }[] = [
     name: t('svc.email.name'),
     text: t('pricing.row.email', { email: eur(PRICING.addons.email), automation: eur(PRICING.addons.automation) }),
   },
+  { to: 'systems', anchor: 'price-systems', name: t('svc.systems.name'), text: t('pricing.row.systems') },
   { to: 'hosting', name: t('svc.hosting.name'), text: t('pricing.row.care', { care: eur(PRICING.care) }) },
 ];
 

@@ -1,27 +1,25 @@
 ---
-/* Work, now the example sites (David, 2026-11-27): the blue page head, then
-   four example sites for the kinds of small business the studio works with
-   (src/data/examples.ts, drawn by ExampleSite.astro), one to a row of the
-   grid, then this site as the team's own example with its evidence and
-   measured figures, and the closing panel. The three client projects of the
-   Powerstar7 years were here until David took them off the site (old, and
-   some have moved on). The route stays /work (/pt/trabalhos); the nav calls
-   it Examples.
+/* Work (David, 2026-12-15): the page head, then the concept case studies
+   (src/data/work.ts), one to a section-wide card that opens the project's
+   own page (CaseStudy.astro), then this site as the team's own example with
+   its evidence and measured figures, and the closing panel. The case
+   studies replaced the one-screen example sites, whose mockups read as
+   made up; the route stays /work (/pt/trabalhos), and the nav now says
+   Work / Trabalhos.
 
-   Each example is an exhibit row: the site in a plain browser window across
-   three columns (the bar shows its made-up .example address), and in the
-   fourth what kind of business it is, the feature it is built around, and
-   what a site like it includes. Under 60rem the text drops under the
-   window. */
+   Each card: the project's cover shot across the four columns (a rendered
+   image, scripts/render-work.mjs), then its name and one line, what kind
+   of business it is with the services it used, and the way in. The whole
+   card is one link; the image is decorative there, since the case study
+   describes it. */
 import Base from '../layouts/Base.astro';
 import Sheet from '../components/Sheet.astro';
 import PageTop from '../components/PageTop.astro';
 import Pluses from '../components/Pluses.astro';
 import ClosingPanel from '../components/ClosingPanel.astro';
 import Glyph, { type GlyphName } from '../components/Glyph.astro';
-import ExampleSite from '../components/ExampleSite.astro';
-import { EXAMPLES, EXAMPLE_KEYS, EXAMPLE_META } from '../data/examples';
-import { useTranslations, route, metrics, type Lang } from '../i18n/ui';
+import { CASES, WORK_SLUGS, casePath, shot } from '../data/work';
+import { useTranslations, metrics, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -56,56 +54,61 @@ const evidence: { g: GlyphName; text: string }[] = [
 /* The "+" marks: the rails always, an inner column line only where a cell
    edge in that section's first (top) or last (bottom) row meets the line. */
 const PLUS = [0, 25, 50, 75, 100];
-const EXHIBIT = [0, 75, 100];
 const MID = [0, 50, 100];
+/* A card's last row: name (two columns), facts, the way in. */
+const CARD_END = [0, 50, 75, 100];
 ---
 
 <Base lang={lang} page="work" title={t('work.title')} description={t('work.lead')}>
   <Sheet>
     <PageTop title={t('work.h1')} lead={t('work.lead')} />
 
-    {/* --- The example sites, one to a row ------------------------------ */}
-    <section class="frame">
-      <Pluses at={EXHIBIT} />
-      <div class="grid">
-        {
-          EXAMPLE_KEYS.map((k) => {
-            const ex = EXAMPLES[lang][k];
-            return (
-              <article class="row exhibit" id={k}>
-                <div class="cell cell--flush span-3 exhibit__media">
-                  <div class="exhibit__window">
-                    {/* The bar is drawn: it frames the example as a website
-                        and shows its made-up address. */}
-                    <span class="exhibit__bar" aria-hidden="true">
-                      <i></i>
-                      <i></i>
-                      <i></i>
-                      <b>{EXAMPLE_META[k].host}</b>
-                    </span>
-                    <ExampleSite name={k} lang={lang} />
-                  </div>
+    {/* --- The case studies, one card each --------------------------------- */}
+    {
+      WORK_SLUGS.map((slug, i) => {
+        const cs = CASES[slug];
+        const c = cs.copy[lang];
+        const cover = shot(slug, 'cover');
+        return (
+          <section class="frame">
+            <Pluses at={[0, 100]} />
+            <div class="grid">
+              <a class="row project" href={casePath(slug, lang)}>
+                <div class="cell cell--flush span-4 project__media">
+                  <img
+                    src={cover.src}
+                    srcset={cover.srcset}
+                    sizes="(max-width: 90rem) 100vw, 88rem"
+                    width={cover.width}
+                    height={cover.height}
+                    alt=""
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    draggable="false"
+                  />
                 </div>
-                <div class="cell exhibit__text">
-                  <h2 class="exhibit__name">{ex.type}</h2>
-                  <p class="exhibit__tag">{t('examples.tag', { feature: ex.feature })}</p>
-                  <p class="cell__b">{ex.line}</p>
-                  <ul class="exhibit__list">
-                    {ex.includes.map((item) => <li>{item}</li>)}
+                <div class="cell span-2 project__name">
+                  <h2 class="cell__h project__h">{cs.name}</h2>
+                  <p class="cell__b project__line">{c.summary}</p>
+                </div>
+                <div class="cell project__facts">
+                  <p class="project__tag">{t('case.concept')} · {c.type}</p>
+                  <ul class="project__services">
+                    {c.services.map((s) => <li>{s}</li>)}
                   </ul>
-                  <a class="exhibit__link" href={route('contact', lang)}>
-                    {t('work.ex.cta')}
-                    <span class="visually-hidden"> — {ex.type}</span>{' '}
-                    <span class="exhibit__go" aria-hidden="true">&rarr;</span>
-                  </a>
                 </div>
-              </article>
-            );
-          })
-        }
-      </div>
-      <Pluses at={EXHIBIT} end />
-    </section>
+                <div class="cell project__go">
+                  <span>
+                    {t('work.card.cta')} <span class="cell__go" aria-hidden="true">&rarr;</span>
+                  </span>
+                </div>
+              </a>
+            </div>
+            <Pluses at={CARD_END} narrow={[0, 100]} end />
+          </section>
+        );
+      })
+    }
 
     {/* --- This site: the team's own example ------------------------------- */}
     <section class="frame" id="this">
@@ -206,86 +209,66 @@ const MID = [0, 50, 100];
 <style>
   /* The shared grid, panels and type live in src/styles/grid.css. */
 
-  /* --- The example sites ------------------------------------------------------- */
-  /* Home's stage links here, and its measured figures to #this;
-     global.css's scroll-padding clears the header. */
-
-  /* The faint wash from above, as on the home page's project cards: blue at
-     10 %, gone by the screenshot's middle. */
-  .exhibit__media {
-    padding: var(--cell-pad) var(--cell-pad) 0;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent-fn) 10%, transparent), transparent 55%), var(--bg);
-    align-content: end;
+  /* --- The case studies ---------------------------------------------------- */
+  .project {
+    color: inherit;
+    text-decoration: none;
   }
 
-  .exhibit__window {
+  .project__media {
     overflow: clip;
-    border: 1px solid var(--rail);
-    border-block-end: 0;
-    border-start-start-radius: var(--radius);
-    border-start-end-radius: var(--radius);
-    background: var(--bg);
   }
 
-  .exhibit__bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0.5rem 0.75rem;
-    border-block-end: 1px solid var(--rail);
-    font-size: var(--t-micro);
-    color: var(--fg-muted);
+  .project__media img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    user-select: none;
   }
 
-  .exhibit__bar i {
-    inline-size: 7px;
-    block-size: 7px;
-    border-radius: 50%;
-    background: var(--rail);
+  .project:hover .project__media img {
+    transform: scale(1.012);
   }
 
-  .exhibit__bar b {
-    margin-inline-start: 6px;
-    font-weight: var(--weight-text);
+  .project__h {
+    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+    letter-spacing: -0.03em;
   }
 
-  /* The name sits level with the browser bar beside it. */
-  .exhibit__text {
-    align-content: start;
+  .project:hover .project__h,
+  .project:focus-visible .project__h {
+    color: var(--accent-fn);
   }
 
-  .exhibit__name {
-    font-size: clamp(1.35rem, 2vw, 1.6rem);
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-    font-weight: 500;
+  .project__line {
+    max-inline-size: 44ch;
   }
 
-  .exhibit__tag {
-    font-size: var(--t-micro);
-    color: var(--fg-muted);
+  .project__tag {
+    font-size: var(--t-small);
+    font-weight: var(--weight-medium);
   }
 
-  /* What a site like it includes: the strip's small accent squares, no
-     dividing lines (the house rule). */
-  .exhibit__list {
+  /* The services: the strip's small accent squares, no dividing lines. */
+  .project__services {
     display: grid;
-    gap: 0.45rem;
-    margin: 0.5rem 0 0;
+    gap: 0.35rem;
+    margin: 0;
     padding: 0;
     list-style: none;
     font-size: var(--t-small);
-    line-height: 1.4;
+    color: var(--fg-muted);
   }
 
-  .exhibit__list li {
+  .project__services li {
     display: grid;
     grid-template-columns: 5px 1fr;
     align-items: baseline;
-    gap: 0.75rem;
+    gap: 0.7rem;
   }
 
-  .exhibit__list li::before {
+  .project__services li::before {
     content: '';
     inline-size: 5px;
     block-size: 5px;
@@ -293,31 +276,20 @@ const MID = [0, 50, 100];
     transform: translateY(-0.15em);
   }
 
-  .exhibit__link {
-    justify-self: start;
-    margin-block-start: 0.75rem;
+  .project__go {
+    align-content: end;
     font-size: var(--t-small);
     font-weight: var(--weight-medium);
     color: var(--accent-fn);
-    text-decoration-line: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: transparent;
-    text-underline-offset: 0.25em;
-    transition: text-decoration-color 200ms var(--ease);
   }
 
-  .exhibit__link:hover,
-  .exhibit__link:focus-visible {
-    text-decoration-color: currentColor;
-  }
-
-  .exhibit__go {
-    display: inline-block;
-    transition: transform 220ms var(--ease);
-  }
-
-  .exhibit__link:hover .exhibit__go {
+  .project:hover .cell__go,
+  .project:focus-visible .cell__go {
     transform: translateX(4px);
+  }
+
+  .project:focus-visible {
+    outline-offset: -4px;
   }
 
   /* --- This site ---------------------------------------------------------------- */
@@ -395,11 +367,6 @@ const MID = [0, 50, 100];
 
   /* --- Narrower screens ----------------------------------------------------------- */
   @media (max-width: 60rem) {
-    /* The text drops under the screenshot and takes the whole row. */
-    .exhibit__text {
-      grid-column: 1 / -1;
-    }
-
     .this__head {
       min-block-size: 10rem;
     }
@@ -412,12 +379,11 @@ const MID = [0, 50, 100];
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .exhibit__link,
-    .exhibit__go {
+    .project__media img {
       transition: none;
     }
 
-    .exhibit__link:hover .exhibit__go {
+    .project:hover .project__media img {
       transform: none;
     }
   }

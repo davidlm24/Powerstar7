@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio Maré — Hair studio by the river</title>
+<link rel="stylesheet" href="mare.css">
+<style>
+  .hdr { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 88px; padding-inline: 64px; }
+  .hdr nav { display: flex; gap: 38px; font: 450 15px/1 var(--sans); }
+  .hdr__end { display: flex; justify-content: flex-end; align-items: center; gap: 26px; }
+  .lang { font: 500 13px/1 var(--sans); color: var(--deep-3); }
+  .lang b { color: var(--deep); font-weight: 600; }
+  .hdr .btn { height: 44px; padding: 0 22px; font-size: 14.5px; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1fr 520px; gap: 80px; align-items: end; padding: 40px 64px 0; }
+  .hero__text { padding-bottom: 76px; }
+  .hero .eyebrow { color: var(--tide); }
+  .hero h1 { margin-top: 26px; font: 400 116px/0.92 var(--serif); letter-spacing: -0.02em; }
+  .hero h1 span { color: var(--tide); }
+  .hero p { margin-top: 30px; max-width: 30em; font-size: 19px; line-height: 1.55; color: var(--deep-2); }
+  .hero__cta { display: flex; align-items: center; gap: 30px; margin-top: 40px; }
+  .hero__img { height: 640px; position: relative; }
+  .hero__img .arch { height: 100%; }
+  .hero__img .arch img { object-position: 30% 50%; }
+  .badge { position: absolute; left: -56px; bottom: 56px; display: grid; gap: 4px; padding: 18px 22px; background: var(--shell); border-radius: 14px; box-shadow: 0 24px 50px -26px rgba(29, 49, 55, 0.45); }
+  .badge small { font: 600 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--tide); }
+  .badge b { font: 400 26px/1.1 var(--serif); }
+  .badge span { font-size: 14px; color: var(--deep-2); }
+
+  .strip { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 64px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .strip div { padding: 22px 0; display: flex; gap: 14px; align-items: baseline; font-size: 15.5px; }
+  .strip div + div { padding-left: 32px; border-left: 1px solid var(--line); }
+  .strip b { font: 600 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--deep-3); }
+
+  /* Services */
+  .svc { padding: 130px 64px 120px; }
+  .svc__head { display: flex; justify-content: space-between; align-items: end; }
+  .svc__head h2 { font: 400 76px/0.95 var(--serif); letter-spacing: -0.015em; max-width: 9em; }
+  .svc__head h2 span { color: var(--tide); }
+  .svc__head p { max-width: 24em; font-size: 16.5px; line-height: 1.6; color: var(--deep-2); }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 64px; }
+  .card .arch { height: 440px; }
+  .card__wave { height: 440px; border-radius: 999px 999px 6px 6px; background: var(--foam); display: grid; place-items: center; overflow: hidden; }
+  .card__wave svg { width: 100%; height: 100%; }
+  .card h3 { margin-top: 26px; font: 400 34px/1 var(--serif); }
+  .card p { margin-top: 10px; font-size: 15.5px; line-height: 1.55; color: var(--deep-2); max-width: 24em; }
+  .card__meta { display: flex; justify-content: space-between; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14.5px; }
+  .card__meta b { font-weight: 600; }
+
+  /* Booking band */
+  .bookband { margin: 0 64px; padding: 72px 72px; background: var(--deep); color: var(--shell); border-radius: 28px; display: grid; grid-template-columns: 1fr 1.05fr; gap: 72px; align-items: center; }
+  .bookband .eyebrow { color: var(--foam); }
+  .bookband h2 { margin-top: 20px; font: 400 72px/0.95 var(--serif); letter-spacing: -0.015em; }
+  .bookband h2 span { color: #9fc5c1; }
+  .bookband p { margin-top: 24px; font-size: 17px; line-height: 1.6; color: rgba(245, 240, 233, 0.86); max-width: 26em; }
+  .free { background: rgba(245, 240, 233, 0.06); border: 1px solid var(--line-l); border-radius: 20px; padding: 26px; }
+  .free__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .free__top b { font: 400 26px/1 var(--serif); }
+  .free__top span { font-size: 13.5px; color: rgba(245, 240, 233, 0.8); }
+  .free ul { display: grid; gap: 10px; }
+  .free li { display: grid; grid-template-columns: 36px 1fr auto; gap: 14px; align-items: center; padding: 12px 14px; background: var(--shell); color: var(--deep); border-radius: 12px; }
+  .free li b { font-weight: 600; font-size: 15px; }
+  .free li div span { display: block; font-size: 13.5px; color: var(--deep-2); }
+  .free li em { font-style: normal; font: 500 13.5px/1 var(--sans); padding: 9px 14px; border-radius: 999px; background: var(--tide); color: var(--shell); }
+  .free__foot { margin-top: 16px; font-size: 13.5px; color: rgba(245, 240, 233, 0.8); }
+
+  /* Prices */
+  .prices { display: grid; grid-template-columns: 5fr 7fr; gap: 96px; padding: 140px 64px 130px; }
+  .prices .eyebrow { color: var(--tide); }
+  .prices h2 { margin-top: 22px; font: 400 72px/0.96 var(--serif); letter-spacing: -0.015em; }
+  .prices__lead { margin-top: 24px; font-size: 16.5px; line-height: 1.6; color: var(--deep-2); max-width: 24em; }
+  .prices__img { margin-top: 48px; height: 360px; width: 300px; }
+  .prices__img img { object-position: 60% 40%; }
+  .list h3 { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; border-bottom: 1px solid var(--deep); font: 600 11.5px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; }
+  .list h3 + .row { padding-top: 20px; }
+  .list section + section { margin-top: 44px; }
+  .list__note { margin-top: 26px; font-size: 14.5px; line-height: 1.55; color: var(--deep-2); }
+
+  /* Team */
+  .team { margin: 0 64px; padding: 64px 0 130px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 4fr 8fr; gap: 64px; }
+  .team h2 { font: 400 56px/1 var(--serif); letter-spacing: -0.012em; }
+  .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .person { display: grid; gap: 12px; align-content: start; }
+  .person .initials { width: 56px; height: 56px; font-size: 17px; }
+  .person:nth-child(2) .initials { background: #e9d3c5; }
+  .person:nth-child(3) .initials { background: var(--sand); }
+  .person b { font: 400 30px/1 var(--serif); margin-top: 6px; }
+  .person p { font-size: 15px; line-height: 1.55; color: var(--deep-2); }
+  .person span { font-size: 13.5px; color: var(--tide); font-weight: 500; }
+
+  /* Visit */
+  .visit { display: grid; grid-template-columns: 1fr 1fr; background: var(--sand); }
+  .visit__text { padding: 100px 64px; }
+  .visit .eyebrow { color: var(--tide); }
+  .visit h2 { margin-top: 20px; font: 400 68px/0.98 var(--serif); letter-spacing: -0.015em; }
+  .visit__lead { margin-top: 22px; font-size: 17px; line-height: 1.6; color: var(--deep-2); max-width: 26em; }
+  .hours { margin-top: 40px; border-top: 1px solid var(--line); }
+  .hours div { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid var(--line); font-size: 16px; font-variant-numeric: tabular-nums lining-nums; }
+  .hours dt { color: var(--deep-2); }
+  .hours dd { font-weight: 600; }
+  .visit__cta { margin-top: 40px; display: flex; gap: 30px; align-items: center; }
+  .map { position: relative; background: #dfe9e5; overflow: hidden; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .ftr { background: var(--deep); color: var(--shell); padding: 80px 64px 36px; }
+  .ftr__top { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.5fr; gap: 48px; padding-bottom: 64px; }
+  .ftr .logo { color: var(--shell); }
+  .ftr .logo svg { width: 44px; height: 44px; color: #9fc5c1; }
+  .ftr .logo__name { font-size: 40px; }
+  .ftr__col { display: grid; gap: 11px; align-content: start; font-size: 15px; color: rgba(245, 240, 233, 0.8); }
+  .ftr__col b { font: 600 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: rgba(245, 240, 233, 0.66); margin-bottom: 8px; }
+  .ftr__big { font: 400 34px/1.1 var(--serif); }
+  .ftr__big a { display: inline-block; margin-top: 18px; font: 500 15px/1 var(--sans); border-bottom: 1px solid currentColor; padding-bottom: 5px; }
+  .ftr__end { display: flex; justify-content: space-between; padding-top: 26px; border-top: 1px solid var(--line-l); font-size: 13.5px; color: rgba(245, 240, 233, 0.66); }
+  .ftr__end span + span { margin-left: 26px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+    <path d="M9 44V22a15 15 0 0 1 30 0v22"/>
+    <path d="M9 33.5c5-4 10 4 15 0s10-4 15 0"/>
+  </symbol>
+</svg>
+
+<header class="hdr">
+  <a class="logo"><svg><use href="#mark"/></svg><span class="logo__words"><span class="logo__small">Studio</span><span class="logo__name">Maré</span></span></a>
+  <nav><a>Services</a><a>Prices</a><a>Team</a><a>Visit</a></nav>
+  <div class="hdr__end"><span class="lang"><b>EN</b> / PT</span><a class="btn btn--tide">Book online</a></div>
+</header>
+
+<section class="hero">
+  <div class="hero__text">
+    <p class="eyebrow">Hair studio · Rua do Cais 12</p>
+    <h1>Unhurried hair, <span>done with care.</span></h1>
+    <p>Cuts, colour and treatments in a bright studio by the river. See every free time and book online, whenever it suits you.</p>
+    <div class="hero__cta"><a class="btn btn--tide">Book online</a><a class="link">See prices</a></div>
+  </div>
+  <div class="hero__img">
+    <div class="arch"><img src="../photos/mare-room.jpg" alt=""></div>
+    <div class="badge"><small>Next free time</small><b>Today, 16:30</b><span>Cut &amp; finish · with Rita</span></div>
+  </div>
+</section>
+
+<div class="strip">
+  <div><b>Open</b><span class="num">Tuesday to Saturday, from 9:00</span></div>
+  <div><b>Late</b><span class="num">Thursdays until 21:00</span></div>
+  <div><b>Find us</b><span>Rua do Cais 12, by the ferry</span></div>
+</div>
+
+<section class="svc">
+  <div class="svc__head">
+    <h2>What we do, <span>and how long it takes</span></h2>
+    <p>Every service has its time and price online, so you know before you book how long you’ll be with us and what it will cost.</p>
+  </div>
+  <div class="cards">
+    <article class="card">
+      <div class="arch"><img src="../photos/mare-dry.jpg" alt="" style="object-position:55% 40%"></div>
+      <h3>Cut &amp; finish</h3>
+      <p>A consultation, a wash, the cut and a blow-dry. For any length.</p>
+      <div class="card__meta"><span class="num">60 min</span><b class="num">€48</b></div>
+    </article>
+    <article class="card">
+      <div class="arch"><img src="../photos/mare-colour.jpg" alt="" style="object-position:40% 50%"></div>
+      <h3>Colour</h3>
+      <p>Roots, all-over colour, highlights and balayage, after a free colour consultation.</p>
+      <div class="card__meta"><span class="num">90 min – 3 h</span><b class="num">from €65</b></div>
+    </article>
+    <article class="card">
+      <div class="card__wave">
+        <svg viewBox="0 0 400 440" preserveAspectRatio="none">
+          <g fill="none" stroke="#3b6a70" stroke-width="2" stroke-linecap="round" opacity=".55">
+            <path d="M-10 250c40-26 80 26 120 0s80-26 120 0 80 26 120 0 80-26 120 0"/>
+            <path d="M-10 290c40-26 80 26 120 0s80-26 120 0 80 26 120 0 80-26 120 0" opacity=".7"/>
+            <path d="M-10 330c40-26 80 26 120 0s80-26 120 0 80 26 120 0 80-26 120 0" opacity=".5"/>
+            <path d="M-10 370c40-26 80 26 120 0s80-26 120 0 80 26 120 0 80-26 120 0" opacity=".35"/>
+          </g>
+          <circle cx="200" cy="160" r="46" fill="#d98d74" opacity=".9"/>
+        </svg>
+      </div>
+      <h3>Treatments</h3>
+      <p>Repair, gloss and scalp treatments, on their own or with a cut.</p>
+      <div class="card__meta"><span class="num">30 min</span><b class="num">€35</b></div>
+    </article>
+  </div>
+</section>
+
+<section class="bookband">
+  <div>
+    <p class="eyebrow">Online booking</p>
+    <h2>Book a free time, <span>even at midnight.</span></h2>
+    <p>Pick a service, a stylist or anyone free, and a time. You’ll get a confirmation by email, and a reminder the day before with a link to move it.</p>
+  </div>
+  <div class="free">
+    <div class="free__top"><b>Free this week</b><span>Cut &amp; finish · 60 min</span></div>
+    <ul>
+      <li><span class="initials">RS</span><div><b>Today, 16:30</b><span>with Rita</span></div><em>Book</em></li>
+      <li><span class="initials" style="background:#e9d3c5">AL</span><div><b>Thursday, 19:15</b><span>with Ana · late opening</span></div><em>Book</em></li>
+      <li><span class="initials" style="background:#ebe2d6">JM</span><div><b>Saturday, 10:30</b><span>with Joana</span></div><em>Book</em></li>
+    </ul>
+    <p class="free__foot">Change or cancel up to 24 hours before, from the link in your email.</p>
+  </div>
+</section>
+
+<section class="prices">
+  <div>
+    <p class="eyebrow">Prices</p>
+    <h2>Every price, before you sit down</h2>
+    <p class="prices__lead">Prices for shoulder-length hair. Longer or thicker hair can take more time; we’ll always tell you before we start.</p>
+    <div class="arch prices__img"><img src="../photos/mare-colour.jpg" alt=""></div>
+  </div>
+  <div class="list">
+    <section>
+      <h3><span>Cuts</span><span>Time · Price</span></h3>
+      <div class="row"><span class="row__name">Cut &amp; finish<small>Wash, cut and blow-dry</small></span><span class="row__time">60 min</span><span class="row__price">€48</span></div>
+      <div class="row"><span class="row__name">Short cut<small>Clippers and scissors, finished</small></span><span class="row__time">40 min</span><span class="row__price">€34</span></div>
+      <div class="row"><span class="row__name">Blow-dry<small>Wash and styling</small></span><span class="row__time">40 min</span><span class="row__price">€28</span></div>
+    </section>
+    <section>
+      <h3><span>Colour</span><span>Time · Price</span></h3>
+      <div class="row"><span class="row__name">Roots</span><span class="row__time">90 min</span><span class="row__price"><small>from</small>€65</span></div>
+      <div class="row"><span class="row__name">All-over colour</span><span class="row__time">2 h</span><span class="row__price"><small>from</small>€85</span></div>
+      <div class="row"><span class="row__name">Balayage<small>Includes a gloss and a finish</small></span><span class="row__time">3 h</span><span class="row__price"><small>from</small>€140</span></div>
+    </section>
+    <p class="list__note">Colour starts with a free fifteen-minute consultation, in the studio or by video, where we confirm the price.</p>
+  </div>
+</section>
+
+<section class="team">
+  <h2>Three stylists, one chair each</h2>
+  <div class="people">
+    <div class="person"><span class="initials">RS</span><b>Rita</b><span>Cuts and short hair</span><p>Precise cuts and the kind of short hair that grows out well.</p></div>
+    <div class="person"><span class="initials">AL</span><b>Ana</b><span>Colour and balayage</span><p>Colour that suits your skin, and keeps for longer between visits.</p></div>
+    <div class="person"><span class="initials">JM</span><b>Joana</b><span>Curly hair and treatments</span><p>Curly and textured hair, cut dry and treated with care.</p></div>
+  </div>
+</section>
+
+<section class="visit">
+  <div class="visit__text">
+    <p class="eyebrow">Visit</p>
+    <h2>Rua do Cais 12</h2>
+    <p class="visit__lead">On the riverside, two minutes from the ferry stop. Ring the bell by the blue door.</p>
+    <dl class="hours">
+      <div><dt>Sunday and Monday</dt><dd>Closed</dd></div>
+      <div><dt>Tuesday, Wednesday, Friday</dt><dd>9:00 – 19:00</dd></div>
+      <div><dt>Thursday</dt><dd>9:00 – 21:00</dd></div>
+      <div><dt>Saturday</dt><dd>9:00 – 17:00</dd></div>
+    </dl>
+    <div class="visit__cta"><a class="btn btn--tide">Book online</a><a class="link">ola@studio-mare.example</a></div>
+  </div>
+  <div class="map">
+    <svg viewBox="0 0 720 820" preserveAspectRatio="xMidYMid slice">
+      <rect width="720" height="820" fill="#e4ece8"/>
+      <path d="M0 560c140-30 280 10 420-20s220-40 300-30v310H0z" fill="#c4d9d4"/>
+      <g fill="none" stroke="#3b6a70" stroke-linecap="round" opacity=".35">
+        <path d="M0 590c140-30 280 10 420-20s220-40 300-30" stroke-width="1.5"/>
+        <path d="M0 640c140-30 280 10 420-20s220-40 300-30" stroke-width="1.2" opacity=".6"/>
+        <path d="M0 700c140-30 280 10 420-20s220-40 300-30" stroke-width="1" opacity=".4"/>
+      </g>
+      <g fill="none" stroke="#fff" stroke-linecap="round">
+        <path d="M0 500c150-24 300 6 450-18s210-28 270-24" stroke-width="22"/>
+        <path d="M180 0c10 160-6 330 14 490" stroke-width="16"/>
+        <path d="M470 0c-10 150 8 300-6 470" stroke-width="14"/>
+        <path d="M0 250c160 10 320-14 480-2s180 8 240 0" stroke-width="12"/>
+      </g>
+      <g fill="#cfdcd8"><rect x="30" y="40" width="120" height="180" rx="6"/><rect x="220" y="30" width="220" height="190" rx="6"/><rect x="510" y="40" width="180" height="180" rx="6"/><rect x="30" y="290" width="120" height="170" rx="6"/><rect x="220" y="280" width="220" height="180" rx="6"/><rect x="510" y="280" width="180" height="170" rx="6"/></g>
+      <g fill="#1d3137" fill-opacity=".55" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" letter-spacing="2">
+        <text x="40" y="520" transform="rotate(-3 40 520)">RUA DO CAIS</text>
+        <text x="500" y="258">RUA DAS GAIVOTAS</text>
+      </g>
+      <g font-family="Instrument Serif, serif" fill="#3b6a70" font-size="24" opacity=".8"><text x="560" y="720">the river</text></g>
+      <g transform="translate(330 498)">
+        <rect x="-150" y="-8" width="40" height="16" rx="8" fill="#1d3137" opacity=".18"/>
+        <text x="-190" y="40" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1d3137" fill-opacity=".6">FERRY</text>
+      </g>
+      <g transform="translate(300 470)">
+        <circle r="56" fill="#3b6a70" fill-opacity=".14"/>
+        <circle r="30" fill="#3b6a70"/>
+        <use href="#mark" x="-15" y="-16" width="30" height="30" color="#f5f0e9"/>
+      </g>
+      <g font-family="Inter, sans-serif">
+        <rect x="346" y="430" width="186" height="54" rx="10" fill="#f5f0e9"/>
+        <text x="362" y="453" font-size="15" font-weight="600" fill="#1d3137">Studio Maré</text>
+        <text x="362" y="472" font-size="13" fill="#4a5c61">Rua do Cais 12</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<footer class="ftr">
+  <div class="ftr__top">
+    <div><a class="logo"><svg><use href="#mark"/></svg><span class="logo__words"><span class="logo__small">Studio</span><span class="logo__name">Maré</span></span></a></div>
+    <div class="ftr__col"><b>Visit</b><span>Rua do Cais 12</span><span>ola@studio-mare.example</span></div>
+    <div class="ftr__col"><b>Studio</b><span>Prices</span><span>Gift cards</span><span>Instagram</span></div>
+    <div class="ftr__big">Your next cut is one tap away.<br><a>Book online</a></div>
+  </div>
+  <div class="ftr__end"><span>© 2026 Studio Maré</span><span><span>Privacy</span><span>Booking terms</span><span>EN / PT</span></span></div>
+</footer>
+</body>
+</html>

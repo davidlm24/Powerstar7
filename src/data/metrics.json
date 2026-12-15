@@ -1,13 +1,13 @@
 {
-  "measuredAt": "2026-11-30",
+  "measuredAt": "2026-12-15",
   "page": "/",
   "requests": 8,
   "thirdPartyRequests": 0,
-  "weightKb": 120.3,
-  "weightRawKb": 284,
+  "weightKb": 119.3,
+  "weightRawKb": 285.3,
   "cookies": 0,
   "assets": [
-    "/_astro/Home.Cgtcl3Dm.css",
+    "/_astro/Home.Df6rVKFB.css",
     "/_astro/Pluses.CEB67AeO.css",
     "/assets/fonts/geist-latin.woff2",
     "/assets/fonts/source-serif-4-italic-latin.woff2",

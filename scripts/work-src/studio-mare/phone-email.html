@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The reminder email — Studio Maré (phone)</title>
+<link rel="stylesheet" href="mare.css">
+<link rel="stylesheet" href="phone.css">
+<style>
+  /* A plain mail reader: neutral, so the email itself carries the brand. */
+  body { background: #ffffff; }
+  .bar { font-family: 'Inter', system-ui, sans-serif; color: #1f2328; }
+  .bar__back { color: #2b5fd9; }
+  .icons { justify-self: end; display: flex; gap: 20px; color: #59636e; }
+  .icons svg { width: 20px; height: 20px; }
+  .hd { padding: 6px 20px 14px; border-bottom: 1px solid #eceef0; color: #1f2328; }
+  .hd h1 { font: 600 21px/1.25 var(--sans); letter-spacing: -0.01em; }
+  .from { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; margin-top: 14px; }
+  .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--tide); color: var(--shell); }
+  .av svg { width: 22px; height: 22px; }
+  .from b { font: 600 14.5px/1.2 var(--sans); }
+  .from div span { display: block; font-size: 13px; color: #59636e; }
+  .from time { font-size: 12.5px; color: #59636e; }
+
+  .mail { padding: 18px 16px 0; background: #f6f7f8; flex: 1; overflow: hidden; }
+  .card { background: var(--shell); border-radius: 14px; padding: 26px 22px 22px; color: var(--deep); }
+  .card .logo { display: flex; justify-content: center; }
+  .card .logo svg { width: 30px; height: 30px; }
+  .card .logo__name { font-size: 27px; }
+  .card h2 { margin-top: 20px; text-align: center; font: 400 34px/1.02 var(--serif); letter-spacing: -0.01em; }
+  .card h2 span { color: var(--tide); }
+  .card > p { margin-top: 10px; text-align: center; font-size: 14px; line-height: 1.5; color: var(--deep-2); }
+  .det { margin-top: 18px; border-top: 1px solid var(--line); }
+  .det div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .det dt { color: var(--deep-3); }
+  .det dd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+  .acts .btn { height: 44px; font-size: 14px; padding: 0 10px; }
+  .acts .btn--ghost { color: var(--deep); box-shadow: inset 0 0 0 1px rgba(29, 49, 55, 0.35); }
+  .late { margin-top: 14px; text-align: center; font-size: 12.5px; color: var(--deep-3); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+    <path d="M9 44V22a15 15 0 0 1 30 0v22"/><path d="M9 33.5c5-4 10 4 15 0s10-4 15 0"/>
+  </symbol>
+</svg>
+<div class="status" style="color:#1f2328"><span>10:00</span><span class="status__icons">
+  <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+  <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 7a6.3 6.3 0 0 1 9 0l-1.4 1.4a4.3 4.3 0 0 0-6.2 0zM1 4.4a9.9 9.9 0 0 1 14 0L13.6 5.8a7.9 7.9 0 0 0-11.2 0z" fill="currentColor"/></svg>
+  <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="currentColor"/><rect x="25" y="4.5" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg>
+</span></div>
+<div class="bar">
+  <span class="bar__back"><i></i>Inbox</span>
+  <span></span>
+  <span class="icons">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="3.5" width="15" height="4" rx="1"/><path d="M4 7.5v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-8M8 11h4"/></svg>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 5.5h13M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M5 5.5l.8 11a1 1 0 0 0 1 .9h6.4a1 1 0 0 0 1-.9l.8-11"/></svg>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 6 3 10.5 8 15M3.5 10.5H12a5 5 0 0 1 5 5"/></svg>
+  </span>
+</div>
+<div class="hd">
+  <h1>See you tomorrow at 10:30</h1>
+  <div class="from"><span class="av"><svg><use href="#mark"/></svg></span><div><b>Studio Maré</b><span>to Inês</span></div><time>Fri 10:00</time></div>
+</div>
+<div class="mail">
+  <div class="card">
+    <span class="logo"><svg><use href="#mark"/></svg><span class="logo__words"><span class="logo__name">Maré</span></span></span>
+    <h2>See you tomorrow, <span>Inês.</span></h2>
+    <p>Here’s your booking. Come as you are; we’ll start with a chat.</p>
+    <dl class="det">
+      <div><dt>When</dt><dd>Sat 13 Dec, 10:30</dd></div>
+      <div><dt>What</dt><dd>Cut &amp; finish · 60 min</dd></div>
+      <div><dt>With</dt><dd>Joana</dd></div>
+      <div><dt>Where</dt><dd>Rua do Cais 12</dd></div>
+    </dl>
+    <div class="acts"><a class="btn btn--tide">Add to calendar</a><a class="btn btn--ghost">Move or cancel</a></div>
+    <p class="late">Running late? Reply to this email and we’ll wait.</p>
+  </div>
+</div>
+<span class="home-ind" style="background:#1f2328"></span>
+</body>
+</html>

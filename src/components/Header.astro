@@ -4,15 +4,20 @@ import { useTranslations, route, alternate, type Lang, type PageKey } from '../i
 interface Props {
   lang: Lang;
   page?: PageKey;
+  /** A page outside ROUTES (a case study): its URL in each language, so the
+      language switch goes to the same page in the other language. */
+  paths?: Record<Lang, string>;
   /** A "Start a project" button in the bar (the theme trial). */
   cta?: boolean;
   /** The light/dark button (theme="switch" on Base). */
   themeToggle?: boolean;
 }
 
-const { lang, page, cta = false, themeToggle = false } = Astro.props;
+const { lang, page, paths, cta = false, themeToggle = false } = Astro.props;
 const t = useTranslations(lang);
-const other = alternate(page ?? 'home', lang);
+const other = paths
+  ? { lang: (lang === 'en' ? 'pt' : 'en') as Lang, href: paths[lang === 'en' ? 'pt' : 'en'] }
+  : alternate(page ?? 'home', lang);
 
 const items: { key: PageKey; label: string }[] = [
   { key: 'home', label: t('nav.home') },

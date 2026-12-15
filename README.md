@@ -63,8 +63,8 @@ src/
                     Each one is a three-line wrapper around a view.
   views/            The actual pages, each rendered in both languages.
   components/       Header, Footer, Sheet, Pluses, PageTop, ClosingPanel,
-                    HeroPixels, HeroStage, ExampleSite, Glyph, Faq,
-                    Priced, Accent, Notice.
+                    HeroPixels, HeroHub, Glyph, Faq, Priced, Accent,
+                    Notice.
   layouts/Base      <head>, canonical, hreflang, Open Graph, skip link.
   i18n/ui.ts        ALL copy, both languages, side by side. Also ROUTES —
                     the single source of truth for nav, the language
@@ -77,6 +77,9 @@ src/
     grid.css        The four-column page grid, cells and blue panels.
     fonts.css       @font-face and the subsets.
   data/metrics.json Written by scripts/measure.mjs. Do not hand-edit.
+  data/work.ts      The Work page's concept case studies: copy in both
+                    languages and the rendered images (work-images.json,
+                    written by scripts/render-work.mjs).
   data/agency.json  The studio's own figures on the home page. Nothing here
                     is checkable by a visitor, so it has to be kept true by
                     hand — see the note inside the file.
@@ -88,6 +91,11 @@ public/             Copied verbatim to dist/.
 
 scripts/measure.mjs Measures dist/ and fails the run if any third-party
                     request has crept onto the home page.
+scripts/render-work.mjs
+                    Renders the case studies in scripts/work-src/ (each
+                    concept business drawn as real HTML pages) into the
+                    WebP images under public/assets/work/. Needs Chrome
+                    and the brand typefaces installed; see the script.
 ```
 
 ## The design system

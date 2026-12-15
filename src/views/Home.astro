@@ -6,8 +6,8 @@
    (Sheet + src/styles/grid.css). Cells draw their own top and right edges,
    so nothing is drawn twice; only the rails run through the gaps between
    sections. Section titles live inside the grid, in cells of their own.
-   Illustrations are pixel art (Glyph.astro); the hero is a live pixel field
-   (HeroPixels) with example sites on its right (HeroStage). The copy is
+   Illustrations are pixel art (Glyph.astro); the hero's picture is the
+   studio and its services (HeroHub). The copy is
    the short set (home.h1, home.lead, home.svc.*, home.fit.*, home.step.* in
    ui.ts).
 
@@ -18,12 +18,18 @@
    this page's measured figures; and a line draws through the four process
    steps as they scroll by. The hero shows example sites, not client
    projects: David took the Powerstar7-era projects off the site, so
-   "Recent work" is gone too. */
+   "Recent work" is gone too.
+
+   Hero hub, 2026-12-15 (David: "that's better"): the hero sits on the page
+   itself, no blue panel. The headline on the left; on the right the studio
+   and its seven services as connected cards over the site's pixel field
+   (HeroHub). Under the facts row, three ways in by where the visitor is
+   starting from (they replaced the example explorer). Custom systems joined
+   the services the same day, quoted per project. */
 import Base from '../layouts/Base.astro';
 import Accent from '../components/Accent.astro';
 import Glyph, { type GlyphName } from '../components/Glyph.astro';
-import HeroPixels from '../components/HeroPixels.astro';
-import HeroStage from '../components/HeroStage.astro';
+import HeroHub from '../components/HeroHub.astro';
 import Sheet from '../components/Sheet.astro';
 import Pluses from '../components/Pluses.astro';
 import ClosingPanel from '../components/ClosingPanel.astro';
@@ -43,6 +49,7 @@ const services: { key: GlyphName; name: string; b: string }[] = [
   { key: 'brand', name: t('svc.brand.name'), b: t('home.svc.brand') },
   { key: 'seo', name: t('svc.seo.name'), b: t('home.svc.seo') },
   { key: 'email', name: t('svc.email.name'), b: t('home.svc.email') },
+  { key: 'systems', name: t('svc.systems.name'), b: t('home.svc.systems') },
   { key: 'hosting', name: t('svc.hosting.name'), b: t('home.svc.hosting') },
 ];
 
@@ -60,6 +67,14 @@ const steps = [
 ];
 
 const h1 = accentParts(t('home.h1'));
+
+/* Three ways in, by where the visitor is starting from. Each lands on the
+   part of the Services page that answers it. */
+const doors = [
+  { h: t('home.doors.first.h'), b: t('home.doors.first.b'), meta: t('home.doors.first.meta', { price: euros(PRICING.design, lang) }), href: `${route('services', lang)}#web` },
+  { h: t('home.doors.redo.h'), b: t('home.doors.redo.b'), meta: t('home.doors.redo.meta'), href: `${route('services', lang)}#seo` },
+  { h: t('home.doors.care.h'), b: t('home.doors.care.b'), meta: t('home.doors.care.meta', { price: euros(PRICING.care, lang) }), href: `${route('services', lang)}#hosting` },
+];
 
 /* The four reasons, in the order a visitor asks them: how much, how sure,
    how long, and what after. Prices come from pricing.ts, never typed. */
@@ -89,6 +104,8 @@ const PLUS = [0, 25, 50, 75, 100];
 const RAILS = [0, 100];
 const TOP_SERVICES = [0, 50, 75, 100];
 const TOP_POSITION = [0, 50, 100];
+/* The doors: one cell per column, so every column line meets both. */
+const DOORS = [0, 25, 50, 75, 100];
 ---
 
 <Base lang={lang} page="home" title={t('home.title')}>
@@ -96,9 +113,7 @@ const TOP_POSITION = [0, 50, 100];
 
     {/* --- Hero ------------------------------------------------------------ */}
     <section class="frame frame--hero">
-      <div class="hero on-blue" data-float>
-        <div class="hero__light" aria-hidden="true"></div>
-        <HeroPixels />
+      <div class="hero">
         <div class="hero__copy">
           <h1 class="hero__h1">
             {h1.map((p) => (p.accent ? <span class="hero__mark">{p.text}</span> : p.text))}
@@ -106,14 +121,13 @@ const TOP_POSITION = [0, 50, 100];
           <p class="hero__lead">{t('home.lead')}</p>
           <div class="hero__actions">
             <a class="btn" href={route('contact', lang)}>{t('home.cta')}</a>
-            <a class="btn btn--quiet" href={route('pricing', lang)}>{t('home.cta.secondary')}</a>
+            <a class="btn btn--quiet" href={route('services', lang)}>{t('home.cta.secondary')}</a>
           </div>
         </div>
-        {/* A website as an animated wireframe, on a desktop card and a phone
-            card (HeroStage). Their motion stops from the footer's Animation
-            switch (WCAG 2.2.2), not a button here. */}
-        <div class="hero__px">
-          <HeroStage lang={lang} />
+        {/* The studio and its services, as connected cards (HeroHub). The
+            footer's Animation switch stops their loops too (WCAG 2.2.2). */}
+        <div class="hero__art">
+          <HeroHub lang={lang} />
         </div>
       </div>
 
@@ -143,12 +157,31 @@ const TOP_POSITION = [0, 50, 100];
       </div>
     </section>
 
+    {/* --- Where are you starting from? ----------------------------------- */}
+    <section class="frame">
+      <Pluses at={DOORS} />
+      <div class="grid">
+        <div class="cell cell--head">
+          <h2 class="head__h head__h--sm"><Accent text={t('home.doors.h2')} /></h2>
+        </div>
+        {doors.map((d) => (
+          <a class="cell cell--link door" href={d.href}>
+            <h3 class="cell__h">{d.h} <span class="cell__go" aria-hidden="true">&rarr;</span></h3>
+            <p class="cell__b">{d.b}</p>
+            <span class="door__meta">{d.meta}</span>
+          </a>
+        ))}
+      </div>
+      <Pluses at={PLUS} narrow={[0, 50, 100]} end />
+    </section>
+
     {/* --- Services -------------------------------------------------------- */}
     <section class="frame">
       <Pluses at={TOP_SERVICES} />
       <div class="grid">
         <div class="cell cell--head span-2">
           <h2 class="head__h"><Accent text={t('home.services.h2')} /></h2>
+          <a class="head__more" href={route('services', lang)}>{t('home.services.link')} <span aria-hidden="true">&rarr;</span></a>
         </div>
         {services.map((s) => (
           <a class="cell cell--link" href={`${route('services', lang)}#${s.key}`} data-glyph-zone>
@@ -157,10 +190,6 @@ const TOP_POSITION = [0, 50, 100];
             <p class="cell__b">{s.b}</p>
           </a>
         ))}
-        <a class="cell cell--link cell--more" href={route('services', lang)} data-glyph-zone>
-          <span class="cell__art"><Glyph name="more" size={96} /></span>
-          <h3 class="cell__h cell__h--big">{t('home.services.link')} <span class="cell__go" aria-hidden="true">&rarr;</span></h3>
-        </a>
       </div>
       <Pluses at={PLUS} narrow={[0, 50, 100]} end />
     </section>
@@ -292,8 +321,6 @@ const TOP_POSITION = [0, 50, 100];
   /* The shared grid lives in src/styles/grid.css (Sheet.astro); what is
      here is the home page's own. */
 
-  .cell--more { align-content: end; }
-
   .step__n {
     display: inline-grid;
     place-items: center;
@@ -310,53 +337,29 @@ const TOP_POSITION = [0, 50, 100];
   /* --- Hero ------------------------------------------------------------------ */
   .frame--hero { padding-block: var(--s2) 0; }
 
+  /* The copy on the left, the hub on the right, on the page itself. The
+     copy's left edge lines up with the text in the cells below. The copy
+     takes at most 42% of the row, so a laptop screen still gives the hub
+     most of it. */
   .hero {
-    position: relative;
-    isolation: isolate;
     display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    min-block-size: clamp(30rem, 44vw, 38rem);
-    border-radius: var(--radius-float);
-    overflow: clip;
-    transform: translateY(var(--drift, 0px));
+    grid-template-columns: minmax(0, min(33rem, 42%)) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4.5rem);
+    align-items: center;
+    min-block-size: clamp(34rem, calc(100svh - 15rem), 46rem);
+    padding: clamp(2rem, 4vw, 3.5rem) var(--cell-pad);
   }
 
-  /* Blue to almost clear: solid behind the copy (columns 1-2), fading out
-     across columns 3-4 so the page and its grid lines show through behind
-     the pixels. White on the blue is 6.1:1 at the left edge and 5.5:1 at
-     45 %, where the lead ends. */
-  .hero__light {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    /* Blue to a light blue, opaque (David, round 5). White on it: 6.1:1 at
-       the left edge, 5.5:1 at 45 % and about 5.1:1 at 50 %, where the lead
-       ends; the light end (#5a9bff) is behind the pixels only. */
-    background:
-      radial-gradient(45% 70% at 8% 0%, rgb(255 255 255 / 0.12), transparent 70%),
-      linear-gradient(90deg, #0b5bd3 0%, var(--blue-fn) 45%, #5a9bff 100%);
-  }
-
-  .hero__copy {
-    position: relative;
-    z-index: 1;
-    grid-column: 1 / span 2;
-    align-self: center;
-    padding: clamp(3rem, 6vw, 5.5rem) clamp(1.75rem, 5vw, 5rem);
-  }
-
-  /* Sized for a headline of seven or eight words in three lines of the
-     copy's two columns (it was 5.5rem for the three-word one). */
   .hero__h1 {
-    font-size: clamp(2.5rem, 4.7vw, 4.1rem);
-    line-height: 1;
-    letter-spacing: -0.045em;
+    font-size: clamp(2.6rem, 4.9vw, 4.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
     font-weight: 500;
-    color: #fff;
+    color: var(--fg);
     text-wrap: balance;
   }
 
-  .hero__mark { color: #cfe0ff; }
+  .hero__mark { color: var(--accent-fn); }
 
   /* The hero is above the fold: it never waits for the scroll entrance. */
   :global(.reveal) .hero__h1 {
@@ -366,8 +369,8 @@ const TOP_POSITION = [0, 50, 100];
 
   .hero__lead {
     margin-block-start: 1.5rem;
-    max-inline-size: 30ch;
-    font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+    max-inline-size: 30rem;
+    font-size: clamp(1.1rem, 1.5vw, 1.2rem);
     line-height: 1.45;
     color: var(--fg-muted);
   }
@@ -379,33 +382,23 @@ const TOP_POSITION = [0, 50, 100];
     margin-block-start: 2rem;
   }
 
-  /* The stage: the hero's right half, edge to edge, where the example
-     sites float (HeroStage). The field itself (HeroPixels) covers the whole
-     hero, under the copy. */
-  .hero__px {
-    position: relative;
-    z-index: 1;
-    grid-column: 3 / span 2;
-    align-self: stretch;
-    min-inline-size: 0;
+  /* The hub's plan is scaled from this box's width (HeroHub's --u). */
+  .hero__art {
+    container-type: inline-size;
+    inline-size: 100%;
+    max-inline-size: 50rem;
+    justify-self: end;
   }
-
-  /* White pixels on the blue, in both themes. */
-  .hero { --px-ink: #ffffff; }
 
   @media (max-width: 60rem) {
-    .hero { grid-template-columns: minmax(0, 1fr); min-block-size: 0; }
-    .hero__copy, .hero__px { grid-column: 1; }
-    .hero__px { padding: 0 var(--s2) var(--s4); }
-    .hero__light {
-      background:
-        radial-gradient(70% 40% at 8% 0%, rgb(255 255 255 / 0.1), transparent 70%),
-        linear-gradient(180deg, #0b5bd3 0%, var(--blue-fn) 52%, #5a9bff 100%);
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: clamp(2rem, 6vw, 3rem);
+      min-block-size: 0;
+      padding-block-end: var(--s4);
     }
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .hero { transform: none; }
+    .hero__art { justify-self: stretch; max-inline-size: 40rem; margin-inline: auto; }
   }
 
   /* --- The header's button while the hero's is on screen (script above) --- */
@@ -615,6 +608,23 @@ const TOP_POSITION = [0, 50, 100];
   @keyframes step-fill {
     from { background: transparent; color: var(--accent-fn); }
     to { background: var(--accent-fn); color: var(--bg); }
+  }
+
+  /* --- Where are you starting from? ------------------------------------------- */
+  /* The service and price line sits on the cell's foot, level across all
+     three. */
+  .door {
+    grid-template-rows: auto auto 1fr;
+    align-content: stretch;
+    gap: 0.75rem;
+  }
+
+  .door__meta {
+    align-self: end;
+    padding-block-start: 1.25rem;
+    font-size: var(--t-small);
+    font-weight: var(--weight-medium);
+    color: var(--accent-fn);
   }
 
 </style>

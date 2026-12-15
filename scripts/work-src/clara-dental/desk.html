@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Front desk: appointment requests — Clara Dental</title>
+<link rel="stylesheet" href="clara.css">
+<style>
+  html, body { width: 1440px; height: 900px; overflow: hidden; }
+  body { display: grid; grid-template-columns: 240px 1fr 400px; background: var(--mist); font-size: 14px; }
+
+  /* Sidebar */
+  .side { display: flex; flex-direction: column; padding: 22px 16px; background: var(--white); border-right: 1px solid var(--line); }
+  .side .logo { font-size: 19px; padding: 4px 8px 0; }
+  .side .logo svg { width: 26px; height: 26px; }
+  .side__tag { margin: 6px 8px 26px 44px; font: 500 12px/1 var(--sans); color: var(--ink-3); }
+  .nav { display: grid; gap: 2px; }
+  .nav a { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: 10px; font: 500 14px/1 var(--sans); color: var(--ink-2); }
+  .nav a svg { width: 18px; height: 18px; }
+  .nav a.on { background: var(--mint); color: var(--teal-d); font-weight: 600; }
+  .nav em { margin-left: auto; font: 600 11.5px/1 var(--sans); font-style: normal; padding: 4px 8px; border-radius: 999px; background: var(--teal); color: #fff; }
+  .side__me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: var(--mist); }
+  .av { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sun); font: 600 12.5px/1 var(--sans); color: var(--ink); }
+  .side__me b { display: block; font: 600 13.5px/1.2 var(--sans); }
+  .side__me span { font-size: 12px; color: var(--ink-3); }
+
+  /* Main */
+  .main { padding: 26px 28px; overflow: hidden; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top h1 { font: 600 26px/1.1 var(--sans); letter-spacing: -0.03em; }
+  .top p { margin-top: 4px; font-size: 13.5px; color: var(--ink-3); }
+  .search { display: flex; align-items: center; gap: 10px; width: 280px; height: 40px; padding: 0 14px; border-radius: 10px; background: var(--white); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-3); font-size: 13.5px; }
+  .filters { display: flex; gap: 8px; margin-top: 22px; }
+  .f { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--white); box-shadow: inset 0 0 0 1px var(--line); font: 500 13px/1 var(--sans); }
+  .f b { font-weight: 600; color: var(--ink-3); }
+  .f.on { background: var(--ink); color: #fff; box-shadow: none; }
+  .f.on b { color: rgba(255, 255, 255, 0.75); }
+
+  .table { margin-top: 18px; background: var(--white); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .tr { display: grid; grid-template-columns: 1.35fr 1.3fr 1.15fr 0.85fr 1.1fr 1.15fr; align-items: center; gap: 12px; padding: 0 18px; height: 62px; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .th { height: 44px; border-top: 0; font: 600 11.5px/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); background: #fafcfc; }
+  .tr.sel { background: #f2f9f7; box-shadow: inset 3px 0 0 var(--teal); }
+  .who b { display: block; font: 600 14px/1.25 var(--sans); }
+  .who span { font-size: 12.5px; color: var(--ink-3); }
+  .new { display: inline-block; padding: 4px 8px; border-radius: 6px; background: #fdf1d8; color: #7a5208; font: 600 11.5px/1 var(--sans); }
+  .bar { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
+  .bar i { display: flex; gap: 3px; }
+  .bar i::before, .bar i::after, .bar i span { content: ''; display: block; width: 14px; height: 5px; border-radius: 3px; background: var(--mist-2); }
+  .bar.f2 i::before, .bar.f2 i::after { background: var(--teal); }
+  .bar.f3 i::before, .bar.f3 i::after, .bar.f3 i span { background: var(--teal); }
+  .bar.f1 i::before { background: var(--teal); }
+  .st { display: inline-flex; align-items: center; gap: 7px; font: 600 12.5px/1 var(--sans); white-space: nowrap; }
+  .st::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--sun); }
+  .st--off::before { background: #6aa3d9; }
+  .st--ok::before { background: var(--teal); }
+
+  /* Detail */
+  .detail { display: flex; flex-direction: column; background: var(--white); border-left: 1px solid var(--line); padding: 26px 26px 22px; }
+  .detail__top { display: flex; justify-content: space-between; align-items: start; }
+  .detail h2 { font: 600 22px/1.15 var(--sans); letter-spacing: -0.02em; }
+  .detail__top p { margin-top: 6px; font-size: 13px; color: var(--ink-3); }
+  .kv { margin-top: 20px; display: grid; gap: 0; border-radius: 12px; background: var(--mist); padding: 4px 16px; }
+  .kv div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; font-size: 13.5px; }
+  .kv div + div { border-top: 1px solid var(--line); }
+  .kv dt { color: var(--ink-3); }
+  .kv dd { font-weight: 600; text-align: right; }
+  .note { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #fdf6e6; font-size: 13px; line-height: 1.5; color: #5c4a1f; }
+  .h3 { margin-top: 22px; font: 600 11.5px/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+  .slots { margin-top: 10px; display: grid; gap: 8px; }
+  .slot { display: flex; justify-content: space-between; align-items: center; height: 48px; padding: 0 14px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); font-size: 13.5px; }
+  .slot b { font-weight: 600; }
+  .slot span { color: var(--ink-3); }
+  .slot.on { box-shadow: inset 0 0 0 2px var(--teal); background: #f2f9f7; }
+  .slot .r { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(19, 38, 43, 0.3); }
+  .slot.on .r { box-shadow: inset 0 0 0 5.5px var(--teal); }
+  .acts { margin-top: auto; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .acts .btn { height: 46px; font-size: 14px; border-radius: 10px; }
+  .acts .btn--light { padding: 0 16px; }
+  .preview { margin-top: 10px; font-size: 12.5px; color: var(--ink-3); text-align: center; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 48 48"><path fill="currentColor" d="M24 4.5A19.5 19.5 0 1 0 43.5 24H24z"/><circle cx="34.6" cy="13.4" r="5.3" fill="currentColor"/></symbol>
+</svg>
+
+<aside class="side">
+  <a class="logo"><svg><use href="#mark"/></svg><span>Clara <i>Dental</i></span></a>
+  <p class="side__tag">Front desk</p>
+  <nav class="nav">
+    <a class="on"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h14v10H3z"/><path d="m3 5 7 6 7-6"/></svg>Requests<em>4</em></a>
+    <a><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2v4M13 2v4"/></svg>Calendar</a>
+    <a><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="7" r="3.5"/><path d="M3.5 17c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/></svg>Patients</a>
+    <a><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 7h6M7 10h6M7 13h3"/></svg>Forms</a>
+    <a><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4h12v9H8l-4 3z"/></svg>Messages</a>
+  </nav>
+  <div class="side__me"><span class="av">SP</span><div><b>Sofia Pinto</b><span>Reception</span></div></div>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <div><h1>Appointment requests</h1><p>Wednesday 17 December · replies due by tomorrow</p></div>
+    <span class="search"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="6"/><path d="m17 17-3.5-3.5"/></svg>Search patients or requests</span>
+  </div>
+  <div class="filters"><span class="f on">All <b>9</b></span><span class="f">New <b>4</b></span><span class="f">Time offered <b>3</b></span><span class="f">Confirmed <b>2</b></span></div>
+
+  <div class="table">
+    <div class="tr th"><span>Patient</span><span>Reason</span><span>Prefers</span><span>Visit</span><span>Forms</span><span>Status</span></div>
+    <div class="tr sel"><span class="who"><b>Marta Ribeiro</b><span>Today, 08:12</span></span><span>Check-up and cleaning</span><span>Tue or Thu, mornings</span><span><span class="new">New</span></span><span class="bar f2"><i><span></span></i>2 of 3</span><span class="st">New</span></div>
+    <div class="tr"><span class="who"><b>Tomás Almeida</b><span>Today, 07:40</span></span><span>Pain, lower left</span><span>As soon as possible</span><span>Returning</span><span class="bar f3"><i><span></span></i>Done</span><span class="st">New</span></div>
+    <div class="tr"><span class="who"><b>Helena Costa</b><span>Yesterday, 21:05</span></span><span>Whitening</span><span>Saturdays</span><span><span class="new">New</span></span><span class="bar f1"><i><span></span></i>1 of 3</span><span class="st">New</span></div>
+    <div class="tr"><span class="who"><b>Rui and Leonor Matos</b><span>Yesterday, 18:30</span></span><span>Children’s check-up</span><span>After 16:00</span><span>Returning</span><span class="bar f3"><i><span></span></i>Done</span><span class="st">New</span></div>
+    <div class="tr"><span class="who"><b>Inês Faria</b><span>Yesterday, 11:14</span></span><span>Cleaning</span><span>Mondays</span><span>Returning</span><span class="bar f3"><i><span></span></i>Done</span><span class="st st--off">Time offered</span></div>
+    <div class="tr"><span class="who"><b>Paulo Mendes</b><span>Mon, 16:52</span></span><span>Implant consultation</span><span>Wed or Fri</span><span><span class="new">New</span></span><span class="bar"><i><span></span></i>None yet</span><span class="st st--off">Time offered</span></div>
+    <div class="tr"><span class="who"><b>Beatriz Sousa</b><span>Mon, 09:30</span></span><span>Filling</span><span>Any morning</span><span>Returning</span><span class="bar f3"><i><span></span></i>Done</span><span class="st st--off">Time offered</span></div>
+    <div class="tr"><span class="who"><b>Ana Lopes</b><span>Sun, 20:18</span></span><span>Check-up</span><span>Thursdays</span><span>Returning</span><span class="bar f3"><i><span></span></i>Done</span><span class="st st--ok">Confirmed</span></div>
+    <div class="tr"><span class="who"><b>Miguel Rocha</b><span>Sat, 12:02</span></span><span>Broken tooth</span><span>As soon as possible</span><span><span class="new">New</span></span><span class="bar f2"><i><span></span></i>2 of 3</span><span class="st st--ok">Confirmed</span></div>
+  </div>
+</main>
+
+<aside class="detail">
+  <div class="detail__top"><div><h2>Marta Ribeiro</h2><p>New patient · asked today at 08:12</p></div><span class="st">New</span></div>
+  <dl class="kv">
+    <div><dt>Reason</dt><dd>Check-up and cleaning</dd></div>
+    <div><dt>Prefers</dt><dd>Tue or Thu, mornings</dd></div>
+    <div><dt>Contact</dt><dd>marta@email.example</dd></div>
+    <div><dt>Forms</dt><dd>Health history done</dd></div>
+  </dl>
+  <p class="note">“A little anxious about dental visits.” From her health history.</p>
+  <p class="h3">Offer a time · Dr Clara Mendes</p>
+  <div class="slots">
+    <div class="slot on"><span><b>Thu 18 Dec, 9:30</b> · 45 min</span><span class="r"></span></div>
+    <div class="slot"><span><b>Thu 18 Dec, 11:15</b> · 45 min</span><span class="r"></span></div>
+    <div class="slot"><span><b>Tue 23 Dec, 9:00</b> · 45 min</span><span class="r"></span></div>
+  </div>
+  <div class="acts" style="margin-top:22px"><a class="btn">Send offer by email</a><a class="btn btn--light">Call</a></div>
+  <p class="preview">Marta confirms with one tap; the time is held for 24 hours.</p>
+</aside>
+</body>
+</html>

@@ -1,0 +1,176 @@
+/* Clara Dental: the concept dental clinic's own design (a case study on the
+   DesignActiv Work page). Drawn only to be rendered into images by
+   scripts/render-work.mjs.
+
+   Brand: clara is clear and bright. White and a cool mist, a deep ink, the
+   clinic's teal, a pale mint and one warm sun accent. The mark is a disc
+   with a quarter opened to the light. Type: Sora throughout (SIL OFL,
+   installed on the rendering machine). */
+
+:root {
+  --white: #ffffff;
+  --mist: #f1f6f5;
+  --mist-2: #e3eeec;
+  --ink: #13262b;
+  --ink-2: #47595e;
+  --ink-3: #56676c;
+  --teal: #0f6b63;
+  --teal-d: #0b554f;
+  --mint: #d5ebe6;
+  --sun: #f2b84b;
+  --line: rgba(19, 38, 43, 0.12);
+  --line-l: rgba(255, 255, 255, 0.2);
+  --sans: 'Sora', 'Segoe UI', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- The logo --------------------------------------------------------------- */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font: 600 22px/1 var(--sans);
+  letter-spacing: -0.03em;
+}
+
+.logo svg {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  color: var(--teal);
+}
+
+.logo i {
+  font-style: normal;
+  font-weight: 300;
+  color: var(--teal);
+}
+
+/* --- Small parts ---------------------------------------------------------------- */
+.eyebrow {
+  font: 600 12px/1.2 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 12px;
+  background: var(--teal);
+  color: var(--white);
+  font: 600 15px/1 var(--sans);
+  letter-spacing: -0.01em;
+}
+
+.btn--light {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.btn--ink {
+  background: var(--ink);
+}
+
+.link {
+  font: 600 15px/1 var(--sans);
+  color: var(--teal);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 500 13px/1 var(--sans);
+}
+
+.pill::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+.tick {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--teal);
+  flex: none;
+}
+
+.tick::after {
+  content: '';
+  width: 9px;
+  height: 5px;
+  margin-top: -2px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg);
+}
+
+.tick--off {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgba(19, 38, 43, 0.3);
+}
+
+.tick--off::after {
+  display: none;
+}
