@@ -20,10 +20,11 @@
    projects: David took the Powerstar7-era projects off the site, so
    "Recent work" is gone too.
 
-   Hero hub, 2026-12-15 (David: "that's better"): the hero sits on the page
-   itself, no blue panel. The headline on the left; on the right the studio
-   and its seven services as connected cards over the site's pixel field
-   (HeroHub). Under the facts row, three ways in by where the visitor is
+   Hero hub, 2026-12-15 (David: "that's better"): the headline on the left;
+   on the right the studio and its seven services as connected cards over
+   the site's pixel field (HeroHub). Since 2026-12-16 the hero is a blue
+   panel inside the grid's lines, the same in both themes: white text, the
+   cards as white-line wireframes, the studio card dark, the pixels light. Under the facts row, three ways in by where the visitor is
    starting from (they replaced the example explorer). Custom systems joined
    the services the same day, quoted per project. */
 import Base from '../layouts/Base.astro';
@@ -33,7 +34,8 @@ import HeroHub from '../components/HeroHub.astro';
 import Sheet from '../components/Sheet.astro';
 import Pluses from '../components/Pluses.astro';
 import ClosingPanel from '../components/ClosingPanel.astro';
-import { PRICING, euros } from '../data/pricing';
+import Priced from '../components/Priced.astro';
+import { PRICING } from '../data/pricing';
 import { useTranslations, route, metrics, type Lang } from '../i18n/ui';
 import { accentParts } from '../i18n/accent';
 
@@ -71,18 +73,18 @@ const h1 = accentParts(t('home.h1'));
 /* Three ways in, by where the visitor is starting from. Each lands on the
    part of the Services page that answers it. */
 const doors = [
-  { h: t('home.doors.first.h'), b: t('home.doors.first.b'), meta: t('home.doors.first.meta', { price: euros(PRICING.design, lang) }), href: `${route('services', lang)}#web` },
+  { h: t('home.doors.first.h'), b: t('home.doors.first.b'), meta: t('home.doors.first.meta', { price: `§${PRICING.design}§` }), href: `${route('services', lang)}#web` },
   { h: t('home.doors.redo.h'), b: t('home.doors.redo.b'), meta: t('home.doors.redo.meta'), href: `${route('services', lang)}#seo` },
-  { h: t('home.doors.care.h'), b: t('home.doors.care.b'), meta: t('home.doors.care.meta', { price: euros(PRICING.care, lang) }), href: `${route('services', lang)}#hosting` },
+  { h: t('home.doors.care.h'), b: t('home.doors.care.b'), meta: t('home.doors.care.meta', { price: `§${PRICING.care}§` }), href: `${route('services', lang)}#hosting` },
 ];
 
 /* The four reasons, in the order a visitor asks them: how much, how sure,
    how long, and what after. Prices come from pricing.ts, never typed. */
 const facts = [
-  { v: t('home.fact.price.v', { price: euros(PRICING.design, lang) }), b: t('home.fact.price.b'), href: route('pricing', lang) },
+  { v: t('home.fact.price.v', { price: `§${PRICING.design}§` }), b: t('home.fact.price.b'), href: route('pricing', lang) },
   { v: t('home.fact.proposal.v'), b: t('home.fact.proposal.b') },
   { v: t('home.fact.time.v'), b: t('home.fact.time.b') },
-  { v: t('home.fact.care.v', { price: euros(PRICING.care, lang) }), b: t('home.fact.care.b') },
+  { v: t('home.fact.care.v', { price: `§${PRICING.care}§` }), b: t('home.fact.care.b') },
 ];
 
 /* This page's own measured figures (scripts/measure.mjs), shown in the
@@ -113,7 +115,7 @@ const DOORS = [0, 25, 50, 75, 100];
 
     {/* --- Hero ------------------------------------------------------------ */}
     <section class="frame frame--hero">
-      <div class="hero">
+      <div class="hero on-blue">
         <div class="hero__copy">
           <h1 class="hero__h1">
             {h1.map((p) => (p.accent ? <span class="hero__mark">{p.text}</span> : p.text))}
@@ -141,12 +143,12 @@ const DOORS = [0, 25, 50, 75, 100];
             <li class:list={['cell', 'fact', f.href && 'cell--link']} style={`--i: ${i}`}>
               {f.href ? (
                 <a class="fact__link" href={f.href}>
-                  <span class="fact__v print-now">{f.v} <span class="cell__go" aria-hidden="true">&rarr;</span></span>
+                  <span class="fact__v print-now"><Priced text={f.v} lang={lang} /> <span class="cell__go" aria-hidden="true">&rarr;</span></span>
                   <span class="fact__b">{f.b}</span>
                 </a>
               ) : (
                 <>
-                  <span class="fact__v print-now">{f.v}</span>
+                  <span class="fact__v print-now"><Priced text={f.v} lang={lang} /></span>
                   <span class="fact__b">{f.b}</span>
                 </>
               )}
@@ -168,7 +170,7 @@ const DOORS = [0, 25, 50, 75, 100];
           <a class="cell cell--link door" href={d.href}>
             <h3 class="cell__h">{d.h} <span class="cell__go" aria-hidden="true">&rarr;</span></h3>
             <p class="cell__b">{d.b}</p>
-            <span class="door__meta">{d.meta}</span>
+            <span class="door__meta"><Priced text={d.meta} lang={lang} /></span>
           </a>
         ))}
       </div>
@@ -261,16 +263,6 @@ const DOORS = [0, 25, 50, 75, 100];
     (function () {
       var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // The header's "Start a project" steps back while the hero's own is
-      // on screen, so the first screen asks once; it returns as the hero
-      // leaves. Without this script (or the observer) it simply stays.
-      var heroCta = document.querySelector('.hero__actions');
-      if (heroCta && 'IntersectionObserver' in window) {
-        new IntersectionObserver(function (es) {
-          document.documentElement.classList.toggle('hero-cta-in', es[es.length - 1].isIntersecting);
-        }).observe(heroCta);
-      }
-
       if (reduce || !('IntersectionObserver' in window)) return;
 
       // Each glyph's pixels light up once, when its cell first comes into view.
@@ -335,19 +327,33 @@ const DOORS = [0, 25, 50, 75, 100];
   }
 
   /* --- Hero ------------------------------------------------------------------ */
-  .frame--hero { padding-block: var(--s2) 0; }
-
   /* The copy on the left, the hub on the right, on the page itself. The
      copy's left edge lines up with the text in the cells below. The copy
      takes at most 42% of the row, so a laptop screen still gives the hub
-     most of it. */
+     most of it.
+
+     The hero is a blue panel filling the frame between the rails (David,
+     2026-12-16), square like the grid's cells, with the page heads' blue
+     gradient. It clips the pixel field to its own edges. No minimum height,
+     so the pair sits close under the header (David, 2026-12-16: "too much
+     padding above"). */
   .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: grid;
     grid-template-columns: minmax(0, min(33rem, 42%)) minmax(0, 1fr);
     gap: clamp(2rem, 4vw, 4.5rem);
     align-items: center;
-    min-block-size: clamp(34rem, calc(100svh - 15rem), 46rem);
-    padding: clamp(2rem, 4vw, 3.5rem) var(--cell-pad);
+    padding: clamp(2rem, 4vw, 3.25rem) var(--cell-pad);
+    border-radius: var(--radius-float);
+    /* Palette 4's blue, and in the home hero only a soft purple glow from
+       the upper-left corner, behind the start of the headline (David,
+       2026-12-18, version A; it was orange). Purple over the blue is darker
+       than the blue, so the white text only gains contrast. */
+    background:
+      radial-gradient(55% 90% at 0% 0%, rgb(124 77 255 / 0.6), transparent 72%),
+      linear-gradient(100deg, #0c47b0 0%, var(--blue-fn) 50%, #1f6ae6 100%);
   }
 
   .hero__h1 {
@@ -359,7 +365,8 @@ const DOORS = [0, 25, 50, 75, 100];
     text-wrap: balance;
   }
 
-  .hero__mark { color: var(--accent-fn); }
+  /* The accent word in the page heads' pale blue, as on the other panels. */
+  .hero__mark { color: #dff6ff; }
 
   /* The hero is above the fold: it never waits for the scroll entrance. */
   :global(.reveal) .hero__h1 {
@@ -399,17 +406,6 @@ const DOORS = [0, 25, 50, 75, 100];
     }
 
     .hero__art { justify-self: stretch; max-inline-size: 40rem; margin-inline: auto; }
-  }
-
-  /* --- The header's button while the hero's is on screen (script above) --- */
-  :global(.site-header__cta) {
-    transition: opacity 220ms var(--ease), visibility 0s linear 0s;
-  }
-
-  :global(html.hero-cta-in .site-header__cta) {
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 220ms var(--ease), visibility 0s linear 220ms;
   }
 
   /* --- The facts: four reasons as a row of the grid under the hero ------------ */

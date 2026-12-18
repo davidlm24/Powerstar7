@@ -96,6 +96,11 @@ export const ui = {
     'footer.motion': 'Animation',
     'footer.motion.on': 'on',
     'footer.motion.off': 'off',
+    'footer.theme': 'Theme',
+    'footer.theme.dark': 'dark',
+    'footer.theme.light': 'light',
+    'footer.currency': 'Currency',
+    'footer.currency.label': 'Prices in reais',
 
     /* --- Home ---------------------------------------------------------- */
     'home.title': 'DesignActiv — web agency for small businesses',
@@ -525,6 +530,11 @@ export const ui = {
     'footer.motion': 'Animação',
     'footer.motion.on': 'ligada',
     'footer.motion.off': 'desligada',
+    'footer.theme': 'Tema',
+    'footer.theme.dark': 'escuro',
+    'footer.theme.light': 'claro',
+    'footer.currency': 'Moeda',
+    'footer.currency.label': 'Preços em reais',
 
     /* --- Home ---------------------------------------------------------- */
     'home.title': 'DesignActiv — agência web para pequenas empresas',

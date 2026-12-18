@@ -58,7 +58,7 @@ const BARS = Array.from({ length: 20 }, (_, i) => i);
     {PORTS.map(([x, y]) => <circle class="hub__port" cx={x} cy={y} r="4" />)}
   </svg>
 
-  <div class="hub__card hub__studio" data-px-stage style="--x: 270; --y: 198; --w: 280; --h: 180; --f: -2s" aria-hidden="true">
+  <div class="hub__card hub__studio" data-px-stage style="--x: 270; --y: 198; --w: 280; --h: 180" aria-hidden="true">
     <div class="hub__row">
       <span class="hub__logo">DesignActiv<i>.</i></span>
       <span class="hub__chip">{t('hub.studio.chip')}</span>
@@ -69,79 +69,79 @@ const BARS = Array.from({ length: 20 }, (_, i) => i);
     <p class="hub__foot">{t('hub.studio.foot')}</p>
   </div>
 
-  <a class="hub__card" href={to('web')} style="--x: 0; --y: 24; --f: -1s">
+  <a class="hub__card" href={to('web')} style="--x: 0; --y: 24">
     <span class="hub__tag">{t('hub.web')} <b aria-hidden="true">&rarr;</b></span>
     <span class="hub__demo" aria-hidden="true">
       <span class="hub__screens"><i class="hub__ph"></i><i class="hub__pc"></i></span>
-      <span class="hub__row"><span>{t('hub.web.phone')}</span><span class="hub__ok hub__tick">✓ {t('hub.web.checked')}</span></span>
-      <span class="hub__row"><span>{t('hub.web.computer')}</span><span class="hub__ok hub__tick" style="--k: 0.8s">✓ {t('hub.web.checked')}</span></span>
+      <span class="hub__row"><span class="wf">{t('hub.web.phone')}</span><span class="hub__ok hub__tick">✓ <span class="wf">{t('hub.web.checked')}</span></span></span>
+      <span class="hub__row"><span class="wf">{t('hub.web.computer')}</span><span class="hub__ok hub__tick" style="--k: 0.8s">✓ <span class="wf">{t('hub.web.checked')}</span></span></span>
     </span>
   </a>
 
-  <a class="hub__card" href={to('brand')} style="--x: 305; --y: 0; --f: -4s">
+  <a class="hub__card" href={to('brand')} style="--x: 305; --y: 0">
     <span class="hub__tag">{t('hub.brand')} <b aria-hidden="true">&rarr;</b></span>
     <span class="hub__demo" aria-hidden="true">
       <span class="hub__row">
         <span class="hub__mark">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 20V11a7 7 0 0 1 14 0v9" /><path d="M5 15.5c2.3-2 4.7 2 7 0s4.7-2 7 0" /></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11a7 7 0 0 1 14 0v9" /><path d="M5 15.5c2.3-2 4.7 2 7 0s4.7-2 7 0" /></svg>
         </span>
-        <span class="hub__aa"><em>Aa</em>Aa</span>
+        <span class="hub__aa"><em class="wf">Aa</em> <span class="wf">Aa</span></span>
       </span>
       <span class="hub__sw">
-        <i style="background: #0c62e0"></i><i style="background: #5c9dff"></i><i style="background: #b9d3ff"></i><i class="hub__sw-blank"></i>
+        <i></i><i></i><i></i><i class="hub__sw-blank"></i>
         <span class="hub__sel"></span>
       </span>
     </span>
   </a>
 
-  <a class="hub__card" href={to('systems')} style="--x: 610; --y: 24; --f: -6s">
+  <a class="hub__card" href={to('systems')} style="--x: 610; --y: 24">
     <span class="hub__tag">{t('hub.booking')} <b aria-hidden="true">&rarr;</b></span>
     <span class="hub__demo" aria-hidden="true">
       <span class="hub__times">
         <span class="hub__pick"></span>
-        <span class="hub__chip">9:30</span><span class="hub__chip">10:30</span><span class="hub__chip hub__taken">11:00</span><span class="hub__chip">12:00</span>
+        <span class="hub__chip"><span class="wf">9:30</span></span><span class="hub__chip"><span class="wf">10:30</span></span><span class="hub__chip hub__taken"><span class="wf">11:00</span></span><span class="hub__chip"><span class="wf">12:00</span></span>
       </span>
-      <span class="hub__row hub__booked"><span>{t('hub.booking.day')}</span><span class="hub__ok">✓ {t('hub.booking.done')}</span></span>
+      <span class="hub__row hub__booked"><span class="wf">{t('hub.booking.day')}</span><span class="hub__ok">✓ <span class="wf">{t('hub.booking.done')}</span></span></span>
     </span>
   </a>
 
-  <a class="hub__card" href={to('seo')} style="--x: 0; --y: 241; --f: -3s">
+  <a class="hub__card" href={to('seo')} style="--x: 0; --y: 241">
     <span class="hub__tag">{t('hub.seo')} <b aria-hidden="true">&rarr;</b></span>
     <span class="hub__demo" aria-hidden="true">
       <span class="hub__q">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
-        <span style={`--n: ${[...query].length}`}>{query}</span>
+        <span class="wf" style={`--n: ${[...query].length}`}>{query}</span>
       </span>
-      <span class="hub__res"><span class="hub__res-t">{t('hub.seo.result')}</span><span class="hub__res-u">{t('hub.seo.url')}</span></span>
+      <span class="hub__res"><span class="hub__res-t"><span class="wf">{t('hub.seo.result')}</span></span><span class="hub__res-u"><span class="wf">{t('hub.seo.url')}</span></span></span>
     </span>
   </a>
 
-  <a class="hub__card" href={to('systems')} style="--x: 610; --y: 241; --f: -5s">
+  <a class="hub__card" href={to('systems')} style="--x: 610; --y: 241">
     <span class="hub__tag">{t('hub.systems')} <b aria-hidden="true">&rarr;</b></span>
     <span class="hub__demo hub__feedbox" aria-hidden="true">
       <span class="hub__feed">
-        <span class="hub__row"><span>{t('hub.systems.row')} #1043</span><span class="hub__st hub__st--new">{t('hub.systems.new')}</span></span>
-        <span class="hub__row"><span>{t('hub.systems.row')} #1042</span><span class="hub__st">{t('hub.systems.booked')}</span></span>
-        <span class="hub__row"><span>{t('hub.systems.row')} #1041</span><span class="hub__st">{t('hub.systems.done')}</span></span>
-        <span class="hub__row"><span>{t('hub.systems.row')} #1040</span><span class="hub__st">{t('hub.systems.done')}</span></span>
+        <span class="hub__row"><span class="wf">{t('hub.systems.row')} #1043</span><span class="hub__st hub__st--new"><span class="wf">{t('hub.systems.new')}</span></span></span>
+        <span class="hub__row"><span class="wf">{t('hub.systems.row')} #1042</span><span class="hub__st"><span class="wf">{t('hub.systems.booked')}</span></span></span>
+        <span class="hub__row"><span class="wf">{t('hub.systems.row')} #1041</span><span class="hub__st"><span class="wf">{t('hub.systems.done')}</span></span></span>
+        <span class="hub__row"><span class="wf">{t('hub.systems.row')} #1040</span><span class="hub__st"><span class="wf">{t('hub.systems.done')}</span></span></span>
       </span>
     </span>
   </a>
 
-  <a class="hub__card" href={to('email')} style="--x: 60; --y: 478; --f: -2.5s">
+  <a class="hub__card" href={to('email')} style="--x: 60; --y: 478">
     <span class="hub__tag">{t('hub.email')} <b aria-hidden="true">&rarr;</b></span>
     <span class="hub__demo" aria-hidden="true">
-      <span class="hub__row"><span>{t('hub.email.one')}</span><span class="hub__ok hub__tick" style="--k: 0s; --tk: 4.8s">✓</span></span>
-      <span class="hub__row"><span>{t('hub.email.two')}</span><span class="hub__ok hub__tick" style="--k: 0.8s; --tk: 4.8s">✓</span></span>
-      <span class="hub__row"><span>{t('hub.email.three')}</span><span class="hub__ok hub__tick" style="--k: 1.6s; --tk: 4.8s">✓</span></span>
+      <span class="hub__row"><span class="wf">{t('hub.email.one')}</span><span class="hub__ok hub__tick" style="--k: 0s; --tk: 4.8s">✓</span></span>
+      <span class="hub__row"><span class="wf">{t('hub.email.two')}</span><span class="hub__ok hub__tick" style="--k: 0.8s; --tk: 4.8s">✓</span></span>
+      <span class="hub__row"><span class="wf">{t('hub.email.three')}</span><span class="hub__ok hub__tick" style="--k: 1.6s; --tk: 4.8s">✓</span></span>
     </span>
   </a>
 
-  <a class="hub__card" href={to('hosting')} style="--x: 550; --y: 478; --f: -0.5s">
+  <a class="hub__card" href={to('hosting')} style="--x: 550; --y: 478">
     <span class="hub__tag">{t('hub.care')} <b aria-hidden="true">&rarr;</b></span>
     <span class="hub__demo" aria-hidden="true">
-      <span class="hub__row"><span>{t('hub.care.backup')}</span><span class="hub__ok">✓ 03:00</span></span>
-      <span class="hub__row"><span>{t('hub.care.updates')}</span><span class="hub__ok">✓ {t('hub.care.installed')}</span></span>
+      <span class="hub__row"><span class="wf">{t('hub.care.backup')}</span><span class="hub__ok">✓ <span class="wf">03:00</span></span></span>
+      <span class="hub__row"><span class="wf">{t('hub.care.updates')}</span><span class="hub__ok">✓ <span class="wf">{t('hub.care.installed')}</span></span></span>
       <span class="hub__bars">{BARS.map((n) => <i style={`--n: ${n}`}></i>)}</span>
     </span>
   </a>
@@ -158,9 +158,30 @@ const BARS = Array.from({ length: 20 }, (_, i) => i);
     var aim = function (el) {
       hub.dispatchEvent(new CustomEvent('px:focus', { detail: { el: el } }));
     };
+    /* Under a mouse a card tilts toward the cursor and a light follows it
+       across the glass (David, 2026-12-16). Not with the footer's Animation
+       switch off or with less motion asked for. */
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var still = function () {
+      return calm.matches || document.documentElement.classList.contains('motion-off');
+    };
     Array.prototype.forEach.call(hub.querySelectorAll('a.hub__card'), function (card) {
       card.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') aim(card); });
       card.addEventListener('focus', function () { aim(card); });
+      card.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse' || still()) return;
+        var r = card.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - 0.5;
+        var y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.setProperty('--ry', (x * 12).toFixed(2) + 'deg');
+        card.style.setProperty('--rx', (y * -10).toFixed(2) + 'deg');
+        card.style.setProperty('--gx', ((x + 0.5) * 100).toFixed(1) + '%');
+        card.style.setProperty('--gy', ((y + 0.5) * 100).toFixed(1) + '%');
+      });
+      card.addEventListener('pointerleave', function () {
+        card.style.removeProperty('--rx');
+        card.style.removeProperty('--ry');
+      });
     });
     hub.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') aim(home); });
     hub.addEventListener('focusout', function (e) { if (!hub.contains(e.relatedTarget)) aim(home); });
@@ -176,34 +197,22 @@ const BARS = Array.from({ length: 20 }, (_, i) => i);
   /* --- The plan ------------------------------------------------------------ */
   .hub {
     --u: calc(100cqw / 820);
-    --hub-card: var(--surface);
-    --hub-edge: rgb(242 239 232 / 0.12);
-    --hub-chip-edge: rgb(242 239 232 / 0.16);
-    --hub-chip: rgb(242 239 232 / 0.06);
-    --hub-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.85);
-    --hub-glow: rgb(12 98 224 / 0.12);
+    /* The cards' radius. */
+    --hub-r: calc(10 * var(--u));
+    /* The hub sits in the hero's blue panel (David, 2026-12-16), the same in
+       both themes: the service cards are white-line wireframes, no fill and
+       no shadow, a slight radius and rounded parts inside; only the studio
+       in the middle is solid, and dark. The colours come from .on-blue
+       (white --fg and --accent-fn, --bg the blue). */
+    --hub-card: transparent;
+    --hub-edge: rgb(255 255 255 / 0.55);
+    --hub-chip-edge: rgb(255 255 255 / 0.45);
+    --hub-chip: transparent;
     position: relative;
     inline-size: 100%;
     aspect-ratio: 820 / 620;
     font-size: calc(13 * var(--u));
     line-height: 1.3;
-  }
-
-  :global(.theme-light) .hub {
-    --hub-edge: #e3e3e3;
-    --hub-chip-edge: #dcdcdc;
-    --hub-chip: #f2f3f5;
-    --hub-shadow: 0 18px 40px -22px rgb(20 30 60 / 0.28);
-    --hub-glow: rgb(14 111 255 / 0.06);
-  }
-
-  /* A soft blue light behind the studio, under the pixels. */
-  .hub::before {
-    content: '';
-    position: absolute;
-    inset: -4% -2% -3%;
-    pointer-events: none;
-    background: radial-gradient(48% 52% at 50% 50%, var(--hub-glow), transparent 80%);
   }
 
   /* --- The lines to the studio --------------------------------------------- */
@@ -258,20 +267,17 @@ const BARS = Array.from({ length: 20 }, (_, i) => i);
     display: block;
     padding: calc(14 * var(--u)) calc(15 * var(--u));
     border: 1px solid var(--hub-edge);
-    border-radius: calc(14 * var(--u));
+    border-radius: var(--hub-r);
     background: var(--hub-card);
-    box-shadow: var(--hub-shadow);
     color: var(--fg);
     text-decoration: none;
     overflow: hidden;
-    animation: hub-float 7s ease-in-out infinite alternate;
-    animation-delay: var(--f, 0s);
-    transition: border-color 220ms var(--ease);
-  }
-
-  @keyframes hub-float {
-    from { translate: 0 calc(-3 * var(--u)); }
-    to { translate: 0 calc(3 * var(--u)); }
+    transition:
+      border-color 220ms var(--ease),
+      scale 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    /* The tilt toward the cursor (set by the script above; 0 at rest). */
+    transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   }
 
   a.hub__card:focus-visible {
@@ -279,14 +285,49 @@ const BARS = Array.from({ length: 20 }, (_, i) => i);
     outline-offset: 3px;
   }
 
+  /* No float (David, 2026-12-16: it did not read smoothly). Instead a card
+     zooms a little under the pointer, over its neighbours and the lines. */
   @media (hover: hover) {
-    a.hub__card:hover { border-color: color-mix(in srgb, var(--accent-fn) 55%, var(--hub-edge)); }
+    a.hub__card:hover {
+      z-index: 2;
+      scale: 1.05;
+      border-color: color-mix(in srgb, var(--accent-fn) 55%, var(--hub-edge));
+    }
+
     a.hub__card:hover .hub__tag b { transform: translateX(3px); }
+
+    a.hub__card:hover::after { opacity: 1; }
+  }
+
+  /* The light that follows the cursor across a card's glass. */
+  a.hub__card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.22), transparent 55%);
+    opacity: 0;
+    transition: opacity 240ms var(--ease);
   }
 
   .hub__demo,
   .hub__row,
   .hub__tag { display: block; }
+
+  /* Quiet text (David, 2026-12-16): inside the service cards the titles
+     lead, and every other line is plain, light and faded, so the cards read
+     as a glance at each service rather than a screen to study. States (the
+     ticks' words, "new", the search result) keep their blue, a little
+     stronger than the rest. The cards keep their movement. */
+  .wf {
+    font-weight: 400;
+    opacity: 0.5;
+  }
+
+  .hub__ok .wf,
+  .hub__st--new .wf,
+  .hub__res-t .wf { opacity: 0.78; }
 
   .hub__tag {
     margin-block-end: calc(10 * var(--u));
@@ -299,6 +340,36 @@ const BARS = Array.from({ length: 20 }, (_, i) => i);
     font-weight: 400;
     color: var(--accent-fn);
     transition: transform 220ms var(--ease);
+  }
+
+  /* The service cards (David, 2026-12-18, version A): white again on the
+     blue, with dark ink, an all-but-invisible edge and a soft blue shadow
+     under each. Their parts are drawn in the dark ink below (mark, swatches,
+     statuses). The studio stays dark glass (below). */
+  .hub__card:not(.hub__studio) {
+    --hub-edge: rgb(16 33 58 / 0.06);
+    --hub-chip-edge: rgb(16 33 58 / 0.18);
+    --hub-ink: #14213a;
+    --fg: var(--hub-ink);
+    --fg-muted: #5a6478;
+    --accent-fn: var(--blue-fn);
+    background: #fff;
+    color: var(--fg);
+    box-shadow:
+      0 18px 36px -18px rgb(3 20 60 / 0.55),
+      0 2px 6px -2px rgb(3 20 60 / 0.25);
+  }
+
+  /* The title: the service name at the top of the card with a thin line
+     edge to edge under it (David, 2026-12-16; the pill bar was dropped). */
+  .hub__card:not(.hub__studio) .hub__tag {
+    margin:
+      calc(-14 * var(--u))
+      calc(-15 * var(--u))
+      calc(11 * var(--u));
+    padding: calc(9 * var(--u)) calc(15 * var(--u));
+    box-shadow: inset 0 -1px 0 rgb(16 33 58 / 0.1);
+    font-weight: var(--weight-medium);
   }
 
   .hub__row {
@@ -333,9 +404,29 @@ const BARS = Array.from({ length: 20 }, (_, i) => i);
   }
 
   /* --- The studio: the five steps light in turn ------------------------------ */
+  /* The studio is the same liquid glass as the cards, tinted dark (David,
+     2026-12-16: "same for the center"), so it still leads. Over the blue
+     the tint comes out a deep navy, about #06283d, where white reads at
+     about 13:1 and the 92% white near 11:1. --hub-card is that navy, solid,
+     for the pipeline's dots, which must hide the line behind them. */
   .hub__studio {
+    --hub-card: #06283d;
+    --hub-edge: rgb(255 255 255 / 0.3);
+    --hub-chip-edge: rgb(255 255 255 / 0.4);
+    --hub-chip: rgb(255 255 255 / 0.08);
+    --fg: #fff;
+    --fg-muted: rgb(255 255 255 / 0.92);
+    --accent-fn: #fff;
     padding: calc(16 * var(--u)) calc(18 * var(--u));
-    border-color: color-mix(in srgb, var(--accent-fn) 45%, var(--hub-edge));
+    background: linear-gradient(135deg, rgb(4 30 46 / 0.66) 0%, rgb(4 30 46 / 0.52) 55%, rgb(4 30 46 / 0.6) 100%);
+    -webkit-backdrop-filter: blur(5px) saturate(150%);
+    backdrop-filter: blur(5px) saturate(150%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      inset 0 -1px 0 rgb(255 255 255 / 0.08),
+      inset 0 0 22px rgb(255 255 255 / 0.05),
+      0 24px 50px -20px rgb(3 20 60 / 0.6);
+    color: #fff;
   }
 
   .hub__logo {
@@ -344,7 +435,7 @@ const BARS = Array.from({ length: 20 }, (_, i) => i);
     letter-spacing: -0.02em;
   }
 
-  .hub__logo i { font-style: normal; color: var(--accent-fn); }
+  .hub__logo i { font-style: normal; color: #47b5ff; }
 
   .hub__pipe {
     position: relative;
@@ -428,19 +519,22 @@ const BARS = Array.from({ length: 20 }, (_, i) => i);
     inline-size: calc(34 * var(--u));
     block-size: calc(34 * var(--u));
     border-radius: calc(8 * var(--u));
-    background: var(--blue-fn);
+    box-shadow: inset 0 0 0 1.5px var(--hub-ink);
   }
 
-  .hub__mark svg { inline-size: 60%; block-size: 60%; }
+  .hub__mark svg { inline-size: 60%; block-size: 60%; stroke: var(--hub-ink); }
 
   .hub__aa {
     font-size: calc(22 * var(--u));
     letter-spacing: -0.03em;
   }
 
+  /* The system serif, not --font-accent: this sample was the only thing on
+     the site that still drew Source Serif, and it cost the home page a
+     52 KB font download (David, 2026-12-16: "optimize website loading"). */
   .hub__aa em {
     margin-inline-end: calc(8 * var(--u));
-    font-family: var(--font-accent);
+    font-family: Georgia, 'Times New Roman', serif;
     font-style: italic;
   }
 
@@ -455,9 +549,10 @@ const BARS = Array.from({ length: 20 }, (_, i) => i);
     inline-size: calc(26 * var(--u));
     block-size: calc(20 * var(--u));
     border-radius: calc(5 * var(--u));
+    box-shadow: inset 0 0 0 1.5px rgb(20 33 58 / 0.55);
   }
 
-  .hub__sw .hub__sw-blank { background: var(--hub-chip); outline: 1px solid var(--hub-chip-edge); }
+  .hub__sw .hub__sw-blank { box-shadow: inset 0 0 0 1px var(--hub-chip-edge); }
 
   .hub__sel {
     position: absolute;
@@ -604,12 +699,12 @@ const BARS = Array.from({ length: 20 }, (_, i) => i);
   .hub__st {
     padding: calc(1 * var(--u)) calc(7 * var(--u));
     border-radius: calc(5 * var(--u));
-    background: var(--hub-chip);
+    box-shadow: inset 0 0 0 1px rgb(20 33 58 / 0.3);
     font-size: calc(11 * var(--u));
     color: var(--fg-muted);
   }
 
-  .hub__st--new { background: var(--blue-fn); color: #fff; }
+  .hub__st--new { background: var(--blue-fn); box-shadow: none; color: #fff; }
 
   /* --- Website care: the checks, and a month of uptime ------------------------- */
   .hub__bars {
@@ -641,6 +736,8 @@ const BARS = Array.from({ length: 20 }, (_, i) => i);
   :global(html.motion-off) .hub *::before { animation: none; }
 
   :global(html.motion-off) .hub__dot { display: none; }
+
+  :global(html.motion-off) .hub__card { transform: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .hub *,

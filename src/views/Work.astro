@@ -83,6 +83,7 @@ const CARD_END = [0, 50, 75, 100];
                     height={cover.height}
                     alt=""
                     loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'high' : 'auto'}
                     decoding="async"
                     draggable="false"
                   />

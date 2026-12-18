@@ -47,15 +47,19 @@
   margin-inline: var(--rail-x);
 }
 
-:where(.hd) .frame--top {
-  padding-block-start: var(--s2);
+/* The full-width blue panels (home hero, page heads, closing) sit inside
+   the grid's lines with an even 10px gap to them on every side, and 8px
+   corners (David, 2026-12-16, version A of the inset mockup). */
+:where(.hd) :is(.frame--top, .frame--closing, .frame--hero) {
+  padding: var(--panel-gap);
 }
 
-/* The closing panel's frame ends the sheet: a line under it on the light
-   theme; the dark footer draws its own. */
+/* The closing panel's frame ends the sheet: the section's space under the
+   panel, and a line under it on the light theme; the dark footer draws its
+   own. */
 :where(.hd) .frame--closing {
   border-block-end: 1px solid var(--rail);
-  padding-block: 0 var(--section-gap);
+  padding-block-end: var(--section-gap);
 }
 
 :where(.theme-dark) :where(.hd) .frame--closing {
@@ -315,7 +319,7 @@
   --px-ink: #ffffff;
 }
 
-/* The light end stays at #1a68e0 (white on it is 5.1:1): a panel's text can
+/* The light end stays at #1f6ae6 (white on it is 4.9:1): a panel's text can
    run far to the right at laptop widths (review A1, 2026-11-26); the pixel
    shine lightens the right side instead. The home hero keeps its own,
    lighter gradient: its text never leaves the left half. */
@@ -325,7 +329,7 @@
   z-index: -1;
   background:
     radial-gradient(45% 80% at 8% 0%, rgb(255 255 255 / 0.1), transparent 70%),
-    linear-gradient(100deg, #0b5bd3 0%, var(--blue-fn) 50%, #1a68e0 100%);
+    linear-gradient(100deg, #0c47b0 0%, var(--blue-fn) 50%, #1f6ae6 100%);
 }
 
 /* Kept as an alias: the plan card asked for this before it was the base. */
@@ -364,7 +368,7 @@
 
 :where(.hd) .panel__h1 .accent,
 :where(.hd) .panel__mark {
-  color: #cfe0ff;
+  color: #dff6ff;
 }
 
 :where(.hd) .panel__lead {
@@ -380,7 +384,7 @@
   column-gap: clamp(2rem, 5vw, 5rem);
   padding: clamp(2.5rem, 6vw, 4.5rem) var(--cell-pad);
   box-shadow:
-    0 40px 90px -40px rgb(12 98 224 / 0.7),
+    0 40px 90px -40px rgb(19 99 223 / 0.7),
     var(--float-shadow);
 }
 
@@ -478,7 +482,7 @@
   :where(.hd) .span-3 { grid-column: 1 / -1; }
 
   :where(.hd) .panel__light {
-    background: linear-gradient(180deg, #0b5bd3 0%, var(--blue-fn) 60%, #1f6fe8 100%);
+    background: linear-gradient(180deg, #0c47b0 0%, var(--blue-fn) 60%, #1f6ae6 100%);
   }
 
   /* A stacked closing panel: the drawings sit under the text. */

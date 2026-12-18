@@ -609,51 +609,64 @@
   });
 
   /* ---------- Price currency --------------------------------------------
-     Every price is drawn in euros with its reais in data-brl. The switch is on
-     Pricing (/pricing, /pt/precos); it swaps the text and remembers the
-     choice, and the remembered choice is applied wherever prices appear
-     (Services quotes them too). Without JavaScript the switch stays hidden
-     and the prices stay in euros, which is what they are set in. */
+     Every price is drawn in euros with its reais in data-brl (Priced.astro).
+     Two controls choose the currency: the EUR/BRL buttons on Pricing
+     (/pricing, /pt/precos) and, on every page, the Currency switch in the
+     footer (David, 2026-12-16). Both run through setCurrency, so they always
+     agree; the choice is remembered and applied to every price on every page
+     (Home, Services and Pricing quote them). Without JavaScript both stay
+     hidden and the prices stay in euros, which is what they are set in. */
 
   var priceEls = document.querySelectorAll('.price[data-eur]');
+  var currency = document.querySelector('[data-currency]');
+  var currencyBtns = currency ? currency.querySelectorAll('button[data-cur]') : [];
+  var currencyToggle = document.querySelector('[data-currency-toggle]');
+  var currencyState = currencyToggle && currencyToggle.querySelector('[data-currency-state]');
+  var CURRENCY_KEY = 'designactiv-currency';
+  var currentCurrency = 'eur';
 
-  if (priceEls.length) {
-    var currency = document.querySelector('[data-currency]');
-    var currencyBtns = currency ? currency.querySelectorAll('button[data-cur]') : [];
-    var CURRENCY_KEY = 'designactiv-currency';
-
-    /* Each price re-prints as it swaps (240ms in dots), so the visitor who
-       looked up to press BRL and back sees WHICH numbers were re-expressed
-       rather than a page where figures silently changed. Skipped on the
-       remembered choice at load: nothing changed in front of anyone. */
-    var setCurrency = function (cur, remember) {
-      for (var i = 0; i < priceEls.length; i++) {
-        priceEls[i].textContent = priceEls[i].dataset[cur];
-        if (remember) reprint(priceEls[i]);
-      }
-      for (var j = 0; j < currencyBtns.length; j++) {
-        currencyBtns[j].setAttribute('aria-pressed', String(currencyBtns[j].dataset.cur === cur));
-      }
-      if (remember) {
-        try {
-          window.localStorage.setItem(CURRENCY_KEY, cur);
-        } catch (e) {}
-      }
-    };
-
-    if (currency) currency.hidden = false;
-
-    for (var k = 0; k < currencyBtns.length; k++) {
-      currencyBtns[k].addEventListener('click', function (e) {
-        setCurrency(e.currentTarget.dataset.cur, true);
-      });
+  /* Each price re-prints as it swaps (240ms in dots), so the visitor who
+     looked up to press BRL and back sees WHICH numbers were re-expressed
+     rather than a page where figures silently changed. Skipped on the
+     remembered choice at load: nothing changed in front of anyone. */
+  var setCurrency = function (cur, remember) {
+    currentCurrency = cur;
+    for (var i = 0; i < priceEls.length; i++) {
+      priceEls[i].textContent = priceEls[i].dataset[cur];
+      if (remember) reprint(priceEls[i]);
     }
+    for (var j = 0; j < currencyBtns.length; j++) {
+      currencyBtns[j].setAttribute('aria-pressed', String(currencyBtns[j].dataset.cur === cur));
+    }
+    if (currencyToggle) {
+      currencyToggle.setAttribute('aria-checked', String(cur === 'brl'));
+      if (currencyState) currencyState.textContent = cur === 'brl' ? 'BRL' : 'EUR';
+    }
+    if (remember) {
+      try {
+        window.localStorage.setItem(CURRENCY_KEY, cur);
+      } catch (e) {}
+    }
+  };
 
-    var savedCurrency = null;
-    try {
-      savedCurrency = window.localStorage.getItem(CURRENCY_KEY);
-    } catch (e) {}
-    if (savedCurrency === 'brl') setCurrency('brl', false);
+  if (currency) currency.hidden = false;
+
+  for (var k = 0; k < currencyBtns.length; k++) {
+    currencyBtns[k].addEventListener('click', function (e) {
+      setCurrency(e.currentTarget.dataset.cur, true);
+    });
   }
+
+  if (currencyToggle) {
+    currencyToggle.addEventListener('click', function () {
+      setCurrency(currentCurrency === 'brl' ? 'eur' : 'brl', true);
+    });
+  }
+
+  var savedCurrency = null;
+  try {
+    savedCurrency = window.localStorage.getItem(CURRENCY_KEY);
+  } catch (e) {}
+  if (savedCurrency === 'brl') setCurrency('brl', false);
 
 })();

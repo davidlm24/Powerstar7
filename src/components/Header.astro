@@ -9,11 +9,9 @@ interface Props {
   paths?: Record<Lang, string>;
   /** A "Start a project" button in the bar (the theme trial). */
   cta?: boolean;
-  /** The light/dark button (theme="switch" on Base). */
-  themeToggle?: boolean;
 }
 
-const { lang, page, paths, cta = false, themeToggle = false } = Astro.props;
+const { lang, page, paths, cta = false } = Astro.props;
 const t = useTranslations(lang);
 const other = paths
   ? { lang: (lang === 'en' ? 'pt' : 'en') as Lang, href: paths[lang === 'en' ? 'pt' : 'en'] }
@@ -30,10 +28,12 @@ const items: { key: PageKey; label: string }[] = [
 
 /* A language's own name is the same in every language. */
 const LANG_NAME: Record<Lang, string> = { en: 'English', pt: 'Português' };
+const LANGS: Lang[] = ['en', 'pt'];
 ---
 
 {/* The slim bar (David, 2026-11-28): the wordmark, the links centred, both
-    languages, a square theme button and the pill. 72px with its line
+    languages and the pill. The light/dark button moved to the footer, next
+    to the Animation switch (David, 2026-12-16). 72px with its line
     (--header-h). It is frosted glass at all times (themes.css), full width,
     with the rail hairline under it.
 
@@ -42,10 +42,11 @@ const LANG_NAME: Record<Lang, string> = { en: 'English', pt: 'Português' };
     dimmed behind it. The panel develops in the site's own dots and its cells
     arrive one diagonal at a time.
 
-    Order in the document: wordmark, the links, theme, menu button, pill. On
-    a phone that is the bar's own order once the panel is closed; opened from
-    the keyboard, focus moves into the panel, and Tab runs on from its last
-    link to the theme and menu buttons. */}
+    Order in the document: wordmark, the links and the language pill, the
+    "Start a project" button, the menu button. On a phone that is the bar's
+    own order once the panel is closed; opened from the keyboard, focus
+    moves into the panel, and Tab runs on from its last link to the menu
+    button. */}
 <header class="site-header rails">
   <div class="container site-header__row">
     <a class="wordmark" href={route('home', lang)} aria-label={t('nav.homeLabel')}>
@@ -74,45 +75,33 @@ const LANG_NAME: Record<Lang, string> = { en: 'English', pt: 'Português' };
           bar) or the language's name (the panel), and its accessible name
           has to CONTAIN what is shown — WCAG 2.5.3 Label in Name, so that
           someone saying "click PT" to a voice control actually hits it. */}
+      {/* Always in the same order, EN then PT, on every page (David,
+          2026-12-16: the languages stay put and only the fill moves). */}
       <p class="nav__lang" style="--i:4">
-        <span class="nav__lang-on" aria-current="true">
-          <span class="nav__code">{lang.toUpperCase()}</span>
-          <span class="nav__name">{LANG_NAME[lang]}</span>
+        <span class="nav__seg" data-on={lang}>
+        {LANGS.map((l) => l === lang ? (
+          <span class="nav__lang-on" aria-current="true">
+            <span class="nav__code">{l.toUpperCase()}</span>
+            <span class="nav__name">{LANG_NAME[l]}</span>
+          </span>
+        ) : (
+          <a
+            href={other.href}
+            lang={other.lang}
+            hreflang={other.lang}
+            aria-label={`${other.lang.toUpperCase()} — ${LANG_NAME[other.lang]} — ${t('nav.langSwitch')}`}
+          >
+            <span class="nav__code">{l.toUpperCase()}</span>
+            <span class="nav__name">{LANG_NAME[l]}</span>
+          </a>
+        ))}
         </span>
-        <span class="nav__slash" aria-hidden="true">/</span>
-        <a
-          href={other.href}
-          lang={other.lang}
-          hreflang={other.lang}
-          aria-label={`${other.lang.toUpperCase()} — ${LANG_NAME[other.lang]} — ${t('nav.langSwitch')}`}
-        >
-          <span class="nav__code">{other.lang.toUpperCase()}</span>
-          <span class="nav__name">{LANG_NAME[other.lang]}</span>
-        </a>
       </p>
     </nav>
 
-    {
-      themeToggle && (
-        <button
-          type="button"
-          class="site-header__theme"
-          data-theme-toggle
-          aria-pressed="false"
-          aria-label={t('nav.theme.light')}
-        >
-          {/* Sun (shown in dark: "go light") and moon (shown in light). */}
-          <svg class="theme-ico theme-ico--sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.5" fill="currentColor" />
-            <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-          <svg class="theme-ico theme-ico--moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor" />
-          </svg>
-        </button>
-      )
-    }
-
+    {/* Before the menu button, so on a phone the button stays at the
+        bar's right edge with "Start a project" beside it. */}
+    {cta && <a class="btn btn--sm site-header__cta" href={route('contact', lang)}>{t('home.cta')}</a>}
     <button
       class="nav-toggle"
       type="button"
@@ -125,86 +114,32 @@ const LANG_NAME: Record<Lang, string> = { en: 'English', pt: 'Português' };
       <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span></span>
     </button>
 
-    {cta && <a class="btn btn--sm site-header__cta" href={route('contact', lang)}>{t('home.cta')}</a>}
-
-    {
-      themeToggle && (
-        <script is:inline>
-          (function () {
-            var btn = document.querySelector('[data-theme-toggle]');
-            if (!btn) return;
-            var h = document.documentElement;
-            var sync = function () {
-              var light = h.classList.contains('theme-light');
-              btn.setAttribute('aria-pressed', String(light));
-              /* One constant name ("Light theme"); aria-pressed carries the state. */
-            };
-            sync();
-            /* The swap itself: classes, the browser bar colour, the saved
-               choice, the button's state, then the event (canvases redraw
-               on it, so they are already new when the snapshot is taken). */
-            var apply = function (light) {
-              h.classList.toggle('theme-light', light);
-              h.classList.toggle('theme-dark', !light);
-              var meta = document.querySelector('meta[name="theme-color"]');
-              if (meta) meta.setAttribute('content', light ? '#f9f9f9' : '#0e0e0c');
-              try { localStorage.setItem('designactiv-theme', light ? 'light' : 'dark'); } catch (e) {}
-              sync();
-              window.dispatchEvent(new Event('themechange'));
-            };
-            /* Less motion asked for, by the system or by the footer's
-               Animation switch: the theme swaps instantly. */
-            var still = function () {
-              return h.classList.contains('motion-off') ||
-                !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-            };
-            var fade = 0;
-            btn.addEventListener('click', function () {
-              var light = !h.classList.contains('theme-light');
-              /* Less motion asked for: the swap is instant. */
-              if (still()) { apply(light); return; }
-              /* View Transitions: the new theme grows out of the button as a
-                 circle until it covers the farthest corner (themes.css turns
-                 the default cross-fade off). */
-              if (typeof document.startViewTransition === 'function') {
-                var r = btn.getBoundingClientRect();
-                var x = r.left + r.width / 2;
-                var y = r.top + r.height / 2;
-                var R = Math.ceil(Math.hypot(
-                  Math.max(x, window.innerWidth - x),
-                  Math.max(y, window.innerHeight - y)
-                ));
-                var at = ' at ' + x + 'px ' + y + 'px)';
-                var vt = document.startViewTransition(function () { apply(light); });
-                vt.ready.then(function () {
-                  h.animate(
-                    { clipPath: ['circle(0px' + at, 'circle(' + R + 'px' + at] },
-                    { duration: 480, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' }
-                  );
-                }).catch(function () {});
-                return;
-              }
-              /* No View Transitions: a short colour ease on everything, for
-                 the moment of the swap only. */
-              clearTimeout(fade);
-              h.classList.add('theme-switching');
-              apply(light);
-              fade = setTimeout(function () { h.classList.remove('theme-switching'); }, 340);
-            });
-          })();
-        </script>
-      )
-    }
   </div>
   {/* The page, dimmed, while the panel is open; a tap on it closes the
       panel (site.js closes on any click outside the links and the button). */}
   <div class="nav-scrim" aria-hidden="true"></div>
 </header>
 
+
+<script is:inline>
+  /* The language pill's fill stays on the chosen language while the next
+     page loads, and is back in place if the browser returns to this one. */
+  (function () {
+    var segs = document.querySelectorAll('.nav__seg');
+    Array.prototype.forEach.call(segs, function (seg) {
+      var link = seg.querySelector('a');
+      if (link) link.addEventListener('click', function () { seg.classList.add('is-going'); });
+    });
+    window.addEventListener('pageshow', function () {
+      Array.prototype.forEach.call(segs, function (seg) { seg.classList.remove('is-going'); });
+    });
+  })();
+</script>
+
 <style>
-  /* The two square buttons of the bar (theme, menu): a 40px box with the
+  /* The menu button of the bar: a 40px circle, the buttons' pill radius
+     (David, 2026-12-16: every button on the primary's radius), with the
      rail's line, reaching 44px for the finger. */
-  .site-header__theme,
   .nav-toggle {
     position: relative;
     display: inline-grid;
@@ -214,29 +149,23 @@ const LANG_NAME: Record<Lang, string> = { en: 'English', pt: 'Português' };
     block-size: 40px;
     padding: 0;
     border: 1px solid var(--rail);
-    border-radius: 0;
+    border-radius: 999px;
     background: none;
     color: var(--fg-muted);
     cursor: pointer;
     transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
   }
 
-  .site-header__theme::after,
   .nav-toggle::after {
     content: '';
     position: absolute;
     inset: -3px;
   }
 
-  .site-header__theme:hover,
   .nav-toggle:hover {
     color: var(--fg);
     border-color: var(--fg-muted);
   }
-
-  .theme-ico--moon { display: none; }
-  :global(.theme-light) .theme-ico--sun { display: none; }
-  :global(.theme-light) .theme-ico--moon { display: block; }
 
   /* sticky, not relative: this beats .rails's own position: relative via
      Astro's scoping (0,2,0 against 0,1,0). Do not "simplify" it away — the
@@ -314,11 +243,18 @@ const LANG_NAME: Record<Lang, string> = { en: 'English', pt: 'Português' };
     min-inline-size: 0;
   }
 
-  /* Centred between the wordmark and the buttons. */
+  /* Centred between the wordmark and the buttons, in six equal slots, each
+     wide enough for the longest word in either language (David, 2026-12-16:
+     the bar is laid out so nothing moves on a language change; only the
+     words in their slots differ). The wordmark, the language pill and the
+     "Start a project" button keep one width in both languages too, so the
+     centre never shifts. */
   .nav__list {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(4.5rem, 6.2vw, 5.75rem);
+    justify-items: center;
     align-items: center;
-    gap: clamp(1.25rem, 2.4vw, 2rem);
     margin-inline: auto;
     padding: 0;
     list-style: none;
@@ -363,36 +299,99 @@ const LANG_NAME: Record<Lang, string> = { en: 'English', pt: 'Português' };
 
   .nav__cta { display: none; }
 
-  /* "EN / PT": the current one plain, the other a link with a 44px target. */
+  /* The language switch (David, 2026-12-16: "improve the language toggle"):
+     a two-part pill, the buttons' radius. The current language is filled
+     and is not a link; the other is the link, muted until hovered, with a
+     44px target. Codes in the bar, the languages' names in the phone panel.
+
+     The fill is one indicator that slides (David, 2026-12-16: "smoother
+     animations for toggles"): pointing at the other language, or focusing
+     it, carries the fill across and swaps the two labels' colours; a click
+     keeps it there while the next page loads. The current language is
+     always the first half, so the indicator only ever moves one step. */
   .nav__lang {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
     margin: 0;
     font-size: var(--t-small);
-    color: var(--fg-muted);
     white-space: nowrap;
   }
 
-  .nav__lang-on {
-    color: var(--fg);
-    font-weight: var(--weight-medium);
+  .nav__seg {
+    position: relative;
+    isolation: isolate;
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--rail);
+    border-radius: 999px;
   }
 
+  .nav__seg::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 3px;
+    inset-inline-start: 3px;
+    inline-size: calc((100% - 8px) / 2);
+    border-radius: 999px;
+    background: var(--fg);
+    transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* EN sits left and PT right on every page, so the fill starts under the
+     current one and slides across to the other on hover, focus or click. */
+  .nav__seg[data-on='pt']::before,
+  .nav__seg[data-on='en']:has(a:hover, a:focus-visible)::before,
+  .nav__seg[data-on='en'].is-going::before {
+    transform: translateX(calc(100% + 2px));
+  }
+
+  .nav__seg[data-on='pt']:has(a:hover, a:focus-visible)::before,
+  .nav__seg[data-on='pt'].is-going::before {
+    transform: none;
+  }
+
+  .nav__lang-on,
   .nav__lang a {
     display: inline-flex;
     align-items: center;
-    min-block-size: 44px;
-    padding-inline: 0.2rem;
-    color: inherit;
-    text-decoration: none;
+    justify-content: center;
+    min-block-size: 30px;
+    min-inline-size: 2.6rem;
+    padding: 0 0.7rem;
+    border-radius: 999px;
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.02em;
   }
 
-  .nav__lang a:hover {
-    color: var(--fg);
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
+  .nav__lang-on {
+    color: var(--bg);
+    transition: color 300ms var(--ease);
   }
+
+  .nav__lang a {
+    position: relative;
+    color: var(--fg-muted);
+    text-decoration: none;
+    transition: color 300ms var(--ease);
+  }
+
+  /* 30px drawn, 44px to the finger. */
+  .nav__lang a::after {
+    content: '';
+    position: absolute;
+    inset: -7px -3px;
+  }
+
+  .nav__seg:has(a:hover, a:focus-visible) a,
+  .nav__seg.is-going a { color: var(--bg); }
+
+  .nav__seg:has(a:hover, a:focus-visible) .nav__lang-on,
+  .nav__seg.is-going .nav__lang-on { color: var(--fg-muted); }
 
   .nav__name { display: none; }
 
@@ -471,6 +470,9 @@ const LANG_NAME: Record<Lang, string> = { en: 'English', pt: 'Português' };
     .nav__list {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      justify-items: stretch;
       gap: 0;
       margin: 0;
       border-inline-start: 1px solid var(--rail);
@@ -531,16 +533,33 @@ const LANG_NAME: Record<Lang, string> = { en: 'English', pt: 'Português' };
 
     .nav__lang {
       display: flex;
-      padding: 0.25rem 1rem;
+      padding: 0.75rem 1rem;
       border-inline: 1px solid var(--rail);
       border-block-end: 1px solid var(--rail);
+    }
+
+    /* In the panel the pill spans the row, a half each, with the names. */
+    .nav__seg { flex: 1; }
+
+    .nav__lang-on,
+    .nav__lang a {
+      flex: 1;
+      min-block-size: 40px;
+      font-size: var(--t-body);
+      letter-spacing: 0;
     }
 
     .nav__code { display: none; }
     .nav__name { display: inline; }
 
-    /* The pill gives way to the panel's own row. */
-    .site-header__cta { display: none; }
+    /* "Start a project" stays in the bar on phones too (David, 2026-12-16:
+       always showing), a little smaller, between the logo and the menu
+       button. Only the narrowest phones drop it, where the three no longer
+       fit; the panel has its own row for it. */
+    .site-header__cta {
+      margin-inline-start: auto;
+      padding-inline: 0.9rem;
+    }
 
     /* The page under the bar, dimmed. Absolute, not fixed: the bar's blur
        makes it the containing block either way. */
@@ -596,11 +615,6 @@ const LANG_NAME: Record<Lang, string> = { en: 'English', pt: 'Português' };
     display: none !important;
   }
 
-  /* The theme button needs its script; without it, it is not shown. */
-  :global(html.no-js) .site-header__theme {
-    display: none !important;
-  }
-
   /* ...and on narrow screens they are the same cells under the wordmark, in
      the flow, with the header no longer sticky. As an absolute panel they
      would sit over the hero; sticky, they would follow the whole page. The
@@ -629,5 +643,18 @@ const LANG_NAME: Record<Lang, string> = { en: 'English', pt: 'Português' };
     :global(html.no-js) .nav__list {
       border-block-start: 1px solid var(--rail);
     }
+  }
+
+  /* The bar's button, as wide as its longer label ("Começar um projeto"),
+     so it is the same size in both languages. */
+  @media (min-width: 60.01rem) {
+    .site-header__cta {
+      min-inline-size: 11rem;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 22.49rem) {
+    .site-header__cta { display: none; }
   }
 </style>
