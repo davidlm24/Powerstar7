@@ -75,7 +75,7 @@ const dz = `:root{${levelsCss()}}${stepsKeyframes('dz-in', 0, 16)}`;
     <Fragment set:html={`<style>${dz}</style>`} />
 
     <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content={dark ? '#0e0e0c' : theme === 'light' ? '#f9f9f9' : '#f5f2eb'} />
+    <meta name="theme-color" content={dark ? '#0e0e0c' : theme === 'light' ? '#f1f4f8' : '#f5f2eb'} />
     {themed && <meta name="color-scheme" content={dark ? 'dark light' : 'light'} />}
     {/* The visitor's own choice, applied before first paint so the page
         never flashes the other theme. Dark is the default; storage can be
@@ -88,7 +88,7 @@ const dz = `:root{${levelsCss()}}${stepsKeyframes('dz-in', 0, 16)}`;
               var h = document.documentElement;
               h.classList.remove('theme-dark');
               h.classList.add('theme-light');
-              document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f9f9f9');
+              document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f1f4f8');
             }
           } catch (e) {}
         </script>
@@ -107,9 +107,22 @@ const dz = `:root{${levelsCss()}}${stepsKeyframes('dz-in', 0, 16)}`;
       )
     }
 
-    {/* The two subsets every page actually uses: Geist for all the text, and
-        the serif italic for the accent word in each page's headline, which is
-        above the fold. Everything else is fetched only if a character needs it. */}
+    {/* Moving between pages on this site is a view transition where the
+        browser has them (themes.css): the old page holds until the new one
+        is ready, then fades across, so a language switch never flashes a
+        blank frame. The fade is marked here, as the new page is revealed,
+        and skipped when the visitor turned animation off. */}
+    <script is:inline>
+      window.addEventListener('pagereveal', function (e) {
+        var h = document.documentElement;
+        if (!e.viewTransition || h.classList.contains('motion-off')) return;
+        h.classList.add('page-vt');
+        e.viewTransition.finished.finally(function () { h.classList.remove('page-vt'); });
+      });
+    </script>
+
+    {/* The one font every page uses, Geist (Latin subset), preloaded. The
+        Latin Extended subset is fetched only if a character needs it. */}
     <link
       rel="preload"
       href="/assets/fonts/geist-latin.woff2"
@@ -117,16 +130,7 @@ const dz = `:root{${levelsCss()}}${stepsKeyframes('dz-in', 0, 16)}`;
       type="font/woff2"
       crossorigin
     />
-    {/* The trial pages set no serif italic, so they skip its preload. */}
-    {!themed && (
-    <link
-      rel="preload"
-      href="/assets/fonts/source-serif-4-italic-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    )}
+
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="DesignActiv" />
@@ -158,11 +162,11 @@ const dz = `:root{${levelsCss()}}${stepsKeyframes('dz-in', 0, 16)}`;
 
   <body>
     <a class="skip-link" href="#main">{t('nav.skip')}</a>
-    <Header lang={lang} page={page} paths={paths} cta={themed} themeToggle={theme === 'switch'} />
+    <Header lang={lang} page={page} paths={paths} cta={themed} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer lang={lang} page={page} motionToggle={themed} />
+    <Footer lang={lang} page={page} motionToggle={themed} themeToggle={theme === 'switch'} />
     <script src="/assets/js/site.js" defer is:inline></script>
   </body>
 </html>

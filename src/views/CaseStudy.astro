@@ -39,6 +39,7 @@ const img = (name: ShotName, sizes: string, eager = false) => {
     height: s.height,
     alt: c.alt[name],
     loading: eager ? ('eager' as const) : ('lazy' as const),
+    fetchpriority: eager ? ('high' as const) : ('auto' as const),
     decoding: 'async' as const,
     draggable: 'false' as const,
   };

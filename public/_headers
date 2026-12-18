@@ -17,3 +17,12 @@
 # redraw is picked up within a month.
 /assets/img/*
   Cache-Control: public, max-age=2592000
+
+# The case-study pictures (scripts/render-work.mjs), likewise.
+/assets/work/*
+  Cache-Control: public, max-age=2592000
+
+# The two scripts are not fingerprinted and change with deploys: an hour
+# fresh, then served from cache while the browser checks for a new one.
+/assets/js/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

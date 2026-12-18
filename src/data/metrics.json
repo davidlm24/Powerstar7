@@ -1,16 +1,16 @@
 {
-  "measuredAt": "2026-12-15",
+  "measuredAt": "2026-12-16",
   "page": "/",
   "requests": 8,
   "thirdPartyRequests": 0,
-  "weightKb": 119.3,
-  "weightRawKb": 285.3,
+  "weightKb": 70.6,
+  "weightRawKb": 240.1,
   "cookies": 0,
   "assets": [
-    "/_astro/Home.Df6rVKFB.css",
-    "/_astro/Pluses.CEB67AeO.css",
+    "/_astro/Home.CuCU-0sX.css",
+    "/_astro/Pluses.BGwYQoNM.css",
+    "/_astro/page.B3sWyS9n.js",
     "/assets/fonts/geist-latin.woff2",
-    "/assets/fonts/source-serif-4-italic-latin.woff2",
     "/assets/img/favicon.svg",
     "/assets/js/hero-pixels.js",
     "/assets/js/site.js"

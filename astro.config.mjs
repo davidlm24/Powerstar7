@@ -43,6 +43,15 @@ export default defineConfig({
     enabled: false,
   },
 
+  /* Astro's own prefetch (David, 2026-12-16: "optimize website loading"):
+     a page is fetched as the pointer rests on, or focus lands on, a link to
+     it, so the click opens it almost at once. Same-origin only, built in, no
+     third party; nothing is fetched until someone shows intent. */
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
+
   /* Nothing on the site keeps state, so no session store: without this the
      Cloudflare adapter adds a KV binding named SESSION to the generated
      wrangler.json and `wrangler deploy` tries to provision a namespace. */
