@@ -10,22 +10,24 @@
    place.
 
    Dark, on the page ground #0E0E0C and the card #161613:
-     --ink #F2EFE8        17.6:1 / 16.4:1
-     --ink-muted #A7A196   7.5:1 /  7.0:1
-     --accent-fn #5c9dff   7.0:1 /  6.5:1
+     --ink #EEF2F8        17.2:1 / 16.1:1 (blue-tinted, 2026-12-18)
+     --ink-muted #9AA5B8   7.8:1 /  7.3:1
+     --accent-fn #47B5FF   8.6:1 /  7.9:1 (sky, Palette 4)
      --field-edge #77736b  3.9:1 on the card
-     --blue #0e6fff        4.6:1 (focus ring)
+     --blue #1363DF        3.6:1 (focus ring)
+     --glyph-dot #9B7BFF   6.1:1 (purple, the icons)
 
-   Light, on Firecrawl's ground #F9F9F9 (measured on firecrawl.dev) and the
-   card #FFFFFF:
-     --ink #262626        14.4:1 / 15.1:1
-     --ink-muted #5C5C5C   6.4:1 /  6.7:1
-     --accent-fn #0c62e0   5.2:1 /  5.5:1
-     --field-edge #8A8A8A  3.3:1 / 3.5:1
-     --blue #0e6fff        4.2:1 (focus ring)
+   Light, on the blue-grey ground #F1F4F8 (2026-12-16; it was Firecrawl's
+   #F9F9F9) and the card #FFFFFF:
+     --ink #172033        14.8:1 / 16.3:1 (blue-tinted, 2026-12-18)
+     --ink-muted #556076   5.7:1 /  6.3:1
+     --accent-fn #1363DF   4.9:1 /  5.4:1
+     --field-edge #8A8A8A  3.1:1 / 3.5:1
+     --blue #1363DF        4.9:1 (focus ring)
+     --glyph-dot #7C4DFF   4.4:1 (purple, the icons)
      --rail #E6E6E6        decorative (Firecrawl's #EDEDED, a step firmer)
 
-   Solid buttons are --blue-fn with a white label in both: 5.47:1.
+   Solid buttons are --blue-fn with a white label in both: 5.42:1.
    ========================================================================= */
 
 /* --- Dark ---------------------------------------------------------------- */
@@ -34,67 +36,83 @@
 
   --paper: #0e0e0c;
   --paper-hi: #161613;
-  --ink: #f2efe8;
-  --ink-muted: #a7a196;
+  --ink: #eef2f8;
+  --ink-muted: #9aa5b8;
   --ink-deep: #0a0a09;
-  --blue-wash: #121c30;
+  --blue-wash: #0f1d2a;
   --field-edge: #77736b;
   --error: #ff8f80;
 
   --bg: var(--paper);
   --fg: var(--ink);
   --fg-muted: var(--ink-muted);
-  --accent: #6aa6ff;
-  --accent-fn: #5c9dff;
-  --rail: rgb(242 239 232 / 0.08);
-  --rule: rgb(242 239 232 / 0.05);
+  --accent: #47b5ff;
+  --accent-fn: #47b5ff;
+  --rail: rgb(225 232 245 / 0.08);
+  --rule: rgb(225 232 245 / 0.05);
 
   --surface: #161613;
-  --surface-edge: rgb(242 239 232 / 0.08);
-  --plus: rgb(242 239 232 / 0.32);
-  --glyph-dot: #5c9dff;
+  --surface-edge: rgb(225 232 245 / 0.08);
+  --plus: rgb(225 232 245 / 0.32);
+  /* The outline of small controls (the language pill, the menu button, the
+     footer switches): 3.5:1 on the ground, and still clear where the bar
+     passes over the blue hero (David, 2026-12-18). */
+  --control-edge: rgb(238 242 248 / 0.4);
+  --glyph-dot: #9b7bff;
+  /* The pixel icons' accent (Glyph.astro), purple on every page
+     (David, 2026-12-16: "use the purple on icons"). */
+  --glyph-accent: #9b7bff;
   --header-glass: rgb(14 14 12 / 0.72);
   --float-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8);
 }
 
-/* --- Light: Firecrawl's ground, not pure white ---------------------------- */
+/* --- Light: a very light blue-grey ground, not pure white ------------------
+   (David, 2026-12-16: option C of four, from #F9F9F9 neutral). Cards and
+   surfaces stay pure white, so they sit up off it; the hairlines take the
+   same cool tint. Text still clears AA on it (the ratios are above). */
 .theme-light {
   color-scheme: light;
 
-  --paper: #f9f9f9;
+  --paper: #f1f4f8;
   --paper-hi: #ffffff;
-  --ink: #262626;
-  --ink-muted: #5c5c5c;
+  --ink: #172033;
+  --ink-muted: #556076;
   --ink-deep: #1b1b1b;
-  --blue-wash: #eaf1fd;
+  --blue-wash: #e6f4fd;
   --field-edge: #8a8a8a;
   --error: #b42318;
 
   --bg: var(--paper);
   --fg: var(--ink);
   --fg-muted: var(--ink-muted);
-  --accent: #0e6fff;
-  --accent-fn: #0c62e0;
-  --rail: #e6e6e6;
-  --rule: #ededed;
+  --accent: #1363df;
+  --accent-fn: #1363df;
+  --rail: #dee4ec;
+  --rule: #e4e9f0;
 
   --surface: #ffffff;
-  --surface-edge: #e6e6e6;
-  --plus: rgb(38 38 38 / 0.28);
-  --glyph-dot: #0c62e0;
-  --header-glass: rgb(249 249 249 / 0.75);
+  --surface-edge: #dee4ec;
+  --plus: rgb(23 32 51 / 0.28);
+  --control-edge: rgb(23 32 51 / 0.55);
+  --glyph-dot: #7c4dff;
+  /* The pixel icons' accent (Glyph.astro), purple on every page
+     (David, 2026-12-16: "use the purple on icons"). */
+  --glyph-accent: #7c4dff;
+  --header-glass: rgb(241 244 248 / 0.75);
   --float-shadow: 0 24px 48px -28px rgb(12 40 90 / 0.35);
 }
 
 /* --- Shared by both themes ------------------------------------------------ */
 :is(.theme-dark, .theme-light) {
   /* Corners (David, 2026-11-25: "less radius"): cards and windows 6px,
-     fields 4px. The blue panels (hero, closing) are square since round 7
-     (2026-11-26), like the grid they sit on. Buttons stay pills. Grid
-     cells have none: their lines are shared. */
+     fields 4px. The blue panels (hero, page heads, closing, the price card)
+     are rounded again since 2026-12-16, 8px, set 10px inside the grid's
+     lines (--panel-gap), after being square from round 7. Buttons stay
+     pills. Grid cells have none: their lines are shared. */
   --radius: 6px;
   --radius-sm: 4px;
-  --radius-float: 0;
+  --radius-float: 8px;
+  --panel-gap: 10px;
 }
 
 /* Solid buttons stay on the darker blue so their white label clears AA. */
@@ -102,15 +120,36 @@
   --btn-bg: var(--blue-fn);
 }
 
-:is(.theme-dark, .theme-light) .btn:hover,
-:is(.theme-dark, .theme-light) .btn:focus-visible {
+:is(.theme-dark, .theme-light) .btn:not(.btn--quiet):hover,
+:is(.theme-dark, .theme-light) .btn:not(.btn--quiet):focus-visible {
   --btn-bg: var(--blue-hover);
 }
 
+/* The quiet (secondary) button keeps its own hover (global.css): the roles
+   swap, so it fills with --fg and the label takes --bg, white with a dark
+   label in the dark theme and dark with a light label in the light one.
+   (David, 2026-12-16.) The rule above used to take it too, and being later
+   with the same specificity it won: the quiet button went the primary's
+   blue with a dark label.
+
+   Its pointer sheen is tonal against that fill, as the primary's is against
+   its blue: pale blue dots on the white, a slightly lighter blue on the dark
+   (site.js reads --btn-dots and --btn-dots-cap when the sheen is first
+   drawn). The label stays above 9:1 over the dots anywhere. */
 :is(.theme-dark, .theme-light) .btn--quiet {
   --btn-bg: transparent;
   --btn-fg: var(--fg);
   border-color: var(--surface-edge);
+}
+
+.theme-dark .btn--quiet {
+  --btn-dots: #bdd0f2;
+  --btn-dots-cap: 0.5;
+}
+
+.theme-light .btn--quiet {
+  --btn-dots: #34476f;
+  --btn-dots-cap: 0.6;
 }
 
 :is(.theme-dark, .theme-light) .btn--sm {
@@ -119,9 +158,12 @@
   font-size: var(--t-small);
 }
 
+/* Selected text (David, 2026-12-16, version A): the ice blue with the text
+   in the brand blue, 4.8:1, the same in both themes and on the blue
+   panels. */
 :is(.theme-dark, .theme-light) ::selection {
-  background: var(--blue-fn);
-  color: #fff;
+  background: #dff6ff;
+  color: #1363df;
 }
 
 /* --- Header: the full-width bar with blur behind it ------------------- */
@@ -162,18 +204,10 @@
 
 :is(.theme-dark, .theme-light) .site-header__cta { white-space: nowrap; }
 
-/* Between the full nav appearing (60rem) and about 72rem the nav, the
-   language link, the theme button and the CTA do not fit on one line (the
-   Portuguese labels are longer): the CTA steps aside; every page ends in a
-   "Start a project" panel anyway. */
-@media (min-width: 60.01rem) and (max-width: 72rem) {
-  :is(.theme-dark, .theme-light) .site-header__cta { display: none; }
-}
-
-/* At the menu's widths the panel has its own "Start a project" row. */
-@media (max-width: 60rem) {
-  :is(.theme-dark, .theme-light) .site-header__cta { display: none; }
-}
+/* "Start a project" stays in the bar at every width (David, 2026-12-16:
+   "always showing"); Header.astro sizes it, and drops it only below 360px.
+   The theme button has moved to the footer and the links sit in fixed
+   slots, so the row fits from the full nav's 60rem up. */
 
 /* --- On the blue: white text, white buttons, a pale dot sheen ------------- */
 :is(.theme-dark, .theme-light) .on-blue {
@@ -191,7 +225,7 @@
   --btn-fg: var(--blue-fn);
   /* The pointer sheen on a white button: pale blue dots, thin, so the blue
      label keeps its contrast (site.js reads these two). */
-  --btn-dots: #dce8ff;
+  --btn-dots: #dff6ff;
   --btn-dots-cap: 0.3;
   box-shadow: 0 10px 24px -12px rgb(3 25 75 / 0.5);
 }
@@ -207,7 +241,7 @@
   --btn-fg: #fff;
   /* The sheen's dots are opaque pixels under the label, so they are a blue
      white still reads on (4.8:1), not white (recheck of A3). */
-  --btn-dots: #2a6fdc;
+  --btn-dots: #2f74e6;
   --btn-dots-cap: 0.22;
   border-color: rgb(255 255 255 / 0.55);
   box-shadow: none;
@@ -266,6 +300,21 @@
 
 :root:is(.theme-dark, .theme-light)::view-transition-old(root) { z-index: 0; }
 :root:is(.theme-dark, .theme-light)::view-transition-new(root) { z-index: 1; }
+
+/* --- Moving between pages ---------------------------------------------------- */
+/* Same-site links (the language switch above all) change page as a view
+   transition where the browser supports it: the old picture holds until the
+   new page can paint, so there is no blank frame or repaint, and then the
+   two cross-fade in 200ms. Base.astro marks the moment with .page-vt; it
+   comes after the theme rule above, so it overrides its animation: none.
+   Without .page-vt (animation turned off) the swap is a clean cut. */
+@view-transition { navigation: auto; }
+
+@keyframes page-vt-out { to { opacity: 0; } }
+@keyframes page-vt-in { from { opacity: 0; } }
+
+:root.page-vt::view-transition-old(root) { animation: page-vt-out 200ms ease both; }
+:root.page-vt::view-transition-new(root) { animation: page-vt-in 200ms ease both; }
 
 /* Where there are no view transitions, the script sets .theme-switching on
    <html> for 340ms: a 300ms colour ease on everything for the moment of the

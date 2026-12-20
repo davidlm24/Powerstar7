@@ -59,8 +59,11 @@
                  fills carrying white text (5.47:1). Both clear AA.
      Never use --blue for small text. That is the bug this pair exists to
      prevent. */
-  --blue: #0e6fff;
-  --blue-fn: #0c62e0;
+  /* Palette 4 since 2026-12-16 (David): deep teal #06283D, clear blue
+     #1363DF, sky #47B5FF, ice #DFF6FF; orange #FF8040 glows in the home
+     hero only, purple marks the icons. White on #1363DF is 5.42:1. */
+  --blue: #1363df;
+  --blue-fn: #1363df;
   /* The hover/focus fill for a solid button. It is DARKER than the resting
      fill, which looks backwards until you account for the sheen.
 
@@ -74,7 +77,7 @@
      So the fill goes down and the sheen supplies the lift. Bare this is
      7.63:1; with the sheen composited at its peak it is 4.83:1, which clears
      AA with margin instead of sitting on the line. */
-  --blue-hover: #0a4eb3;
+  --blue-hover: #0f52bd;
   /* WAS #e8effd. A cool blue tint on a warm cream ground reads as a bruise.
      #E5EBF3 is 1.07:1 against the ground — the identical perceived lift the
      cool pair had — and still carries --ink at 14.37:1, --ink-muted at
@@ -116,7 +119,7 @@
      hues — .invert reassigns the roles rather than introducing colours. */
   --on-ink: #F5F2EB;         /* 15.58:1 on --ink-deep · AAA                */
   --on-ink-muted: #ADA79B;   /*  7.28:1 on --ink-deep · AAA                */
-  --on-ink-blue: #5c9dff;    /*  6.40:1 on --ink-deep · AAA                */
+  --on-ink-blue: #47b5ff;    /*  sky, 8.5:1 on --ink-deep · AAA            */
 
   /* --- Semantic roles -------------------------------------------------
      Components reference these, never the raw palette. .invert swaps the

@@ -7,9 +7,12 @@ interface Props {
   /* The Animation switch (themed trial pages): one place to stop everything
      that moves on its own, as WCAG 2.2.2 asks. */
   motionToggle?: boolean;
+  /* The light/dark switch (theme="switch" on Base), next to the Animation
+     switch. It was a square button in the header until 2026-12-16. */
+  themeToggle?: boolean;
 }
 
-const { lang, page, motionToggle = false } = Astro.props;
+const { lang, page, motionToggle = false, themeToggle = false } = Astro.props;
 const t = useTranslations(lang);
 
 const pages: { key: PageKey; label: string }[] = [
@@ -69,26 +72,156 @@ const legal: { key: PageKey; label: string }[] = [
     </nav>
   </div>
 
+  {
+    /* The preferences, as three icon switches in one tray, above the last
+       line (David, 2026-12-16). Each keeps its words in a tip shown on
+       hover and focus; the scripts still write the state into them. */
+    (themeToggle || motionToggle) && (
+      <div class="container site-footer__tools">
+        <div class="site-footer__prefs">
+          {
+            themeToggle && (
+              <button
+                type="button"
+                class="site-footer__pref"
+                role="switch"
+                aria-checked="false"
+                aria-label={t('nav.theme.light')}
+                data-theme-toggle
+                data-dark={t('footer.theme.dark')}
+                data-light={t('footer.theme.light')}
+              >
+                <svg class="pref-ico pref-ico--theme" viewBox="0 0 24 24" aria-hidden="true">
+                  <g class="pref-sun">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" />
+                  </g>
+                  <path class="pref-moon" d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z" />
+                </svg>
+                <span class="site-footer__tip" aria-hidden="true">{t('footer.theme')}: <span data-theme-state>{t('footer.theme.dark')}</span></span>
+              </button>
+            )
+          }
+          {
+            /* Currency, site-wide (David, 2026-12-16): the same choice as
+               the switch on Pricing, run by site.js, which also keeps the
+               two in step. A switch named "Prices in reais"; the symbol
+               shows the currency the prices are in now. */
+            themeToggle && (
+              <button
+                type="button"
+                class="site-footer__pref"
+                role="switch"
+                aria-checked="false"
+                aria-label={t('footer.currency.label')}
+                data-currency-toggle
+              >
+                <span class="pref-cur" aria-hidden="true"><span class="pref-eur">€</span><span class="pref-brl">R$</span></span>
+                <span class="site-footer__tip" aria-hidden="true">{t('footer.currency')}: <span data-currency-state>EUR</span></span>
+              </button>
+            )
+          }
+          {
+            motionToggle && (
+              <button
+                type="button"
+                class="site-footer__pref"
+                role="switch"
+                aria-checked="true"
+                aria-label={t('footer.motion')}
+                data-motion-toggle
+                data-on={t('footer.motion.on')}
+                data-off={t('footer.motion.off')}
+              >
+                <svg class="pref-ico pref-ico--motion" viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="pref-lines" d="M4 8h10M4 12h14M4 16h8" />
+                  <circle class="pref-dot" cx="19" cy="16" r="1.6" />
+                  <path class="pref-slash" d="M4.5 4.5l15 15" pathLength="1" />
+                </svg>
+                <span class="site-footer__tip" aria-hidden="true">{t('footer.motion')}: <span data-motion-state>{t('footer.motion.on')}</span></span>
+              </button>
+            )
+          }
+        </div>
+      </div>
+    )
+  }
+
   <div class="container site-footer__base">
     <p>&copy; <span data-year>2026</span> DesignActiv. {t('footer.rights')}</p>
     <p class="site-footer__built">{t('footer.built')}</p>
-    {
-      motionToggle && (
-        <button
-          type="button"
-          class="site-footer__motion"
-          role="switch"
-          aria-checked="true"
-          data-motion-toggle
-          data-on={t('footer.motion.on')}
-          data-off={t('footer.motion.off')}
-        >
-          {t('footer.motion')}: <span data-motion-state aria-hidden="true">{t('footer.motion.on')}</span>
-        </button>
-      )
-    }
   </div>
 </footer>
+
+{
+  themeToggle && (
+    <script is:inline>
+      (function () {
+        var btn = document.querySelector('[data-theme-toggle]');
+        if (!btn) return;
+        var h = document.documentElement, state = btn.querySelector('[data-theme-state]');
+        /* The switch is "Light theme": aria-checked is on in the light theme.
+           The word beside it says which theme the page is in now. */
+        var sync = function () {
+          var light = h.classList.contains('theme-light');
+          btn.setAttribute('aria-checked', String(light));
+          state.textContent = btn.getAttribute(light ? 'data-light' : 'data-dark');
+        };
+        sync();
+        /* The swap itself: classes, the browser bar colour, the saved
+           choice, the button's state, then the event (canvases redraw
+           on it, so they are already new when the snapshot is taken). */
+        var apply = function (light) {
+          h.classList.toggle('theme-light', light);
+          h.classList.toggle('theme-dark', !light);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', light ? '#f1f4f8' : '#0e0e0c');
+          try { localStorage.setItem('designactiv-theme', light ? 'light' : 'dark'); } catch (e) {}
+          sync();
+          window.dispatchEvent(new Event('themechange'));
+        };
+        /* Less motion asked for, by the system or by the Animation switch:
+           the theme swaps instantly. */
+        var still = function () {
+          return h.classList.contains('motion-off') ||
+            !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        };
+        var fade = 0;
+        btn.addEventListener('click', function () {
+          var light = !h.classList.contains('theme-light');
+          if (still()) { apply(light); return; }
+          /* View Transitions: the new theme grows out of the button as a
+             circle until it covers the farthest corner (themes.css turns
+             the default cross-fade off). */
+          if (typeof document.startViewTransition === 'function') {
+            var r = btn.getBoundingClientRect();
+            var x = r.left + r.width / 2;
+            var y = r.top + r.height / 2;
+            var R = Math.ceil(Math.hypot(
+              Math.max(x, window.innerWidth - x),
+              Math.max(y, window.innerHeight - y)
+            ));
+            var at = ' at ' + x + 'px ' + y + 'px)';
+            var vt = document.startViewTransition(function () { apply(light); });
+            vt.ready.then(function () {
+              h.animate(
+                { clipPath: ['circle(0px' + at, 'circle(' + R + 'px' + at] },
+                { duration: 480, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' }
+              );
+            }).catch(function () {});
+            return;
+          }
+          /* No View Transitions: a short colour ease on everything, for the
+             moment of the swap only. */
+          clearTimeout(fade);
+          h.classList.add('theme-switching');
+          apply(light);
+          fade = setTimeout(function () { h.classList.remove('theme-switching'); }, 340);
+        });
+      })();
+    </script>
+  )
+}
 
 {
   motionToggle && (
@@ -200,33 +333,147 @@ const legal: { key: PageKey; label: string }[] = [
     letter-spacing: 0.01em;
   }
 
-  /* The state word is hidden from the accessible name ("Animation:"),
-     which stays fixed; aria-checked carries on/off (review A10). It keeps to
-     the right when the row wraps (review GV-12), and needs its script, so it
-     is not shown without JavaScript (review A8). */
-  .site-footer__motion {
-    margin-inline-start: auto;
-    /* The site's 44px target size (WCAG 2.5.8 asks 24; 2.5.5 asks 44). */
-    min-block-size: 44px;
-    padding: 0.35rem 0.75rem;
-    border: 1px solid currentColor;
+  /* --- The preferences: three icon switches in a tray --------------------- */
+  .site-footer__tools {
+    padding-block-end: var(--s3);
+  }
+
+  .site-footer__prefs {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--control-edge);
+    border-radius: 999px;
+  }
+
+  /* Without JavaScript none of them works, so none is shown (review A8). */
+  :global(html.no-js) .site-footer__tools {
+    display: none;
+  }
+
+  /* 44px round targets (WCAG 2.5.5). The name is fixed (aria-label) and
+     aria-checked carries the state (review A10). */
+  .site-footer__pref {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 0;
     border-radius: 999px;
     background: transparent;
     color: var(--fg-muted);
     font: inherit;
     cursor: pointer;
+    transition:
+      color 240ms var(--ease),
+      background-color 240ms var(--ease),
+      scale 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  :global(html.no-js) .site-footer__motion {
-    display: none;
-  }
-
-  .site-footer__motion:hover {
+  .site-footer__pref:hover,
+  .site-footer__pref:focus-visible {
     color: var(--fg);
+    background: color-mix(in srgb, var(--fg) 9%, transparent);
   }
 
-  .site-footer__motion [data-motion-state] {
-    color: var(--fg);
+  .site-footer__pref:active { scale: 0.92; }
+
+  /* The icons ease between states, never jump. */
+  .pref-ico {
+    inline-size: 20px;
+    block-size: 20px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .pref-sun,
+  .pref-moon,
+  .pref-eur,
+  .pref-brl,
+  .pref-lines,
+  .pref-dot,
+  .pref-slash {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 300ms var(--ease),
+      stroke-dashoffset 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Theme: the moon in the dark theme, the sun in the light; the one going
+     out turns and shrinks away as the other turns in. */
+  .pref-sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+  .pref-moon { opacity: 1; transform: none; }
+
+  :global(html.theme-light) .pref-sun { opacity: 1; transform: none; }
+  :global(html.theme-light) .pref-moon { opacity: 0; transform: rotate(90deg) scale(0.5); }
+
+  /* Currency: the symbol of the prices now; the other slides out of view. */
+  .pref-cur {
+    display: grid;
+    overflow: hidden;
+    block-size: 1.4em;
+    font-size: 0.95rem;
+    font-weight: var(--weight-medium);
+    line-height: 1.4;
+  }
+
+  .pref-eur,
+  .pref-brl { grid-area: 1 / 1; text-align: center; }
+
+  .pref-brl { opacity: 0; transform: translateY(100%); }
+
+  [data-currency-toggle][aria-checked='true'] .pref-eur { opacity: 0; transform: translateY(-100%); }
+  [data-currency-toggle][aria-checked='true'] .pref-brl { opacity: 1; transform: none; }
+
+  /* Animation: speed lines; off, a slash draws across them and they dim. */
+  .pref-dot { fill: currentColor; stroke: none; }
+
+  .pref-slash {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  [data-motion-toggle][aria-checked='false'] .pref-slash { stroke-dashoffset: 0; }
+
+  [data-motion-toggle][aria-checked='false'] .pref-lines,
+  [data-motion-toggle][aria-checked='false'] .pref-dot { opacity: 0.4; }
+
+  [data-motion-toggle][aria-checked='false'] .pref-dot { transform: translateX(-3px); }
+
+  /* The words, in a small tip above the switch on hover and focus. */
+  .site-footer__tip {
+    position: absolute;
+    inset-block-end: calc(100% + 8px);
+    inset-inline-start: 50%;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: var(--t-micro);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 4px);
+    transition: opacity 180ms var(--ease), transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .site-footer__pref:hover .site-footer__tip,
+  .site-footer__pref:focus-visible .site-footer__tip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-footer__pref *,
+    .site-footer__pref { transition: none !important; }
   }
 
   @media (max-width: 48rem) {
