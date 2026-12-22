@@ -41,12 +41,13 @@ const items = (
 
 {/* The slim bar: the wordmark, the links centred, the languages and the
     pill, 72px with its line (--header-h). It is frosted glass at all times
-    (themes.css), full width, with the rail hairline under it.
+    (.site-header__glass, themes.css), full width, with the rail hairline
+    under it.
 
     Every entry but Home has a big menu (David, 2026-12-21; its contents are
     in src/data/menus.ts, its looks in src/styles/menu.css, and
     src/scripts/menu.js runs it). Above 60rem a chevron beside the link, or
-    resting on it, opens the panel under the bar. At 60rem and below the
+    resting on it, opens the panel that hangs from the bar. At 60rem and below the
     links give way to the menu button, which opens the sheet after the
     header: the same entries as large rows that unfold.
 
@@ -54,6 +55,9 @@ const items = (
     links. Without JavaScript the bar's own links are all there is, and they
     show at every width. */}
 <header class="site-header rails">
+  {/* On a layer of its own, not on the header: what is inside a blurred element
+      can only blur that element, and the panel has to blur the page. */}
+  <span class="site-header__glass" aria-hidden="true"></span>
   <div class="container site-header__row">
     <a class="wordmark" href={route('home', lang)} aria-label={t('nav.homeLabel')}>
       DesignActiv<span class="wordmark__dot" aria-hidden="true">.</span>
@@ -97,61 +101,53 @@ const items = (
                   <div
                     class={`mm__pane mm__pane--${menu.kind}`}
                     id={`menu-${key}`}
-                    data-width={menu.width}
                     role="group"
                     aria-label={label}
                   >
                     {menu.kind === 'work' ? (
-                      <>
-                        <ul class="mm__cards">
-                          {menu.cases.map((c) => (
-                            <li>
-                              <a class="mc" href={c.href}>
-                                <span class="mc__shot">
-                                  <img data-photo={c.img} width="640" height="400" alt="" decoding="async" />
+                      <ul class="mm__cards">
+                        {menu.cases.map((c) => (
+                          <li>
+                            <a class="mc" href={c.href}>
+                              <span class="mc__shot">
+                                <img data-photo={c.img} width="640" height="400" alt="" decoding="async" />
+                              </span>
+                              <span class="mc__text">
+                                <span class="mc__top">
+                                  <span class="mi__h">{c.h}</span>
+                                  <span class="mc__tag">{t('case.concept')}</span>
                                 </span>
-                                <span class="mc__text">
-                                  <span class="mc__top">
-                                    <span class="mi__h">{c.h}</span>
-                                    <span class="mc__tag">{t('case.concept')}</span>
-                                  </span>
-                                  <span class="mi__b">{c.b}</span>
-                                </span>
-                              </a>
-                            </li>
+                                <span class="mi__b">{c.b}</span>
+                              </span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div class="mm__main">
+                        {menu.head && (
+                          <p class="mm__head">
+                            <strong>{menu.head.h}</strong> <span>{menu.head.b}</span>
+                          </p>
+                        )}
+                        <ul class="mm__items">
+                          {menu.items.map((o) => (
+                            <MenuItem item={o} lang={lang} />
                           ))}
                         </ul>
-                        <ul>
-                          <MenuItem item={menu.more} lang={lang} more />
-                        </ul>
-                      </>
-                    ) : (
-                      <>
-                        <div class="mm__main">
-                          {menu.head && (
-                            <p class="mm__head">
-                              <strong>{menu.head.h}</strong> <span>{menu.head.b}</span>
-                            </p>
-                          )}
-                          <ul class="mm__items">
-                            {menu.items.map((o) => (
-                              <MenuItem item={o} lang={lang} />
-                            ))}
-                          </ul>
-                        </div>
-                        <a class="mf" href={menu.more.href}>
-                          <Icon name={menu.more.icon} size={96} />
-                          <span class="mf__text">
-                            <span class="mf__top">
-                              <span class="mf__h">{menu.more.h}</span>
-                              <MenuArrow />
-                            </span>
-                            {menu.more.mail && <span class="mf__mail">{menu.more.mail}</span>}
-                            <span class="mf__b">{menu.more.b}</span>
-                          </span>
-                        </a>
-                      </>
+                      </div>
                     )}
+                    <a class="mf on-blue" href={menu.more.href}>
+                      <Icon name={menu.more.icon} size={96} />
+                      <span class="mf__text">
+                        <span class="mf__top">
+                          <span class="mf__h">{menu.more.h}</span>
+                          <MenuArrow />
+                        </span>
+                        {menu.more.mail && <span class="mf__mail">{menu.more.mail}</span>}
+                        <span class="mf__b">{menu.more.b}</span>
+                      </span>
+                    </a>
                   </div>
                 ),
             )
@@ -318,12 +314,9 @@ const items = (
        and scroll-padding reads that token, so the two change together
        (themes.css repeats this padding at a higher specificity). */
     padding-block: 0.875rem calc(0.875rem - 1px);
-    /* A real border, not a box-shadow: it sits beside the border-drawn
-       hairlines of the page and has to be the same kind of object. */
+    /* Transparent: it only keeps the pixel where .site-header__glass
+       (themes.css) draws the line. */
     border-block-end: 1px solid transparent;
-    transition:
-      border-color var(--dur) var(--ease),
-      background-color var(--dur) var(--ease);
   }
 
   .site-header__row {
@@ -356,8 +349,9 @@ const items = (
 
   /* --- The links --------------------------------------------------------- */
 
+  /* Not positioned: the panel and the soft pill in it are placed against the
+     header (menu.css). */
   .nav {
-    position: relative;
     flex: 1;
     display: flex;
     align-items: center;
@@ -553,7 +547,7 @@ const items = (
   :global(html.no-js) .mm-chev { display: none; }
 
   @media (max-width: 60rem) {
-    :global(html.no-js) .site-header { position: static; }
+    :global(html.no-js) .site-header { position: relative; }
     :global(html.no-js) .site-header__row { flex-wrap: wrap; }
 
     :global(html.no-js) .nav {

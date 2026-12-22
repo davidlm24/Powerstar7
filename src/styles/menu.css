@@ -1,9 +1,14 @@
 /* =========================================================================
-   The header's big menus (David, 2026-12-21/22): one panel under the bar,
-   and the phone's sheet. Header.astro draws them, src/scripts/menu.js opens
-   them. The icons stand free, with no tile behind them, and a card is a line
-   around its content, never a fill; pointing at it firms the line (David,
-   2026-12-22).
+   The header's big menus (David, 2026-12-21/22): one panel that hangs from
+   the bar, and the phone's sheet. Header.astro draws them,
+   src/scripts/menu.js opens them.
+
+   The panel is a rectangle from one page line to the other, touching the
+   bar, in glass with a slightly weaker blur than the bar's. The icons stand free, with
+   no tile behind them. A small card is a line around its content, never a
+   fill; pointing at it firms the line. The big card on the right, the way to
+   the whole page, is the one that stands out: brand blue, with no line
+   (David, 2026-12-22).
    ========================================================================= */
 
 .site-header,
@@ -38,7 +43,7 @@
   stroke-linejoin: round;
 }
 
-/* --- The panel under the bar ------------------------------------------------ */
+/* --- The panel that hangs from the bar ---------------------------------------- */
 .mm,
 .mm-dim,
 .mm-chev,
@@ -60,13 +65,11 @@
     margin-inline: 1px -7px;
     padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px; /* its focus ring's */
     background: none;
     color: var(--fg-muted);
     cursor: pointer;
-    transition:
-      color var(--dur) var(--ease),
-      background-color var(--dur) var(--ease);
+    transition: color var(--dur) var(--ease);
   }
 
   .mm-chev::after {
@@ -81,14 +84,12 @@
     transition: transform 260ms var(--mm-ease);
   }
 
-  .mm-chev:hover {
-    background: color-mix(in srgb, var(--fg) 12%, transparent);
-    color: var(--fg);
-  }
-
+  /* No ground of its own: the entry is on the soft pill already. */
+  .mm-chev:hover,
   .is-open > .mm-chev { color: var(--fg); }
   .is-open > .mm-chev svg { transform: rotate(180deg); }
-  .mm-chev:focus-visible { outline-offset: 0; }
+  /* Inside the button, clear of the word beside it. */
+  .mm-chev:focus-visible { outline-color: var(--accent-fn); outline-offset: -2px; }
 
   /* While a menu is open its entry reaches down to it, so the pointer never
      crosses a gap. */
@@ -98,10 +99,11 @@
     inset: -14px 0 -24px;
   }
 
-  /* One soft pill that slides to the entry you are on. */
+  /* One soft pill that slides to the entry you are on: 40px, in the middle of
+     the bar's 44px row. */
   .mm-glow {
     position: absolute;
-    inset-block-start: calc(50% - 20px);
+    inset-block-start: calc(0.875rem + (2.75rem - 40px) / 2);
     inset-inline-start: 0;
     inline-size: var(--w, 0);
     block-size: 40px;
@@ -117,55 +119,41 @@
 
   .mm-glow.is-on { opacity: 1; }
 
-  /* The panel: menu.js gives it its place (--x), its size (--w, --h) and the
-     point it grows from (--ox). */
+  /* The panel, from line to line and right under the bar's own line. Its sides
+     are the page's lines going on. menu.js gives it its height (--h). */
   .mm {
     position: absolute;
     z-index: 5;
-    inset-block-start: calc(100% + 24px);
-    inset-inline-start: 0;
-    inline-size: var(--w, 0);
+    inset-block-start: calc(100% + 1px);
+    inset-inline: var(--rail-x);
     block-size: var(--h, 0);
-    border-radius: var(--radius-float);
-    outline: 1px solid transparent; /* seen in forced colours, where the shadow is not */
-    background-color: #191a19;
-    box-shadow:
-      0 0 0 1px var(--surface-edge),
-      0 36px 80px -32px rgb(0 0 0 / 0.75),
-      0 8px 24px -12px rgb(0 0 0 / 0.4);
+    border: 1px solid var(--rail);
+    border-block-start: 0;
+    background-color: var(--menu-glass);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
+    box-shadow: 0 40px 60px -40px rgb(0 0 0 / 0.8);
     opacity: 0;
     visibility: hidden;
-    translate: var(--x, 0) -8px;
-    scale: 0.985;
-    transform-origin: var(--ox, 50%) 0;
     transition:
       opacity 150ms var(--ease),
       visibility 0s 150ms,
-      scale 150ms var(--ease),
-      translate 260ms var(--mm-ease),
-      inline-size 260ms var(--mm-ease),
       block-size 260ms var(--mm-ease);
   }
 
+  /* Its small cards' line is firmer than the phone sheet's: the glass takes on
+     some of the page behind it, and a pale line would be lost. */
   .theme-light .mm {
-    background-color: var(--surface);
-    box-shadow:
-      0 0 0 1px var(--surface-edge),
-      0 36px 80px -32px rgb(12 40 90 / 0.38),
-      0 8px 24px -14px rgb(12 40 90 / 0.2);
+    --mm-line: #b7c4d6;
+    box-shadow: 0 40px 60px -40px rgb(12 40 90 / 0.4);
   }
 
   .mm.is-open {
     opacity: 1;
     visibility: visible;
-    translate: var(--x, 0) 0;
-    scale: 1;
     transition:
       opacity 180ms var(--ease),
       visibility 0s,
-      scale 260ms var(--mm-ease),
-      translate 260ms var(--mm-ease),
-      inline-size 260ms var(--mm-ease),
       block-size 260ms var(--mm-ease);
   }
 
@@ -175,26 +163,34 @@
   .mm__pane.is-jump,
   .mm-glow.is-jump { transition: none !important; }
 
+  /* The panel stays on the bar as it opens; only what is in it settles down. */
   .mm__stage {
     position: absolute;
     inset: 0;
     overflow: clip;
-    border-radius: inherit;
+    translate: 0 -8px;
+    transition: translate 260ms var(--mm-ease);
   }
 
-  /* --d is the way it slides: 1 from the right, -1 from the left. */
+  .mm.is-open .mm__stage { translate: 0 0; }
+
+  /* The items, and beside them the card that leads to the whole page. The card
+     fills the page's fourth column, --panel-gap inside its lines like the
+     page's own blue panels. --d is the way a pane slides: 1 from the right,
+     -1 from the left. */
   .mm__pane {
     position: absolute;
     inset-block-start: 0;
-    inset-inline-start: 50%;
+    inset-inline: 0;
     display: grid;
-    gap: 12px;
-    max-block-size: calc(100vh - var(--header-h) - 24px);
-    padding: 12px;
+    grid-template-columns: minmax(0, 1fr) max(13.5rem, 25% - 1.5 * var(--panel-gap));
+    gap: calc(2 * var(--panel-gap));
+    max-block-size: calc(100vh - var(--header-h) - 16px);
+    padding: var(--panel-gap);
     overflow-y: auto;
     opacity: 0;
     visibility: hidden;
-    translate: calc(-50% + var(--d, 0) * 36px) 0;
+    translate: calc(var(--d, 0) * 36px) 0;
     transition:
       opacity 110ms linear,
       visibility 0s 110ms,
@@ -204,16 +200,11 @@
   .mm__pane.is-on {
     opacity: 1;
     visibility: visible;
-    translate: -50% 0;
+    translate: 0 0;
     transition:
       opacity 200ms linear 50ms,
       visibility 0s,
       translate 260ms var(--mm-ease);
-  }
-
-  /* The items, and beside them the card that leads to the whole page. */
-  .mm__pane:is(.mm__pane--list, .mm__pane--few) {
-    grid-template-columns: minmax(0, 1fr) clamp(13.5rem, 18vw, 15.5rem);
   }
 
   .mm__main {
@@ -232,10 +223,7 @@
 
   .mm__items .is-wide { grid-column: 1 / -1; }
 
-  .mm__items .is-wide .mi {
-    block-size: 100%;
-    border-color: var(--mm-line);
-  }
+  .mm__items .is-wide .mi { block-size: 100%; }
 
   .mm__head {
     display: flex;
@@ -267,10 +255,11 @@
     border-color: var(--mm-line);
   }
 
+  /* The three projects, each in one of the page's other columns. */
   .mm__cards {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    gap: calc(2 * var(--panel-gap));
   }
 
   /* The page behind, slightly dimmed. Clicks still reach it. */
@@ -298,6 +287,7 @@
 }
 
 :is(.mi, .mc, .mf):focus-visible { outline-offset: 0; }
+.mm :is(.mi, .mc):focus-visible { outline-color: var(--accent-fn); } /* 3:1 on the glass, whatever is behind it */
 
 .mi {
   display: grid;
@@ -350,7 +340,7 @@
 
 .mi .mm-arrow { margin-inline-end: 8px; }
 
-/* --- The card beside a list ---------------------------------------------------- */
+/* --- The big card: the blue of the page's own panels ------------------------------ */
 .mf {
   display: flex;
   flex-direction: column;
@@ -358,7 +348,23 @@
   gap: 24px;
   min-block-size: 15rem;
   padding: 18px 18px 20px;
-  border-color: var(--mm-line);
+  border: 0;
+  background:
+    radial-gradient(90% 60% at 8% 0%, rgb(255 255 255 / 0.1), transparent 70%),
+    linear-gradient(100deg, #0c47b0 0%, var(--blue-fn) 50%, #1f6ae6 100%);
+}
+
+/* The ring is inside the blue: white on it shows in both themes. */
+.mf:focus-visible {
+  outline-color: #fff;
+  outline-offset: -5px;
+}
+
+/* Without its blue (Windows high contrast) the card needs an edge again. */
+@media (forced-colors: active) {
+  .mm { background-color: Canvas; } /* its glass would let the page through */
+  .mf { border: 1px solid; }
+  .mf:focus-visible { outline-color: Highlight; }
 }
 
 .mf > .icon { margin-inline-start: -8px; }
@@ -449,10 +455,22 @@ img[data-photo] { visibility: hidden; }
   color: var(--fg-muted);
 }
 
+/* Narrow desktops: the tag goes under the project's name, in all three cards
+   at once (beside the longest name in Spanish it needs 78rem). */
+@media (min-width: 60.01rem) and (max-width: 79rem) {
+  .mc__top { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .mc__tag { margin-block-end: 4px; }
+}
+
+/* And the address keeps inside its card. */
+@media (min-width: 60.01rem) and (max-width: 73rem) {
+  .mf { padding-inline: 14px; }
+  .mf__mail { font-size: 0.9375rem; }
+}
+
 @media (hover: hover) {
-  :is(.mm, .ms) :is(.mi, .mc, .mf):hover,
-  .mm__pane--few .mi:hover,
-  .mm__items .is-wide .mi:hover { border-color: var(--mm-line-on); }
+  :is(.mm, .ms) :is(.mi, .mc):hover,
+  .mm__pane--few .mi:hover { border-color: var(--mm-line-on); }
 
   :is(.mi, .mf):hover .mm-arrow svg { translate: 3px 0; }
   .mc:hover .mc__shot img { scale: 1.035; }
