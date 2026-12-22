@@ -113,7 +113,7 @@
     /* The language links carry the topic chosen now, not the one the page
        was opened with (Header.astro adds that one). */
     var carryTopic = function () {
-      var links = document.querySelectorAll('.nav__seg a[href]');
+      var links = document.querySelectorAll('.lang a[href]');
       for (var i = 0; i < links.length; i++) {
         var parts = links[i].getAttribute('href').split('?');
         var query = new URLSearchParams(parts[1] || '');

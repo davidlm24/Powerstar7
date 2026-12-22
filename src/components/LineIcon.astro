@@ -1,0 +1,14 @@
+---
+/* One of the header's line icons (src/data/line-icons.ts): a copy of the
+   drawing Header.astro keeps in the page. Decorative: the words beside it say
+   what it is. Styled as .li in src/styles/menu.css. */
+import type { LineIconName } from '../data/line-icons';
+
+interface Props {
+  name: LineIconName;
+}
+
+const { name } = Astro.props;
+---
+
+<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><use href={`#li-${name}`}></use></svg>

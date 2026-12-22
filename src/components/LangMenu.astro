@@ -1,0 +1,242 @@
+---
+/* The language switch: a button with the language you are reading, and under
+   it the list of all of them (David, 2026-12-22: "language select as
+   dropdown"; until then a pill with EN, PT and ES side by side). The list
+   keeps one order on every page; the current language has a tick and is not a
+   link. Codes in the bar; `names` spells it out, for the phone's menu, where
+   the list opens upwards.
+
+   A <details>: it opens and closes without JavaScript. src/scripts/menu.js
+   closes it on Escape, on a click outside and when the focus leaves. */
+import { LANGS, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** This page in every language. */
+  paths: Record<Lang, string>;
+  names?: boolean;
+}
+
+const { lang, paths, names = false } = Astro.props;
+
+/* A language's own name is the same in every language. */
+const NAME: Record<Lang, string> = { en: 'English', pt: 'Português', es: 'Español' };
+/* What the button is, said before the language it shows. */
+const LABEL: Record<Lang, string> = { en: 'Language', pt: 'Idioma', es: 'Idioma' };
+---
+
+<details class:list={['lang', names && 'lang--names']}>
+  <summary class="lang__btn">
+    <span class="visually-hidden">{LABEL[lang]}: </span>
+    <span>{names ? NAME[lang] : lang.toUpperCase()}</span>
+    <svg class="lang__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 4.4 6 7.8l3.4-3.4"></path></svg>
+  </summary>
+  <ul class="lang__list">
+    {
+      LANGS.map((l) => (
+        <li>
+          {l === lang ? (
+            <span class="lang__row" aria-current="true">
+              {NAME[l]}
+              <svg class="lang__tick" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m3.4 8.4 3 3 6.2-6.6" />
+              </svg>
+            </span>
+          ) : (
+            <a class="lang__row" href={paths[l]} lang={l} hreflang={l}>
+              {NAME[l]}
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</details>
+
+<style>
+  /* Over the panel that hangs from the bar. */
+  .lang {
+    position: relative;
+    z-index: 6;
+    flex: none;
+    font-size: var(--t-small);
+    white-space: nowrap;
+  }
+
+  .lang[open] { z-index: 7; }
+
+  /* One width for every code, so nothing in the bar moves with the language. */
+  .lang__btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    inline-size: 4.25rem;
+    block-size: 38px;
+    padding-inline: 0.9rem 0.7rem;
+    border: 1px solid var(--control-edge);
+    border-radius: 999px;
+    color: var(--fg);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.02em;
+    list-style: none;
+    cursor: pointer;
+    transition: border-color var(--dur) var(--ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .lang__btn::-webkit-details-marker { display: none; }
+
+  /* 38px drawn, 44px to the finger. */
+  .lang__btn::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+
+  .lang__btn:hover,
+  .lang[open] > .lang__btn { border-color: var(--fg-muted); }
+
+  .lang svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .lang__chev {
+    inline-size: 12px;
+    block-size: 12px;
+    transition: transform 260ms cubic-bezier(0.3, 0.7, 0.15, 1);
+  }
+
+  .lang[open] .lang__chev { transform: rotate(180deg); }
+
+  /* The list, in glass like the menus', a little denser: the page behind it is
+     not dimmed. */
+  .lang__list {
+    position: absolute;
+    inset-block-start: calc(100% + 10px);
+    inset-inline-end: 0;
+    display: grid;
+    gap: 2px;
+    min-inline-size: 11rem;
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--radius-float);
+    background-color: color-mix(in srgb, var(--bg) 88%, transparent);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
+    list-style: none;
+    opacity: 0;
+    translate: 0 -6px;
+    transition:
+      opacity 160ms var(--ease),
+      translate 220ms var(--ease);
+  }
+
+  .lang[open] .lang__list {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* Kept in view while it fades out, where the browser can; the focus cannot
+     land in it any more. */
+  .lang::details-content { transition: content-visibility 220ms allow-discrete; }
+  .lang:not([open]) .lang__list { interactivity: inert; }
+
+  .lang__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-block-size: 44px;
+    padding-inline: 12px;
+    border-radius: var(--radius-sm);
+    color: var(--fg);
+    font-size: var(--t-body);
+    text-decoration: none;
+    transition:
+      background-color 240ms var(--ease),
+      color 240ms var(--ease);
+  }
+
+  .lang__row[aria-current] { font-weight: var(--weight-medium); }
+
+  .lang__tick {
+    inline-size: 16px;
+    block-size: 16px;
+    color: var(--accent-fn);
+  }
+
+  /* The tint of the menus' items. */
+  a.lang__row:is(:hover, :focus-visible, :active) {
+    background-color: color-mix(in srgb, var(--accent-fn) 9%, transparent);
+    color: var(--accent-fn);
+  }
+
+  :global(.theme-light) a.lang__row:is(:hover, :focus-visible, :active) { --accent-fn: var(--blue-hover); }
+
+  a.lang__row:focus-visible { outline-color: var(--accent-fn); outline-offset: -2px; }
+  .lang__btn:focus-visible { outline-color: var(--accent-fn); }
+
+  /* The phone's: as wide as the button above it, opening upwards. */
+  .lang--names .lang__btn {
+    inline-size: 100%;
+    block-size: 48px;
+    padding-inline: 1.4rem 1.2rem;
+    font-size: var(--t-body);
+    letter-spacing: 0;
+  }
+
+  .lang--names .lang__chev {
+    inline-size: 14px;
+    block-size: 14px;
+    transform: rotate(180deg);
+  }
+
+  .lang--names[open] .lang__chev { transform: none; }
+
+  .lang--names .lang__list {
+    inset-block: auto calc(100% + 8px);
+    min-inline-size: max(100%, 11rem);
+    /* Up to the bar and no further (90px: the button, the gaps and the space under it). */
+    max-block-size: calc(100dvh - var(--header-h) - 90px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    translate: 0 6px;
+  }
+
+  .lang--names .lang__row {
+    min-block-size: 48px;
+    padding-inline: 16px;
+  }
+
+  /* A phone on its side has no height for three rows: the languages go side by side. */
+  @media (min-width: 24rem) and (max-width: 60rem) and (max-height: 22rem) {
+    .lang--names .lang__list {
+      grid-auto-flow: column;
+      inline-size: max-content;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .lang__list { background-color: var(--bg); }
+  }
+
+  @media (forced-colors: active) {
+    .lang__list { background-color: Canvas; }
+    .lang__tick { color: CanvasText; }
+  }
+
+  /* Without JavaScript the bar's links wrap on narrow screens: this stays at the
+     right end of its row, where its list has room. */
+  @media (max-width: 60rem) {
+    :global(html.no-js .nav) .lang { margin-inline-start: auto; }
+  }
+</style>
