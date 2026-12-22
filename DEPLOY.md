@@ -106,14 +106,23 @@ rules that kept it off the served site — in `robots.txt`, `.htaccess` and
 
 The form is handler-agnostic (`src/views/Contact.astro`):
 
-- **Preferred**: set `data-endpoint="…"` on the `<form>` to a POST handler.
-  Submissions arrive as `multipart/form-data` with `name`, `email`,
-  `company`, `topic` and `message`. The `website` field is a honeypot —
-  discard any submission where it is non-empty.
-- **Current state**: with no endpoint set, submitting composes an email in
-  the visitor's mail app. The status message says that is what it is
-  attempting; it does **not** claim the message was sent, because it cannot
-  know. Confirm `hello@designactiv.com` is a real, monitored inbox.
+- **Preferred**: set the `endpoint` constant at the top of
+  `src/views/Contact.astro` to a POST handler (Formspark was chosen; its
+  form URL is still to come). The button then reads "Send message" and the
+  draft note and "Copy message" disappear. Submissions arrive as
+  `multipart/form-data` with `name`, `email`, `company`, `topic` (a key from
+  `src/data/topics.ts`, such as `booking`), `example` (a case-study slug, or
+  empty) and `message`. The `website` field is a honeypot — discard any
+  submission where it is non-empty.
+- **Current state**: with no endpoint, the button reads "Open email draft"
+  and a line above the first field says the message is sent from the
+  visitor's own email app. Submitting composes that draft and keeps the
+  fields; "Copy message" puts the same text on the clipboard for a visitor
+  with no email app. Nothing claims the message was sent, because the page
+  cannot know. Confirm `hello@designactiv.com` is a real, monitored inbox.
+- **Topics in links**: a service, a price row or a case study opens the form
+  on its own topic with `?topic=…&example=…`; only the keys in
+  `src/data/topics.ts` and the three case-study slugs are accepted.
 
 If you adopt a third-party form service, name the processor in the privacy
 policy, and be aware that it is the first third party the site would touch.
@@ -145,9 +154,9 @@ that links out, not as an iframe.
       fields are their own item below, and they are the only `.pending`
       placeholders left.
 
-      Remember Portuguese. The parity guard in `src/i18n/ui.ts` fails the
-      build when a key is missing from one language, but it cannot tell you
-      that a Portuguese string is still sitting in English.
+      Remember Portuguese and Spanish. The parity guard in `src/i18n/ui.ts`
+      fails the build when a key is missing from one language, but it cannot
+      tell you that a string is still sitting in English.
 - [ ] **Set the studio's real numbers** in `src/data/agency.json` before the
       stats band comes back. It was taken off the home page on 2026-09-24, and
       the file still holds the values for 2026-09-19 (0 delivered, 1 client).
@@ -165,8 +174,9 @@ that links out, not as an iframe.
 - [ ] Form endpoint configured, and a test submission actually received
 - [x] The unlaunched client project is cut from `/work` (2026-10-08), until
       the client agrees to be shown. Restore it from git history when they do.
-- [x] Social cards regenerated with the new hero, in English (`og-card.png`)
-      and Portuguese (`og-card-pt.png`, used on /pt pages). Remake them with
+- [x] Social cards regenerated with the new hero, in English (`og-card.png`),
+      Portuguese (`og-card-pt.png`, used on /pt pages) and Spanish
+      (`og-card-es.png`, on /es pages). Remake them with
       `node scripts/og-card.mjs` whenever the hero changes.
 - [ ] `npm run check && npm run build && npm run measure && npm run build`, so the
       types hold and the published figures match what actually ships
@@ -175,11 +185,11 @@ that links out, not as an iframe.
 - [ ] Routing proved locally with `wrangler dev` (section 0 table), then
       against the live host:
       ```bash
-      for u in /about /about/ /pt /pt/sobre-nos /about-us /en/work /nao-existe /.htaccess; do curl -sI "https://www.designactiv.com$u" | head -1; done
+      for u in /about /about/ /pt /pt/sobre-nos /es /es/nosotros /about-us /en/work /nao-existe /.htaccess; do curl -sI "https://www.designactiv.com$u" | head -1; done
       curl -sI https://powerstar7.com/pt/sobre-nos | grep -i location
       curl -sI https://designactiv.com/ | grep -i location
       ```
-      `/about`, `/pt`, `/pt/sobre-nos` return `200`; `/about/` redirects to
+      `/about`, `/pt`, `/pt/sobre-nos`, `/es`, `/es/nosotros` return `200`; `/about/` redirects to
       `/about`; `/about-us` and `/en/work` return `301`; `/nao-existe` is a
       `404` with the designed page; `/.htaccess` is a `404`; both domain
       checks show `Location: https://www.designactiv.com/...`

@@ -1,0 +1,690 @@
+/* =========================================================================
+   The header's big menus (David, 2026-12-21/22): one panel under the bar,
+   and the phone's sheet. Header.astro draws them, src/scripts/menu.js opens
+   them. The icons stand free, with no tile behind them, and a card is a line
+   around its content, never a fill; pointing at it firms the line (David,
+   2026-12-22).
+   ========================================================================= */
+
+.site-header,
+.ms {
+  --mm-line: color-mix(in srgb, var(--fg) 17%, transparent);
+  --mm-line-on: color-mix(in srgb, var(--fg) 62%, transparent);
+  --mm-ease: cubic-bezier(0.3, 0.7, 0.15, 1);
+}
+
+.theme-light :is(.site-header, .ms) {
+  --mm-line: #cfd8e5;
+  --mm-line-on: color-mix(in srgb, var(--fg) 60%, transparent);
+}
+
+/* The header is always in view: a focus landing in it must not move the page
+   (html has a scroll-padding for the sections under it). */
+:is(.site-header, .ms) :is(a, button) {
+  scroll-margin-top: calc(-1 * (var(--header-h) + var(--s2)));
+}
+
+:is(.mm, .ms) ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:is(.mm-chev, .ms__chev, .mm-arrow) path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- The panel under the bar ------------------------------------------------ */
+.mm,
+.mm-dim,
+.mm-chev,
+.mm-glow { display: none; }
+
+@media (min-width: 60.01rem) {
+  .mm,
+  .mm-dim,
+  .mm-glow { display: block; }
+
+  .mm-chev {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 22px;
+    block-size: 22px;
+    margin-inline: 1px -7px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--fg-muted);
+    cursor: pointer;
+    transition:
+      color var(--dur) var(--ease),
+      background-color var(--dur) var(--ease);
+  }
+
+  .mm-chev::after {
+    content: '';
+    position: absolute;
+    inset: -9px -4px -9px -2px;
+  }
+
+  .mm-chev svg {
+    inline-size: 12px;
+    block-size: 12px;
+    transition: transform 260ms var(--mm-ease);
+  }
+
+  .mm-chev:hover {
+    background: color-mix(in srgb, var(--fg) 12%, transparent);
+    color: var(--fg);
+  }
+
+  .is-open > .mm-chev { color: var(--fg); }
+  .is-open > .mm-chev svg { transform: rotate(180deg); }
+  .mm-chev:focus-visible { outline-offset: 0; }
+
+  /* While a menu is open its entry reaches down to it, so the pointer never
+     crosses a gap. */
+  .nav__list > .is-open::after {
+    content: '';
+    position: absolute;
+    inset: -14px 0 -24px;
+  }
+
+  /* One soft pill that slides to the entry you are on. */
+  .mm-glow {
+    position: absolute;
+    inset-block-start: calc(50% - 20px);
+    inset-inline-start: 0;
+    inline-size: var(--w, 0);
+    block-size: 40px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+    opacity: 0;
+    translate: var(--x, 0) 0;
+    transition:
+      opacity 160ms var(--ease),
+      translate 260ms var(--mm-ease),
+      inline-size 260ms var(--mm-ease);
+  }
+
+  .mm-glow.is-on { opacity: 1; }
+
+  /* The panel: menu.js gives it its place (--x), its size (--w, --h) and the
+     point it grows from (--ox). */
+  .mm {
+    position: absolute;
+    z-index: 5;
+    inset-block-start: calc(100% + 24px);
+    inset-inline-start: 0;
+    inline-size: var(--w, 0);
+    block-size: var(--h, 0);
+    border-radius: var(--radius-float);
+    outline: 1px solid transparent; /* seen in forced colours, where the shadow is not */
+    background-color: #191a19;
+    box-shadow:
+      0 0 0 1px var(--surface-edge),
+      0 36px 80px -32px rgb(0 0 0 / 0.75),
+      0 8px 24px -12px rgb(0 0 0 / 0.4);
+    opacity: 0;
+    visibility: hidden;
+    translate: var(--x, 0) -8px;
+    scale: 0.985;
+    transform-origin: var(--ox, 50%) 0;
+    transition:
+      opacity 150ms var(--ease),
+      visibility 0s 150ms,
+      scale 150ms var(--ease),
+      translate 260ms var(--mm-ease),
+      inline-size 260ms var(--mm-ease),
+      block-size 260ms var(--mm-ease);
+  }
+
+  .theme-light .mm {
+    background-color: var(--surface);
+    box-shadow:
+      0 0 0 1px var(--surface-edge),
+      0 36px 80px -32px rgb(12 40 90 / 0.38),
+      0 8px 24px -14px rgb(12 40 90 / 0.2);
+  }
+
+  .mm.is-open {
+    opacity: 1;
+    visibility: visible;
+    translate: var(--x, 0) 0;
+    scale: 1;
+    transition:
+      opacity 180ms var(--ease),
+      visibility 0s,
+      scale 260ms var(--mm-ease),
+      translate 260ms var(--mm-ease),
+      inline-size 260ms var(--mm-ease),
+      block-size 260ms var(--mm-ease);
+  }
+
+  /* Put in place at once, without travelling there. */
+  .mm.is-jump,
+  .mm.is-jump *,
+  .mm__pane.is-jump,
+  .mm-glow.is-jump { transition: none !important; }
+
+  .mm__stage {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    border-radius: inherit;
+  }
+
+  /* --d is the way it slides: 1 from the right, -1 from the left. */
+  .mm__pane {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    display: grid;
+    gap: 12px;
+    max-block-size: calc(100vh - var(--header-h) - 24px);
+    padding: 12px;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    translate: calc(-50% + var(--d, 0) * 36px) 0;
+    transition:
+      opacity 110ms linear,
+      visibility 0s 110ms,
+      translate 260ms var(--mm-ease);
+  }
+
+  .mm__pane.is-on {
+    opacity: 1;
+    visibility: visible;
+    translate: -50% 0;
+    transition:
+      opacity 200ms linear 50ms,
+      visibility 0s,
+      translate 260ms var(--mm-ease);
+  }
+
+  /* The items, and beside them the card that leads to the whole page. */
+  .mm__pane:is(.mm__pane--list, .mm__pane--few) {
+    grid-template-columns: minmax(0, 1fr) clamp(13.5rem, 18vw, 15.5rem);
+  }
+
+  .mm__main {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+
+  .mm__main:has(.mm__head) { grid-template-rows: auto 1fr; }
+
+  .mm__items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 4px;
+  }
+
+  .mm__items .is-wide { grid-column: 1 / -1; }
+
+  .mm__items .is-wide .mi {
+    block-size: 100%;
+    border-color: var(--mm-line);
+  }
+
+  .mm__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    margin: 0;
+    padding: 12px 12px 10px;
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+  }
+
+  .mm__head strong {
+    font-size: 1.125rem;
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.015em;
+    color: var(--fg);
+  }
+
+  /* Four items: outlined cards, the drawing above its words. */
+  .mm__pane--few .mm__items { gap: 8px; }
+
+  .mm__pane--few .mi {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 22px;
+    block-size: 100%;
+    padding: 16px 18px 20px;
+    border-color: var(--mm-line);
+  }
+
+  .mm__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* The page behind, slightly dimmed. Clicks still reach it. */
+  .mm-dim {
+    position: fixed;
+    inset: var(--header-h) 0 0;
+    z-index: 40;
+    background: rgb(4 6 10 / 0.42);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms var(--ease);
+  }
+
+  .theme-light .mm-dim { background: rgb(23 32 51 / 0.15); }
+  .mm-dim.is-on { opacity: 1; }
+}
+
+/* --- An item: a free drawing, a name, one line ---------------------------------- */
+:is(.mi, .mc, .mf) {
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--fg);
+  text-decoration: none;
+  transition: border-color 160ms var(--ease);
+}
+
+:is(.mi, .mc, .mf):focus-visible { outline-offset: 0; }
+
+.mi {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 11px 12px;
+}
+
+/* The drawings keep 8% of air inside their box: their ink starts where the
+   words do. */
+.mm .mi .icon { margin-inline-start: -4px; }
+
+.mi__text {
+  display: grid;
+  gap: 2px;
+}
+
+.mi__h {
+  font-size: 1rem;
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+
+.mi__b {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--fg-muted);
+  text-wrap: balance;
+}
+
+.mi--more {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  border-color: var(--mm-line);
+}
+
+.mm-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--accent-fn);
+}
+
+.mm-arrow svg {
+  inline-size: 22px;
+  block-size: 22px;
+  transition: translate 200ms var(--ease);
+}
+
+.mi .mm-arrow { margin-inline-end: 8px; }
+
+/* --- The card beside a list ---------------------------------------------------- */
+.mf {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-block-size: 15rem;
+  padding: 18px 18px 20px;
+  border-color: var(--mm-line);
+}
+
+.mf > .icon { margin-inline-start: -8px; }
+
+.mf__text {
+  display: grid;
+  gap: 6px;
+}
+
+.mf__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mf__h {
+  font-size: 1.375rem;
+  font-weight: var(--weight-medium);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.mf__b {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+
+.mf__mail {
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* --- The three projects ------------------------------------------------------------ */
+.mc {
+  display: grid;
+  align-content: start;
+  block-size: 100%;
+  gap: 12px;
+  padding: 8px 8px 14px;
+  border-color: var(--mm-line);
+}
+
+:is(.mc__shot, .mi__shot) {
+  display: block;
+  overflow: clip;
+  aspect-ratio: 8 / 5;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+
+:is(.mc__shot, .mi__shot) img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: scale 420ms var(--mm-ease);
+}
+
+/* Not asked for yet (menu.js): nothing to show, not a broken picture. */
+img[data-photo] { visibility: hidden; }
+
+.mc__text {
+  display: grid;
+  gap: 3px;
+  padding-inline: 6px;
+}
+
+.mc__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mc__tag {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--mm-line);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+@media (hover: hover) {
+  :is(.mm, .ms) :is(.mi, .mc, .mf):hover,
+  .mm__pane--few .mi:hover,
+  .mm__items .is-wide .mi:hover { border-color: var(--mm-line-on); }
+
+  :is(.mi, .mf):hover .mm-arrow svg { translate: 3px 0; }
+  .mc:hover .mc__shot img { scale: 1.035; }
+}
+
+/* === The phone's sheet =============================================================== */
+.ms { display: none; }
+
+@media (max-width: 60rem) {
+  /* The bar stays on top of the sheet, with the name and the same button. */
+  .site-header .site-header__cta {
+    transition:
+      opacity 160ms var(--ease),
+      visibility 0s,
+      background-color var(--dur) var(--ease);
+  }
+
+  .site-header.ms-open .site-header__cta {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 120ms var(--ease),
+      visibility 0s 120ms;
+  }
+
+  .ms {
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    block-size: 100dvh;
+    padding-block-start: var(--header-h);
+    background-color: var(--bg);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 180ms var(--ease),
+      visibility 0s 180ms;
+  }
+
+  .ms.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 200ms var(--ease),
+      visibility 0s;
+  }
+
+  .ms__scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 12px 32px;
+  }
+
+  .ms .ms__list {
+    display: grid;
+    gap: 8px;
+    max-inline-size: 40rem;
+    margin-inline: auto;
+  }
+
+  .ms__row {
+    border: 1px solid var(--mm-line);
+    border-radius: var(--radius-float);
+    translate: 0 14px;
+    opacity: 0;
+    transition:
+      translate 180ms var(--ease),
+      opacity 180ms var(--ease);
+  }
+
+  .ms.is-open .ms__row {
+    translate: 0 0;
+    opacity: 1;
+    transition:
+      translate 360ms var(--mm-ease) calc(var(--i) * 32ms),
+      opacity 240ms linear calc(var(--i) * 32ms);
+  }
+
+  .ms__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
+    min-block-size: 72px;
+    padding: 0 16px 0 22px;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: var(--fg);
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.025em;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ms__top:focus-visible { outline-offset: -2px; }
+
+  .ms__here {
+    display: inline-block;
+    inline-size: 7px;
+    block-size: 7px;
+    margin-inline-start: 10px;
+    border-radius: 999px;
+    background: var(--accent-fn);
+    vertical-align: middle;
+  }
+
+  .ms__chev {
+    display: grid;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+  }
+
+  .ms__chev svg {
+    inline-size: 16px;
+    block-size: 16px;
+    transition: transform 300ms var(--mm-ease);
+  }
+
+  .ms__row.is-open .ms__chev svg { transform: rotate(180deg); }
+
+  .ms__fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      grid-template-rows 300ms var(--mm-ease),
+      opacity 160ms linear,
+      visibility 0s 300ms;
+  }
+
+  .ms__row.is-open .ms__fold {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+    transition:
+      grid-template-rows 300ms var(--mm-ease),
+      opacity 240ms linear 60ms,
+      visibility 0s;
+  }
+
+  .ms__in {
+    min-block-size: 0;
+    overflow: clip;
+  }
+
+  .ms .ms__items {
+    display: grid;
+    gap: 2px;
+    padding: 0 8px 10px;
+  }
+
+  .ms__note {
+    margin: 0;
+    padding: 0 22px 10px;
+    font-size: 0.9375rem;
+    color: var(--fg-muted);
+  }
+
+  .ms .mi {
+    min-block-size: 76px;
+    padding: 8px;
+  }
+
+  .ms .mi__h { font-size: 1.0625rem; }
+  .ms .mi:active { border-color: var(--mm-line-on); }
+  .ms .mi:focus-visible { outline-offset: -2px; }
+  .ms .mi--shot { grid-template-columns: 104px minmax(0, 1fr); }
+
+  .ms__foot {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    padding: 8px 12px calc(14px + env(safe-area-inset-bottom));
+    background-color: var(--bg);
+  }
+
+  /* The rows fade out above the button instead of being cut by a line. */
+  .ms__foot::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    block-size: 28px;
+    background: linear-gradient(to top, var(--bg), transparent);
+    pointer-events: none;
+  }
+
+  .ms .ms__foot > * {
+    inline-size: 100%;
+    max-inline-size: 40rem;
+    margin-inline: auto;
+  }
+
+  .ms__cta {
+    justify-content: center;
+    min-block-size: 56px;
+    font-size: 1.125rem;
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 60rem), (max-width: 60rem) and (max-height: 30rem) {
+  .ms__foot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    inline-size: 100%;
+    max-inline-size: calc(40rem + 24px);
+    margin-inline: auto;
+  }
+
+  .ms__cta { min-block-size: 48px; }
+}
+
+/* --- Less motion: nothing slides, it is simply there (the Animation switch
+   does the same through global.css) --------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :is(.mm, .mm-glow, .mm-dim, .ms),
+  :is(.mm, .ms, .mm-chev) * {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+html.motion-off :is(.mm, .mm-glow, .mm-dim, .ms),
+html.motion-off :is(.mm, .ms, .mm-chev) * {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}

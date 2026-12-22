@@ -1,38 +1,37 @@
 ---
-/* A page's last word: "Start a project" at heading scale on a square blue
-   panel, the whole line one link, and beside it the pixel drawings the hero
-   used to show (a browser, a phone, a check), dissolving from one into the
-   next (HeroPixels' panel variant on HeroPixelsStill; David, 2026-11-28). The supporting line says
-   what happens after the click: closing.lead by default (the written scope
-   and price); the home page passes its shorter closing.short. It replaced
-   Closing.astro (the blue band); it must be the last frame inside a Sheet. */
-import HeroPixels from './HeroPixels.astro';
-import HeroPixelsStill from './HeroPixelsStill.astro';
+/* A page's last word: "Start a project" at heading scale on a blue panel,
+   the whole line one link, and beside it a drawing in dither that changes
+   every few seconds: a browser, a phone, a check. Each breaks into code
+   characters and settles into the next (src/scripts/drawings.js; David,
+   2026-12-22, in place of the pixel drawings of 2026-11-28). The supporting
+   line says what happens after the click: closing.lead by default (the
+   written scope and price); the home page passes its shorter closing.short.
+   It must be the last frame inside a Sheet. */
 import { useTranslations, route, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
   label?: string;
   lead?: string;
+  /** Where the line leads, when a page knows what the enquiry is about
+      (a case study passes Contact with its topic); Contact by default. */
+  href?: string;
 }
 
-const { lang, label, lead } = Astro.props;
+const { lang, label, lead, href } = Astro.props;
 const t = useTranslations(lang);
 ---
 
 <section class="frame frame--closing">
   <div class="panel panel--closing on-blue">
     <div class="panel__light" aria-hidden="true"></div>
-    <HeroPixels variant="panel" />
     <div class="panel__body">
-      <a class="closing__link" href={route('contact', lang)}>
+      <a class="closing__link" href={href ?? route('contact', lang)}>
         <span>{label ?? t('home.cta')}</span>
         <span class="closing__arrow" aria-hidden="true">&rarr;</span>
       </a>
       <p class="panel__lead">{lead ?? t('closing.lead')}</p>
     </div>
-    {/* The first drawing, still: what shows without JavaScript or with
-        reduced motion, and the box the live drawings are placed on. */}
-    <div class="panel__art"><HeroPixelsStill /></div>
+    <div class="panel__art"><canvas data-banner aria-hidden="true"></canvas></div>
   </div>
 </section>

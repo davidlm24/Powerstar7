@@ -1,8 +1,8 @@
 /* Accent words (David, 2026-10-14): a heading may set one word in the serif
-   italic (--font-accent). The copy marks it with asterisks, in both
-   languages — 'Five things, done *properly*.' — so the choice of word lives
-   with the sentence in ui.ts, and the parity guard there checks that the
-   English and Portuguese strings carry the same number of marks.
+   italic (--font-accent). The copy marks it with asterisks, in every
+   language — 'Five things, done *properly*.' — so the choice of word lives
+   with the sentence in ui.ts, and the parity guard there checks that
+   the string carries the same number of marks in each of them.
 
    Render a marked string with src/components/Accent.astro; use plain()
    anywhere the text leaves the page as text (a <title>, a meta tag, an

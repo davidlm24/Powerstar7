@@ -14,12 +14,14 @@
    describes it. */
 import Base from '../layouts/Base.astro';
 import Sheet from '../components/Sheet.astro';
+import Go from '../components/Go.astro';
 import PageTop from '../components/PageTop.astro';
 import Pluses from '../components/Pluses.astro';
 import ClosingPanel from '../components/ClosingPanel.astro';
-import Glyph, { type GlyphName } from '../components/Glyph.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../data/icons';
 import { CASES, WORK_SLUGS, casePath, shot } from '../data/work';
-import { useTranslations, metrics, type Lang } from '../i18n/ui';
+import { useTranslations, metrics, LOCALE, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -31,24 +33,29 @@ const t = useTranslations(lang);
 /* The measured figures sit under their own "Technical details" label, dated,
    because a visitor cannot check them but a reader who wants proof can use them. */
 const measuredOn = metrics.measuredAt
-  ? new Intl.DateTimeFormat(lang === 'pt' ? 'pt-BR' : 'en-GB', {
+  ? new Intl.DateTimeFormat(LOCALE[lang], {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
       timeZone: 'UTC',
-    }).format(new Date(metrics.measuredAt))
+    })
+      .format(new Date(metrics.measuredAt))
+      .replace(/ /g, '\u00a0')
   : '';
+
+/* 73.8 in English, 73,8 in Portuguese. */
+const weight = new Intl.NumberFormat(LOCALE[lang]).format(metrics.weightKb);
 
 const hasFigures = metrics.measuredAt !== null && metrics.weightKb > 0;
 
-/* Each claim about this site with the pixel glyph that says the same thing:
-   a server for speed, the hand for ease of use, the refused cookie for no
+/* Each claim about this site with the icon that says the same thing: a
+   server for speed, the hand for ease of use, the refused cookie for no
    trackers, the browser window for a site where things are easy to find. */
-const evidence: { g: GlyphName; text: string }[] = [
-  { g: 'hosting', text: t('work.this.list.1') },
-  { g: 'use', text: t('work.this.list.2') },
-  { g: 'consent', text: t('work.this.list.3') },
-  { g: 'web', text: t('work.this.list.4') },
+const evidence: { icon: IconName; text: string }[] = [
+  { icon: 'hosting', text: t('work.this.list.1') },
+  { icon: 'use', text: t('work.this.list.2') },
+  { icon: 'consent', text: t('work.this.list.3') },
+  { icon: 'web', text: t('work.this.list.4') },
 ];
 
 /* The "+" marks: the rails always, an inner column line only where a cell
@@ -74,7 +81,7 @@ const CARD_END = [0, 50, 75, 100];
             <Pluses at={[0, 100]} />
             <div class="grid">
               <a class="row project" href={casePath(slug, lang)}>
-                <div class="cell cell--flush span-4 project__media">
+                <div class="cell cell--shot span-4">
                   <img
                     src={cover.src}
                     srcset={cover.srcset}
@@ -100,7 +107,7 @@ const CARD_END = [0, 50, 75, 100];
                 </div>
                 <div class="cell project__go">
                   <span>
-                    {t('work.card.cta')} <span class="cell__go" aria-hidden="true">&rarr;</span>
+                    <Go text={t('work.card.cta')} cell />
                   </span>
                 </div>
               </a>
@@ -128,7 +135,7 @@ const CARD_END = [0, 50, 75, 100];
             evidence.map((e) => (
               <li class="cell" data-glyph-zone>
                 <span class="cell__art">
-                  <Glyph name={e.g} size={48} />
+                  <Icon name={e.icon} size={48} />
                 </span>
                 <p class="evidence__text">{e.text}</p>
               </li>
@@ -148,7 +155,7 @@ const CARD_END = [0, 50, 75, 100];
                 <div class="cell figure">
                   <dt>{t('home.proof.weight')}</dt>
                   <dd>
-                    {metrics.weightKb}
+                    {weight}
                     <span>KB</span>
                   </dd>
                 </div>
@@ -173,38 +180,6 @@ const CARD_END = [0, 50, 75, 100];
         (David, 2026-11-26). */}
     <ClosingPanel lang={lang} />
   </Sheet>
-
-  <script is:inline>
-    (function () {
-      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (reduce || !('IntersectionObserver' in window)) return;
-
-      // Each glyph's pixels light up once, when its cell first comes into view.
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          e.target.classList.add('is-play');
-          io.unobserve(e.target);
-        });
-      }, { threshold: 0.4 });
-      document.querySelectorAll('[data-glyph-zone]').forEach(function (el) {
-        io.observe(el);
-        // Replay on hover or focus; the class stays until the wave has run,
-        // so leaving early never cuts it off.
-        var t = 0;
-        var again = function (e) {
-          if (e.type === 'pointerenter' && e.pointerType !== 'mouse') return;
-          if (el.classList.contains('is-again')) return;
-          el.classList.add('is-again');
-          clearTimeout(t);
-          t = setTimeout(function () { el.classList.remove('is-again'); }, 1100);
-        };
-        el.addEventListener('pointerenter', again);
-        el.addEventListener('focusin', again);
-      });
-    })();
-  </script>
 </Base>
 
 <style>
@@ -214,22 +189,6 @@ const CARD_END = [0, 50, 75, 100];
   .project {
     color: inherit;
     text-decoration: none;
-  }
-
-  .project__media {
-    overflow: clip;
-  }
-
-  .project__media img {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-    transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
-    user-select: none;
-  }
-
-  .project:hover .project__media img {
-    transform: scale(1.012);
   }
 
   .project__h {
@@ -248,6 +207,7 @@ const CARD_END = [0, 50, 75, 100];
 
   .project__tag {
     font-size: var(--t-small);
+    letter-spacing: -0.01em; /* one line in Spanish too */
     font-weight: var(--weight-medium);
   }
 
@@ -290,6 +250,7 @@ const CARD_END = [0, 50, 75, 100];
   }
 
   .project:focus-visible {
+    border-radius: var(--radius-float);
     outline-offset: -4px;
   }
 
@@ -376,16 +337,6 @@ const CARD_END = [0, 50, 75, 100];
   @media (max-width: 39.99rem) {
     .this__head {
       min-block-size: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .project__media img {
-      transition: none;
-    }
-
-    .project:hover .project__media img {
-      transform: none;
     }
   }
 </style>

@@ -7,21 +7,21 @@
    §amount§ markers drawn by <Priced> (euros, with reais for the currency
    toggle), so a price changes in one place and a string never holds one.
 
-   The blue project card is the pricing card with the shine in its corner
-   (David): HeroPixels variant="corner" at its top right, away from the
-   price and the list. Its gradient ends darker (.panel__light--even): its
-   text runs the card's full width. */
+   The blue project card carries the page heads' soft light in its top right
+   corner (Field), away from the price and the list. */
 import Base from '../layouts/Base.astro';
 import Sheet from '../components/Sheet.astro';
+import Go from '../components/Go.astro';
 import PageTop from '../components/PageTop.astro';
 import Pluses from '../components/Pluses.astro';
 import Faq from '../components/Faq.astro';
 import ClosingPanel from '../components/ClosingPanel.astro';
 import Accent from '../components/Accent.astro';
 import Priced from '../components/Priced.astro';
-import HeroPixels from '../components/HeroPixels.astro';
+import Field from '../components/Field.astro';
 import { useTranslations, route, type Lang } from '../i18n/ui';
-import { PRICING } from '../data/pricing';
+import { PRICING, euros } from '../data/pricing';
+import { contactHref, type Topic } from '../data/topics';
 
 interface Props {
   lang: Lang;
@@ -34,35 +34,43 @@ const eur = (amount: number) => `§${amount}§`;
 const designIncludes = [1, 2, 3, 4, 5].map((n) => t(`services.design.i${n}` as 'services.design.i1'));
 const careIncludes = [1, 2, 3, 4, 5].map((n) => t(`services.care.i${n}` as 'services.care.i1'));
 
-/* One row per service, named and ordered as on the Services page. `to` is
-   that page's section; `anchor` is what its price link points at. The web
-   and care rows have no anchor of their own: their links land on the two
-   cards above (#price-web, #price-care), which say more. */
-const rows: { to: string; anchor?: string; name: string; text: string }[] = [
-  {
-    to: 'web',
-    name: t('svc.web.name'),
-    text: t('pricing.row.web', {
-      design: eur(PRICING.design),
-      page: eur(PRICING.addons.page),
-      language: eur(PRICING.addons.language),
-    }),
-  },
+/* One row per service, named and ordered as on the Services page, except web
+   design and website care: the two cards above them say more. `to` is the
+   service's section there; `anchor` is what its price link points at. */
+const rows: { to: string; anchor: string; name: string; text: string; topic: Topic; quote?: boolean }[] = [
   {
     to: 'brand',
+    topic: 'brand',
     anchor: 'price-brand',
     name: t('svc.brand.name'),
     text: t('pricing.row.brand', { identity: eur(PRICING.addons.identity), brand: eur(PRICING.addons.brand) }),
   },
-  { to: 'seo', anchor: 'price-seo', name: t('svc.seo.name'), text: t('pricing.row.seo') },
+  { to: 'seo', topic: 'seo', anchor: 'price-seo', name: t('svc.seo.name'), text: t('pricing.row.seo') },
   {
     to: 'email',
+    topic: 'email',
     anchor: 'price-email',
     name: t('svc.email.name'),
     text: t('pricing.row.email', { email: eur(PRICING.addons.email), automation: eur(PRICING.addons.automation) }),
   },
-  { to: 'systems', anchor: 'price-systems', name: t('svc.systems.name'), text: t('pricing.row.systems') },
-  { to: 'hosting', name: t('svc.hosting.name'), text: t('pricing.row.care', { care: eur(PRICING.care) }) },
+  /* These two are quoted, so their way on is a quote request, not only the
+     page they came from. */
+  {
+    to: 'booking',
+    topic: 'booking',
+    quote: true,
+    anchor: 'price-booking',
+    name: t('svc.systems.booking.h'),
+    text: t('pricing.row.booking'),
+  },
+  {
+    to: 'systems',
+    topic: 'systems',
+    quote: true,
+    anchor: 'price-systems',
+    name: t('svc.systems.name'),
+    text: t('pricing.row.systems'),
+  },
 ];
 
 /* The questions about money: the total, monthly costs, leaving, a second
@@ -75,17 +83,20 @@ const faqs = [
   { q: t('services.faq.q1'), a: t('services.faq.a1') },
 ];
 
+/* What a search result says: the two prices as plain text. */
+const description = t('pricing.description', { price: euros(PRICING.design, lang), care: euros(PRICING.care, lang) });
+
 const MID = [0, 50, 100];
 ---
 
-<Base lang={lang} page="pricing" title={t('pricing.title')} description={t('pricing.lead')}>
+<Base lang={lang} page="pricing" title={t('pricing.title')} description={description}>
   <Sheet>
     <PageTop title={t('pricing.h1')} lead={t('pricing.lead')} />
 
     {/* --- What things cost ------------------------------------------------- */}
     <section class="frame" id="pricing">
       <Pluses at={MID} />
-      <div class="grid">
+      <div class="grid plans">
         <div class="cell cell--head span-2">
           <h2 class="head__h"><Accent text={t('services.pricing.h2')} /></h2>
         </div>
@@ -102,8 +113,8 @@ const MID = [0, 50, 100];
         </div>
 
         <article class="cell plan plan--design panel on-blue span-2" id="price-web">
-          <div class="panel__light panel__light--even" aria-hidden="true"></div>
-          <HeroPixels variant="corner" focus="1 0" />
+          <div class="panel__light" aria-hidden="true"></div>
+          <Field name="card" />
           <div class="plan__body">
             <p class="plan__kind">{t('services.design.kind')}</p>
             <h3 class="plan__name">{t('services.design.name')}</h3>
@@ -113,11 +124,20 @@ const MID = [0, 50, 100];
               <span class="plan__unit">{t('services.pricing.from')}</span> <span class="plan__amount"><Priced text={eur(PRICING.design)} lang={lang} /></span>
             </p>
             <p class="plan__note">{t('services.design.note')}</p>
+            <p class="plan__note">
+              <Priced
+                text={t('services.design.extra', {
+                  page: eur(PRICING.addons.page),
+                  language: eur(PRICING.addons.language),
+                })}
+                lang={lang}
+              />
+            </p>
             <h4 class="plan__includes">{t('services.pricing.includes')}</h4>
             <ul class="plan__list plan__list--two">
               {designIncludes.map((item) => <li>{item}</li>)}
             </ul>
-            <a class="btn plan__cta" href={route('contact', lang)}>{t('home.cta')}</a>
+            <a class="btn plan__cta" href={contactHref(lang, 'web')}>{t('home.cta')}</a>
           </div>
         </article>
 
@@ -134,7 +154,7 @@ const MID = [0, 50, 100];
               {careIncludes.map((item) => <li>{item}</li>)}
             </ul>
             <p class="plan__note">{t('services.care.small')}</p>
-            <a class="btn btn--quiet plan__cta" href={route('contact', lang)}>{t('services.care.cta')}</a>
+            <a class="btn btn--quiet plan__cta" href={contactHref(lang, 'care')}>{t('services.care.cta')}</a>
           </div>
         </article>
       </div>
@@ -156,12 +176,14 @@ const MID = [0, 50, 100];
                 <li class="byservice__row" id={r.anchor}>
                   <h3 class="byservice__name">{r.name}</h3>
                   <a class="byservice__link" href={`${route('services', lang)}#${r.to}`}>
-                    {t('pricing.row.link')}
-                    <span class="visually-hidden"> — {r.name}</span> <span aria-hidden="true">&rarr;</span>
+                    <Go text={t('pricing.row.link')} name={r.name} />
                   </a>
                   <p class="byservice__b">
                     <Priced text={r.text} lang={lang} />
                   </p>
+                  <a class="byservice__link byservice__ask" href={contactHref(lang, r.topic)}>
+                    <Go text={r.quote ? t('pricing.row.quote') : t('services.ask')} name={r.name} />
+                  </a>
                 </li>
               ))
             }
@@ -176,7 +198,6 @@ const MID = [0, 50, 100];
     <ClosingPanel lang={lang} />
   </Sheet>
 </Base>
-
 
 <style>
   /* The shared grid, panels and questions live in src/styles/grid.css. */
@@ -199,7 +220,7 @@ const MID = [0, 50, 100];
   .currency__btns { display: inline-flex; }
 
   .currency__btn {
-    min-block-size: 2.5rem;
+    min-block-size: 2.75rem;
     padding: 0.4rem 0.9rem;
     font: inherit;
     font-size: var(--t-small);
@@ -236,8 +257,34 @@ const MID = [0, 50, 100];
   /* --- The two plans ------------------------------------------------------------ */
   .plan {
     isolation: isolate;
-    overflow: clip;
+    align-content: stretch;
     padding: 0;
+  }
+
+  /* The blue one is a panel, so it sits inside the lines as they all do; the
+     cells around it draw the lines it would have. */
+  .plan--design {
+    margin: var(--panel-gap);
+    border: 0;
+  }
+
+  .plan--care { box-shadow: -1px 0 0 var(--rail); }
+
+  .plans > .cell--head { box-shadow: 0 1px 0 var(--rail); }
+
+  @media (max-width: 60rem) {
+    .plan--care,
+    .plans > .cell--head { box-shadow: none; }
+
+    .plans > .cell--lead { border-block-end: 1px solid var(--rail); }
+  }
+
+  /* Side by side, the white plan starts and ends level with the blue one,
+     which sits a panel's gap inside the lines. */
+  @media (min-width: 60.01rem) {
+    .plan--care .plan__body {
+      padding-block: calc(var(--cell-pad) + var(--panel-gap) - 1px) calc(var(--cell-pad) + var(--panel-gap));
+    }
   }
 
   .plan__body {
@@ -247,14 +294,7 @@ const MID = [0, 50, 100];
     flex-direction: column;
     gap: var(--s3);
     block-size: 100%;
-    padding: clamp(var(--s4), 3vw, var(--s5));
-  }
-
-  /* The shine on the blue card: top right, gone before the list's second
-     column (measured). */
-  .plan--design :global(.hero-px--corner) {
-    -webkit-mask-image: radial-gradient(ellipse 48% 42% at 100% 0%, #000 12%, rgb(0 0 0 / 0.3) 38%, transparent 72%);
-    mask-image: radial-gradient(ellipse 48% 42% at 100% 0%, #000 12%, rgb(0 0 0 / 0.3) 38%, transparent 72%);
+    padding: var(--cell-pad);
   }
 
   .plan__kind {
@@ -410,6 +450,8 @@ const MID = [0, 50, 100];
   .plan,
   .byservice__row { scroll-margin-block-start: 1.5rem; }
 
+  .byservice__ask { grid-column: 1 / -1; justify-self: start; }
+
   /* Arriving from a service's "price details": its row is the marked one. */
   .byservice__row:target .byservice__name { color: var(--accent-fn); }
 
@@ -426,6 +468,6 @@ const MID = [0, 50, 100];
   @media (max-width: 30rem) {
     .byservice__row { grid-template-columns: minmax(0, 1fr); }
     .byservice__link { order: 3; }
+    .byservice__ask { order: 4; }
   }
-
 </style>

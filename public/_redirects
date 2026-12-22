@@ -23,6 +23,7 @@
 #
 # Nothing to declare here: /pt, /pt/sobre-nos, /pt/servicos, /pt/trabalhos,
 # /pt/contato, /pt/aviso-legal and /pt/privacidade are all served directly.
+# So is everything under /es/, the Spanish section (2026-12-22).
 
 # --- Pages the rebuild renamed or merged (301) ------------------------------
 # Exact paths first: Cloudflare evaluates them before the splat rules below.

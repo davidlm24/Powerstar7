@@ -11,9 +11,11 @@
    The page says plainly that the business is a concept. */
 import Base from '../layouts/Base.astro';
 import Sheet from '../components/Sheet.astro';
+import Go from '../components/Go.astro';
 import Pluses from '../components/Pluses.astro';
 import ClosingPanel from '../components/ClosingPanel.astro';
-import { CASES, casePath, nextCase, shot, type ShotName, type WorkSlug } from '../data/work';
+import { CASES, casePath, casePaths, nextCase, shot, type ShotName, type WorkSlug } from '../data/work';
+import { contactHref } from '../data/topics';
 import { useTranslations, route, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -26,7 +28,10 @@ const t = useTranslations(lang);
 const cs = CASES[slug];
 const c = cs.copy[lang];
 const next = nextCase(slug);
-const paths = { en: casePath(slug, 'en'), pt: casePath(slug, 'pt') };
+const paths = casePaths(slug);
+/* One enquiry per project, about what the project shows: Contact opens on
+   its topic and remembers which example the visitor came from. */
+const ask = contactHref(lang, cs.topic, slug);
 
 /* One image's attributes. Everything below the cover loads lazily. */
 const img = (name: ShotName, sizes: string, eager = false) => {
@@ -49,10 +54,10 @@ const WIDE = '(max-width: 90rem) 100vw, 88rem';
 const HALF = '(max-width: 60rem) 100vw, 44rem';
 ---
 
-<Base lang={lang} page="work" paths={paths} title={t('case.title', { name: cs.name })} description={c.summary}>
+<Base lang={lang} page="work" paths={paths} title={t('case.title', { name: cs.name })} description={c.summary.replace(/\u2060/g, '')}>
   <Sheet>
     {/* --- The name, what it is, the cover ------------------------------------- */}
-    <section class="frame frame--top">
+    <section class="frame">
       <Pluses at={[0, 75, 100]} narrow={[0, 100]} />
       <div class="grid">
         <div class="cell span-3 case__head">
@@ -77,7 +82,7 @@ const HALF = '(max-width: 60rem) 100vw, 44rem';
             </dd>
           </div>
         </dl>
-        <figure class="cell cell--flush span-4 case__shot">
+        <figure class="cell cell--shot span-4 case__shot">
           <img {...img('cover', WIDE, true)} />
         </figure>
       </div>
@@ -117,7 +122,7 @@ const HALF = '(max-width: 60rem) 100vw, 44rem';
         <div class="cell cell--lead span-2">
           <p class="head__lead">{c.brandCaption}</p>
         </div>
-        <figure class="cell cell--flush span-4 case__shot">
+        <figure class="cell cell--shot span-4 case__shot">
           <img {...img('brand', WIDE)} />
         </figure>
       </div>
@@ -128,7 +133,7 @@ const HALF = '(max-width: 60rem) 100vw, 44rem';
     <section class="frame">
       <Pluses at={[0, 50, 100]} narrow={[0, 100]} />
       <div class="grid">
-        <figure class="cell cell--flush span-2 case__shot case__shot--tall">
+        <figure class="cell cell--shot span-2 case__shot case__shot--tall">
           <img {...img('home', HALF)} />
         </figure>
         <div class="cell span-2 case__notes">
@@ -157,7 +162,7 @@ const HALF = '(max-width: 60rem) 100vw, 44rem';
         <div class="cell cell--head span-4 case__flowhead">
           <h2 class="head__h">{c.flowH}</h2>
         </div>
-        <figure class="cell cell--flush span-4 case__shot">
+        <figure class="cell cell--shot span-4 case__shot">
           <img {...img('flow', WIDE)} />
         </figure>
         <ol class="row case__steps">
@@ -177,7 +182,7 @@ const HALF = '(max-width: 60rem) 100vw, 44rem';
         <div class="cell cell--lead span-2">
           <p class="head__lead">{c.extraCaption}</p>
         </div>
-        <figure class="cell cell--flush span-4 case__shot">
+        <figure class="cell cell--shot span-4 case__shot">
           <img {...img('extra', WIDE)} />
         </figure>
       </div>
@@ -193,7 +198,7 @@ const HALF = '(max-width: 60rem) 100vw, 44rem';
             <a class="cell cell--link span-2 case__go" href={casePath(next, lang)}>
               <span class="case__label">{t('case.next')}</span>
               <span class="cell__h cell__h--big">
-                {CASES[next].name} <span class="cell__go" aria-hidden="true">&rarr;</span>
+                <Go text={CASES[next].name} cell />
               </span>
               <span class="cell__b">{CASES[next].copy[lang].summary}</span>
             </a>
@@ -205,16 +210,16 @@ const HALF = '(max-width: 60rem) 100vw, 44rem';
             </a>
           )
         }
-        <a class="cell cell--link span-2 case__go" href={route('contact', lang)}>
+        <a class="cell cell--link span-2 case__go" href={ask}>
           <span class="cell__h cell__h--big">
-            {t('case.cta')} <span class="cell__go" aria-hidden="true">&rarr;</span>
+            <Go text={c.cta} cell />
           </span>
         </a>
       </div>
       <Pluses at={[0, 50, 100]} narrow={[0, 100]} end />
     </section>
 
-    <ClosingPanel lang={lang} />
+    <ClosingPanel lang={lang} href={ask} />
   </Sheet>
 </Base>
 
@@ -286,15 +291,9 @@ const HALF = '(max-width: 60rem) 100vw, 44rem';
   }
 
   /* --- The images ----------------------------------------------------------------- */
-  .case__shot {
-    margin: 0;
-    overflow: clip;
-  }
+  .case__shot { margin: 0; }
 
   .case__shot img {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
     user-select: none;
     -webkit-user-drag: none;
   }

@@ -1,0 +1,19 @@
+---
+/* One of the site's icons, printed in dither by src/scripts/main.js: a solid
+   shape in the text's colour and one in the icons' purple. Pointed at, or
+   with the focus in its card ([data-glyph-zone], a link or a list item), it
+   breaks into characters and settles as a second drawing.
+
+   Always decorative: the name beside it says what it is. Without JavaScript
+   there is no icon and no gap for one (global.css). */
+import type { IconName } from '../data/icons';
+
+interface Props {
+  name: IconName;
+  size?: number;
+}
+
+const { name, size = 96 } = Astro.props;
+---
+
+<canvas class="icon" data-icon={name} data-size={size} style={`--s: ${size}px`} aria-hidden="true"></canvas>

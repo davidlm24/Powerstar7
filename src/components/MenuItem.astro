@@ -1,0 +1,29 @@
+---
+/* One entry of the header's menus: a free-standing icon, a name and one
+   line. With `more` it is the row that leads to the whole page: outlined,
+   with an arrow. Styled in src/styles/menu.css. */
+import type { MenuItem } from '../data/menus';
+import type { Lang } from '../i18n/ui';
+import Icon from './Icon.astro';
+import MenuArrow from './MenuArrow.astro';
+import Priced from './Priced.astro';
+
+interface Props {
+  item: MenuItem;
+  lang: Lang;
+  more?: boolean;
+}
+
+const { item, lang, more = false } = Astro.props;
+---
+
+<li class:list={{ 'is-wide': item.wide }}>
+  <a class:list={['mi', more && 'mi--more']} href={item.href}>
+    <span class="mi__icon"><Icon name={item.icon} size={48} /></span>
+    <span class="mi__text">
+      <span class="mi__h">{item.h}</span>
+      <span class="mi__b"><Priced text={item.b} lang={lang} /></span>
+    </span>
+    {more && <MenuArrow />}
+  </a>
+</li>

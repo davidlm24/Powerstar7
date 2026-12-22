@@ -15,8 +15,9 @@ import cloudflare from '@astrojs/cloudflare';
  *
  * Portuguese lives under /pt/ with Portuguese slugs, so the legacy Sitejet
  * URL /pt/sobre-nos resolves to the real page again instead of 301ing to
- * English. `fallbackType` is deliberately unset — a missing PT page should
- * 404 rather than silently serve English under a Portuguese URL.
+ * English. `fallbackType` is deliberately unset — a missing page should
+ * 404 rather than silently serve English under a Portuguese or Spanish URL.
+ * Spanish lives under /es/ the same way (2026-12-22).
  */
 export default defineConfig({
   site: 'https://www.designactiv.com',
@@ -32,7 +33,7 @@ export default defineConfig({
   },
 
   i18n: {
-    locales: ['en', 'pt'],
+    locales: ['en', 'pt', 'es'],
     defaultLocale: 'en',
     routing: {
       prefixDefaultLocale: false,

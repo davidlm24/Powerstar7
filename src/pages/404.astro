@@ -1,72 +1,74 @@
 ---
-/* One 404 serves both languages. The host cannot know which language a
-   broken URL was meant to be in, so the page offers both rather than
+/* One 404 serves every language. The host cannot know which language a
+   broken URL was meant to be in, so the page offers them all rather than
    guessing. It is the only page with no canonical URL of its own, and it
    passes no `page` prop to Base, so it stays out of the index.
 
    The 2026-11 grid design (src/styles/grid.css), one section of the sheet:
-   the headline and the way home in a wide title cell, with a pixel glyph in
-   the fourth column; then English and Portuguese side by side, each a
-   half-width cell with its lead and its links. There is no blue panel and
-   no closing panel here: a lost visitor needs a way out, not a pitch. */
+   the headline and the ways home across the top; then a column for each
+   language with its lead and its links, and an icon in the fourth. There is
+   no blue panel and no closing panel here: a lost visitor needs a way out,
+   not a pitch. */
 import Base from '../layouts/Base.astro';
 import Sheet from '../components/Sheet.astro';
 import Pluses from '../components/Pluses.astro';
-import Glyph from '../components/Glyph.astro';
-import { useTranslations, route, ROUTES } from '../i18n/ui';
+import Icon from '../components/Icon.astro';
+import { useTranslations, route, LANGS } from '../i18n/ui';
 
-const t = useTranslations('en');
-const pt = useTranslations('pt');
+const PAGES = ['home', 'work', 'services', 'pricing', 'about', 'contact'] as const;
+const NAME = { en: 'English', pt: 'Português', es: 'Español' } as const;
 
-const links = (['home', 'work', 'services', 'pricing', 'about', 'contact'] as const).map((key) => ({
-  en: { href: ROUTES[key].en, label: t(`nav.${key}` as any) },
-  pt: { href: ROUTES[key].pt, label: pt(`nav.${key}` as any) },
-}));
+const all = LANGS.map((lang) => {
+  const t = useTranslations(lang);
+  return {
+    lang,
+    name: NAME[lang],
+    title: t('nf.title'),
+    h1: t('nf.h1'),
+    lead: t('nf.lead'),
+    home: t('nf.home'),
+    links: PAGES.map((key) => ({ href: route(key, lang), label: t(`nav.${key}` as const) })),
+  };
+});
+const [en, ...others] = all;
 
-/* The first row meets the top line at the rails and at the 75% column line
-   (a three-column title beside the glyph); the last row is two halves. */
-const TOP = [0, 75, 100];
-const END = [0, 50, 100];
+/* Every language in the tab too. */
+const title = [en.title.split(' — ')[0], ...others.map((o) => o.title.split(' — ')[0])].join(' · ') + ' — DesignActiv';
 ---
 
-<Base lang="en" title={t('nf.title')}>
+<Base lang="en" title={title}>
   <Sheet>
     <section class="frame nf">
-      <Pluses at={TOP} />
+      <Pluses />
       <div class="grid">
-        <div class="cell cell--head span-3 nf__head">
-          <h1 class="head__h nf__h1">{t('nf.h1')}</h1>
-          <p class="head__lead nf__h1-pt" lang="pt">{pt('nf.h1')}</p>
+        <div class="cell cell--head span-4 nf__head">
+          <h1 class="head__h nf__h1">{en.h1}</h1>
+          <div class="nf__also">
+            {others.map((o) => <p class="head__lead" lang={o.lang}>{o.h1}</p>)}
+          </div>
           <p class="nf__back">
-            <a class="btn" href={route('home', 'en')}>{t('nf.home')}</a>
-            <a class="btn btn--quiet" href={route('home', 'pt')} lang="pt">{pt('nf.home')}</a>
+            {all.map((o, i) => (
+              <a class:list={['btn', i > 0 && 'btn--quiet']} href={route('home', o.lang)} lang={o.lang}>{o.home}</a>
+            ))}
           </p>
         </div>
+
+        {all.map((o) => (
+          <nav class="cell nf__lang" aria-label={o.name} lang={o.lang}>
+            <h2 class="nf__nav-h">{o.name}</h2>
+            <p class="nf__lead">{o.lead}</p>
+            <ul class="nf__list">
+              {o.links.map((l) => (
+                <li><a href={l.href}>{l.label} <span class="nf__go" aria-hidden="true">&rarr;</span></a></li>
+              ))}
+            </ul>
+          </nav>
+        ))}
         <div class="cell cell--art nf__art" aria-hidden="true">
-          <Glyph name="more" size={144} />
+          <Icon name="more" size={144} />
         </div>
-
-        <nav class="cell span-2 nf__lang" aria-label="English">
-          <h2 class="nf__nav-h">English</h2>
-          <p class="nf__lead">{t('nf.lead')}</p>
-          <ul class="nf__list">
-            {links.map((l) => (
-              <li><a href={l.en.href}>{l.en.label} <span class="nf__go" aria-hidden="true">&rarr;</span></a></li>
-            ))}
-          </ul>
-        </nav>
-
-        <nav class="cell span-2 nf__lang" aria-label="Português" lang="pt">
-          <h2 class="nf__nav-h">Português</h2>
-          <p class="nf__lead">{pt('nf.lead')}</p>
-          <ul class="nf__list">
-            {links.map((l) => (
-              <li><a href={l.pt.href}>{l.pt.label} <span class="nf__go" aria-hidden="true">&rarr;</span></a></li>
-            ))}
-          </ul>
-        </nav>
       </div>
-      <Pluses at={END} end />
+      <Pluses at={[0, 25, 50, 75, 100]} narrow={[0, 50, 100]} end />
     </section>
   </Sheet>
 </Base>
@@ -91,10 +93,6 @@ const END = [0, 50, 100];
     line-height: 1;
     letter-spacing: -0.045em;
     max-inline-size: 14ch;
-  }
-
-  .nf__h1-pt {
-    margin-block-start: 0.5rem;
   }
 
   .nf__back {
@@ -124,6 +122,11 @@ const END = [0, 50, 100];
     color: var(--fg-muted);
   }
 
+  /* The three lists start level, whichever lead is the longest. */
+  @media (min-width: 60.01rem) {
+    .nf__lead { min-block-size: 4lh; }
+  }
+
   .nf__list {
     display: grid;
     gap: 0.15rem;
@@ -136,7 +139,7 @@ const END = [0, 50, 100];
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding-block: 0.4rem;
+    min-block-size: 44px;
     font-size: 1.15rem;
     font-weight: 500;
     letter-spacing: -0.015em;
@@ -159,7 +162,7 @@ const END = [0, 50, 100];
     transform: translateX(4px);
   }
 
-  /* Two columns: the title takes the row and the glyph would sit alone in
+  /* Two columns: the title takes the row and the icon would sit alone in
      half of the next, so it steps out (it is decoration only). */
   @media (max-width: 60rem) {
     .nf__art {

@@ -1,7 +1,6 @@
 /* =========================================================================
-   Themes — on trial (David, 2026-11-25). A page opts in with theme="dark",
-   theme="light" or theme="switch" on Base; today that is only the
-   /lab/home-dark test page, so nothing here touches the live site.
+   Themes. Every page is dark by default, with a light theme the visitor can
+   switch to with the floating controls (Base.astro, theme="switch").
 
    Both themes work one level below the roles: the RAW palette is redefined,
    so every role built on it (--bg, --fg, …) and every component that reaches
@@ -15,7 +14,7 @@
      --accent-fn #47B5FF   8.6:1 /  7.9:1 (sky, Palette 4)
      --field-edge #77736b  3.9:1 on the card
      --blue #1363DF        3.6:1 (focus ring)
-     --glyph-dot #9B7BFF   6.1:1 (purple, the icons)
+     --glyph-accent #9B7BFF 6.1:1 (purple, the icons)
 
    Light, on the blue-grey ground #F1F4F8 (2026-12-16; it was Firecrawl's
    #F9F9F9) and the card #FFFFFF:
@@ -24,7 +23,7 @@
      --accent-fn #1363DF   4.9:1 /  5.4:1
      --field-edge #8A8A8A  3.1:1 / 3.5:1
      --blue #1363DF        4.9:1 (focus ring)
-     --glyph-dot #7C4DFF   4.4:1 (purple, the icons)
+     --glyph-accent #7C4DFF 4.4:1 (purple, the icons)
      --rail #E6E6E6        decorative (Firecrawl's #EDEDED, a step firmer)
 
    Solid buttons are --blue-fn with a white label in both: 5.42:1.
@@ -54,15 +53,20 @@
   --surface: #161613;
   --surface-edge: rgb(225 232 245 / 0.08);
   --plus: rgb(225 232 245 / 0.32);
-  /* The outline of small controls (the language pill, the menu button, the
-     footer switches): 3.5:1 on the ground, and still clear where the bar
+  /* The outline of small controls (the language pill, the menu button): 3.5:1 on the ground, and still clear where the bar
      passes over the blue hero (David, 2026-12-18). */
   --control-edge: rgb(238 242 248 / 0.4);
-  --glyph-dot: #9b7bff;
-  /* The pixel icons' accent (Glyph.astro), purple on every page
-     (David, 2026-12-16: "use the purple on icons"). */
+  /* The icons' accent (Icon.astro), purple on every page (David,
+     2026-12-16: "use the purple on icons"). */
   --glyph-accent: #9b7bff;
-  --header-glass: rgb(14 14 12 / 0.72);
+  --header-glass: rgb(14 14 12 / 0.82);
+  /* What floats over the page (the controls, the row of services). */
+  --glass: rgb(24 25 24 / 0.66);
+  --glass-edge: rgb(238 242 248 / 0.2);
+  --glass-shadow: 0 12px 32px -14px rgb(0 0 0 / 0.75);
+  /* The light under the cursor (cursor-light.js): a little lighter than the
+     ground. The muted text stays at 7:1 at its heart. */
+  --cursor-light: rgb(214 226 246 / 0.065);
   --float-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8);
 }
 
@@ -94,25 +98,55 @@
   --surface-edge: #dee4ec;
   --plus: rgb(23 32 51 / 0.28);
   --control-edge: rgb(23 32 51 / 0.55);
-  --glyph-dot: #7c4dff;
-  /* The pixel icons' accent (Glyph.astro), purple on every page
-     (David, 2026-12-16: "use the purple on icons"). */
+  /* The icons' accent (Icon.astro), purple on every page (David,
+     2026-12-16: "use the purple on icons"). */
   --glyph-accent: #7c4dff;
-  --header-glass: rgb(241 244 248 / 0.75);
+  --header-glass: rgb(241 244 248 / 0.9);
+  /* What floats over the page (the controls, the row of services). */
+  --glass: rgb(255 255 255 / 0.7);
+  --glass-edge: rgb(23 32 51 / 0.16);
+  --glass-shadow: 0 12px 28px -14px rgb(12 40 90 / 0.35);
+  /* The light under the cursor: a light gray. The muted text stays at 5:1 at
+     its heart. */
+  --cursor-light: rgb(40 56 86 / 0.06);
   --float-shadow: 0 24px 48px -28px rgb(12 40 90 / 0.35);
 }
 
 /* --- Shared by both themes ------------------------------------------------ */
 :is(.theme-dark, .theme-light) {
-  /* Corners (David, 2026-11-25: "less radius"): cards and windows 6px,
-     fields 4px. The blue panels (hero, page heads, closing, the price card)
-     are rounded again since 2026-12-16, 8px, set 10px inside the grid's
-     lines (--panel-gap), after being square from round 7. Buttons stay
-     pills. Grid cells have none: their lines are shared. */
-  --radius: 6px;
-  --radius-sm: 4px;
-  --radius-float: 8px;
+  /* Corners, the soft grid (David, 2026-12-22): the page's long lines and
+     its "+" marks stay, and what lies between them is rounded: panels,
+     pictures and menus 14px, cards 10px, fields and small tiles 8px. The
+     blue panels and pictures sit --panel-gap inside the lines. Buttons stay
+     pills; grid cells have no corners, their lines are shared. */
+  --radius: 10px;
+  --radius-sm: 8px;
+  --radius-float: 14px;
   --panel-gap: 10px;
+
+  --glass-blur: blur(18px) saturate(1.5);
+  /* The floating controls' height and their distance to the window's edges. */
+  --float-h: 52px;
+  --float-gap: 16px;
+
+  /* The paper's grain (David, 2026-12-22: "a subtle grain, more refined"):
+     even noise without clumps, one tile per screen density, so a grain is
+     always one real dot of the screen (scripts/grain.mjs). It is in the
+     backgrounds, never over words, photographs or drawings. */
+  --grain: image-set(
+    url('/assets/img/grain-1x.webp') 1x,
+    url('/assets/img/grain-125x.webp') 1.25x,
+    url('/assets/img/grain-15x.webp') 1.5x,
+    url('/assets/img/grain-2x.webp') 2x
+  );
+  --grain-size: 96px;
+}
+
+/* The grounds that carry it. Grid cells have none of their own: the page's
+   shows through them. */
+:is(.theme-dark, .theme-light) :is(body, .site-header, .site-footer, .mm, .ms, .ms__foot) {
+  background-image: var(--grain);
+  background-size: var(--grain-size);
 }
 
 /* Solid buttons stay on the darker blue so their white label clears AA. */
@@ -139,7 +173,7 @@
 :is(.theme-dark, .theme-light) .btn--quiet {
   --btn-bg: transparent;
   --btn-fg: var(--fg);
-  border-color: var(--surface-edge);
+  border-color: var(--control-edge);
 }
 
 .theme-dark .btn--quiet {
@@ -166,14 +200,25 @@
   color: #1363df;
 }
 
+@media (max-width: 60rem) {
+  :is(.theme-dark, .theme-light) { --float-h: 48px; }
+}
+
+/* No blur to be had, or none wanted: the glass is solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root:is(.theme-dark, .theme-light) { --glass: var(--surface); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:is(.theme-dark, .theme-light) { --glass: var(--surface); }
+}
+
 /* --- Header: the full-width bar with blur behind it ------------------- */
 /* Not a pill (David, 2026-11-25): the site's own frosted rectangle, always
    on, with the rail line under it. :root raises these above Header.astro's
-   own scoped rules, which otherwise won until the page scrolled, so the bar
-   changed height and colour on the first scroll (review GV-3). The padding
+   own scoped rules. The padding
    keeps the bar at --header-h (72px with its 1px line) at all times. */
-:root:is(.theme-dark, .theme-light) .site-header,
-:root:is(.theme-dark, .theme-light) .site-header.is-stuck {
+:root:is(.theme-dark, .theme-light) .site-header {
   padding-block: 0.875rem calc(0.875rem - 1px);
   background-color: var(--header-glass);
   border-block-end-color: var(--rail);
@@ -182,32 +227,25 @@
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root:is(.theme-dark, .theme-light) .site-header,
-  :root:is(.theme-dark, .theme-light) .site-header.is-stuck { background-color: var(--paper); }
+  :root:is(.theme-dark, .theme-light) .site-header { background-color: var(--paper); }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :root:is(.theme-dark, .theme-light) .site-header,
-  :root:is(.theme-dark, .theme-light) .site-header.is-stuck { background-color: var(--paper); }
+  :root:is(.theme-dark, .theme-light) .site-header { background-color: var(--paper); }
 }
 
 :is(.theme-dark, .theme-light) .site-header__row {
   justify-content: flex-start;
 }
 
-/* On a phone the links leave the row for the panel, and this pushes the
-   two square buttons to the right. The bar reads in DOM order (wordmark,
-   theme, menu), so the focus order matches what is seen (review A9). */
+/* On a phone the links leave the row for the sheet, and this pushes the
+   buttons to the right. */
 :is(.theme-dark, .theme-light) .site-header .wordmark {
   margin-inline-end: auto;
 }
 
 :is(.theme-dark, .theme-light) .site-header__cta { white-space: nowrap; }
 
-/* "Start a project" stays in the bar at every width (David, 2026-12-16:
-   "always showing"); Header.astro sizes it, and drops it only below 360px.
-   The theme button has moved to the footer and the links sit in fixed
-   slots, so the row fits from the full nav's 60rem up. */
 
 /* --- On the blue: white text, white buttons, a pale dot sheen ------------- */
 :is(.theme-dark, .theme-light) .on-blue {
@@ -247,12 +285,6 @@
   box-shadow: none;
 }
 
-/* In the hero the quiet button may sit where the blue starts to fade:
-   give it the blue itself, so its white label is 5.47:1 anywhere. */
-:is(.theme-dark, .theme-light) .hero.on-blue .btn--quiet {
-  --btn-bg: var(--blue-fn);
-}
-
 /* An opaque darker blue on hover and focus, not a white tint: the white
    label is 7.6:1 on it and 4.8:1 on the sheen's dots (review A3). */
 :is(.theme-dark, .theme-light) .on-blue .btn--quiet:hover,
@@ -269,8 +301,7 @@
   box-shadow: 0 0 0 3px #0b3f99;
 }
 
-/* The rails run through the header's bottom line too (it is transparent
-   until the page scrolls, and the rails stopped 1px short of it). */
+/* The rails run through the header's bottom line too. */
 :is(.theme-dark, .theme-light) .site-header.rails::before,
 :is(.theme-dark, .theme-light) .site-header.rails::after {
   inset-block-end: -1px;
@@ -287,7 +318,7 @@
 }
 
 /* --- The light/dark switch ------------------------------------------------ */
-/* Header.astro's toggle swaps the theme inside document.startViewTransition()
+/* Controls.astro's switch swaps the theme inside document.startViewTransition()
    and grows the new theme out of the button as a circle: a clip-path on
    ::view-transition-new(root), animated from the script (480ms,
    cubic-bezier(.2,.7,.2,1)). The browser's own cross-fade is off, so the old
@@ -307,8 +338,9 @@
    new page can paint, so there is no blank frame or repaint, and then the
    two cross-fade in 200ms. Base.astro marks the moment with .page-vt; it
    comes after the theme rule above, so it overrides its animation: none.
-   Without .page-vt (animation turned off) the swap is a clean cut. */
-@view-transition { navigation: auto; }
+   Without .page-vt (animation turned off) the swap is a clean cut. The rule
+   that asks for it, @view-transition, is in Base.astro's head: in a file it
+   can arrive after the browser has decided. */
 
 @keyframes page-vt-out { to { opacity: 0; } }
 @keyframes page-vt-in { from { opacity: 0; } }

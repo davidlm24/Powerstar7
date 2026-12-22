@@ -12,7 +12,7 @@ import Sheet from '../components/Sheet.astro';
 import PageTop from '../components/PageTop.astro';
 import Pluses from '../components/Pluses.astro';
 import Notice from '../components/Notice.astro';
-import { useTranslations, CONTACT, type Lang } from '../i18n/ui';
+import { useTranslations, CONTACT, LOCALE, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -31,7 +31,13 @@ const sections = [
 
 /* Kept in step with the content by hand: bump it whenever the policy text
    below changes, not whenever the site is rebuilt. */
-const updated = '2026-11-30';
+const updated = '2026-12-22';
+const updatedText = new Intl.DateTimeFormat(LOCALE[lang], {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date(updated));
 ---
 
 <Base lang={lang} page="privacy" title={t('privacy.title')} description={t('privacy.lead')}>
@@ -81,7 +87,7 @@ const updated = '2026-11-30';
           <div class="cell span-3 doc__b">
             <div class="prose">
               <p>
-                <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+                <a class="mail-link" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
               </p>
             </div>
           </div>
@@ -89,7 +95,7 @@ const updated = '2026-11-30';
 
         <div class="cell span-4 doc__updated">
           <p class="updated">
-            {t('privacy.updated')}: <time datetime={updated}>{updated}</time>
+            {t('privacy.updated')}: <time datetime={updated}>{updatedText}</time>
           </p>
         </div>
       </div>
@@ -113,14 +119,15 @@ const updated = '2026-11-30';
     color: var(--fg);
   }
 
-  /* The notice brings its own margin and width cap for the old layout; in a
-     cell the padding does that job. */
-  /* The notice fills its cell, square like the grid; its text keeps a
-     reading measure (review GV-9). */
+  /* The notice sits inside the lines as the blue panels do, with the same
+     gap and corners; its text keeps a reading measure. */
+  .doc__notice { padding: var(--panel-gap); }
+
   .doc__notice :global(.notice) {
     margin: 0;
     max-width: none;
-    border-radius: 0;
+    padding: calc(var(--cell-pad) - var(--panel-gap));
+    border-radius: var(--radius-float);
   }
 
   .doc__notice :global(.notice__body) {
