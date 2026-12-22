@@ -2,8 +2,8 @@
    in them; this opens, moves and closes it.
 
    Above 60rem every entry but Home has a small chevron button, and they all
-   open ONE panel under the bar: moving along the bar slides and resizes that
-   panel to the next content instead of closing one box and opening another.
+   open ONE panel that hangs from the bar: moving along the bar slides the
+   next content into that panel instead of closing one box and opening another.
    The entry itself is still a link to its page.
 
    At 60rem and below the menu button opens a full-height sheet: large rows
@@ -89,7 +89,7 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
   let how = ''; // 'hover', or 'pin' when it was opened on purpose: then leaving with the pointer does not close it
   let timer = 0;
   let closedAt = 0;
-  const pointer = { x: 0, y: 0, vx: 0, vy: 0 };
+  const pointer = { x: 0, y: 0, vx: 0, vy: 0, at: 0 };
   const cancel = () => clearTimeout(timer);
 
   /* The soft pill behind the entry you are on. */
@@ -101,7 +101,7 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
     const at = entry.li.getBoundingClientRect();
     const fresh = !glow.classList.contains('is-on');
     if (fresh) glow.classList.add('is-jump');
-    glow.style.setProperty('--x', `${(at.left - nav.getBoundingClientRect().left).toFixed(1)}px`);
+    glow.style.setProperty('--x', `${(at.left - bar.getBoundingClientRect().left).toFixed(1)}px`);
     glow.style.setProperty('--w', `${at.width.toFixed(1)}px`);
     if (fresh) {
       void glow.offsetWidth;
@@ -110,23 +110,9 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
     glow.classList.add('is-on');
   };
 
-  /* The panel's place: under its entry, its sides no further out than the
-     page's own panels and grid. */
-  const place = (entry) => {
-    const page = root.clientWidth;
-    const frame = document.querySelector('#main .panel, #main .frame') || bar.querySelector('.wordmark');
-    const edge = Math.max(12, Math.round(frame.getBoundingClientRect().left));
-    const width = Math.min(Number(entry.pane.dataset.width), page - 2 * edge);
-    const at = entry.li.getBoundingClientRect();
-    const middle = at.left + at.width / 2;
-    const x = Math.max(edge, Math.min(page - edge - width, middle - width / 2));
-    entry.pane.style.inlineSize = `${width}px`;
-    const height = Math.min(entry.pane.offsetHeight, window.innerHeight - bar.offsetHeight - 24);
-    panel.style.setProperty('--x', `${Math.round(x - nav.getBoundingClientRect().left)}px`);
-    panel.style.setProperty('--w', `${width}px`);
-    panel.style.setProperty('--h', `${height}px`);
-    panel.style.setProperty('--ox', `${Math.round(middle - x)}px`);
-  };
+  /* The panel goes from line to line (menu.css), as tall as its content: the
+     pane, and the panel's own bottom line. */
+  const fit = (entry) => panel.style.setProperty('--h', `${entry.pane.offsetHeight + 1}px`);
 
   const open = (i, by) => {
     cancel();
@@ -143,7 +129,7 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
     if (!old && performance.now() - closedAt > 150) panel.classList.add('is-jump');
     entry.pane.classList.add('is-jump');
     entry.pane.style.setProperty('--d', direction);
-    place(entry);
+    fit(entry);
     void panel.offsetWidth;
     entry.pane.classList.remove('is-jump');
     panel.classList.remove('is-jump');
@@ -185,8 +171,9 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
   };
 
   /* --- The pointer: a short wait before opening, so crossing the bar opens
-     nothing; and while it heads down to the panel, the entries it crosses on
-     the way do not take over. */
+     nothing; and while it heads down to the panel, however slantwise, the
+     entries it crosses on the way do not take over. The panel is as wide as
+     the page, so the way to its far side is a long one. */
   document.addEventListener(
     'pointermove',
     (e) => {
@@ -194,6 +181,7 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
       pointer.vy = pointer.vy * 0.6 + (e.clientY - pointer.y) * 0.4;
       pointer.x = e.clientX;
       pointer.y = e.clientY;
+      pointer.at = performance.now();
     },
     { passive: true },
   );
@@ -201,7 +189,7 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
     if (current < 0 || pointer.vy < 0.6) return false;
     const r = panel.getBoundingClientRect();
     const x = pointer.x + (pointer.vx / pointer.vy) * (r.top - pointer.y);
-    return x > r.left - 20 && x < r.right + 20 && Math.abs(pointer.vx) < pointer.vy * 5;
+    return x > r.left - 20 && x < r.right + 20 && Math.abs(pointer.vx) < pointer.vy * 12;
   };
   const leave = () => {
     cancel();
@@ -214,18 +202,19 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
       cancel();
       if (current < 0) light(entry);
       if (i === current) return;
-      timer = setTimeout(
-        () => {
-          if (!entry.li.matches(':hover')) return;
-          if (entry.pane) {
-            open(i, 'hover');
-          } else {
-            close();
-            light(entry);
-          }
-        },
-        current < 0 ? 110 : headingIn() ? 240 : 45,
-      );
+      const take = () => {
+        if (!entry.li.matches(':hover')) return;
+        if (headingIn() && performance.now() - pointer.at < 60) {
+          // Still on its way down: ask again. Once it rests here, it means this entry.
+          timer = setTimeout(take, 60);
+        } else if (entry.pane) {
+          open(i, 'hover');
+        } else {
+          close();
+          light(entry);
+        }
+      };
+      timer = setTimeout(take, current < 0 ? 110 : headingIn() ? 240 : 45);
     });
     entry.li.addEventListener('pointerleave', (e) => {
       if (e.pointerType !== 'mouse') return;
@@ -343,7 +332,7 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
   window.addEventListener('resize', () => {
     if (current < 0 || !wide.matches) return;
     panel.classList.add('is-jump');
-    place(entries[current]);
+    fit(entries[current]);
     light(entries[current]);
     void panel.offsetWidth;
     panel.classList.remove('is-jump');

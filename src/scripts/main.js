@@ -19,8 +19,11 @@ const root = document.documentElement;
 const token = (name) => getComputedStyle(root).getPropertyValue(name).trim();
 
 /* The three inks: on the blue panels white, sky and deep teal; on the page
-   the text's own colour, the icons' purple and the accent blue. */
+   the text's own colour, the icons' purple and the accent blue. The "more"
+   drawing lights its arrow with the third ink, straight on the ground: on
+   blue that arrow stays white. */
 const onBlue = () => ['#ffffff', '#9fd8ff', '#06283d'];
+const moreOnBlue = () => ['#ffffff', '#9fd8ff', '#ffffff'];
 const onPage = () => [token('--fg'), token('--glyph-accent'), token('--accent-fn')];
 
 /* Each part on its own: one that fails never takes the next with it. */
@@ -72,7 +75,7 @@ const icon = (cv) => {
     gw: small ? 4 : 5,
     gh: small ? 5 : 7,
     draw: (c, s) => drawIcon(cv.dataset.icon, c, s.i === 1),
-    inks: cv.closest('.on-blue') ? onBlue : onPage,
+    inks: !cv.closest('.on-blue') ? onPage : cv.dataset.icon === 'more' ? moreOnBlue : onBlue,
   });
   cv.printer = printer;
 

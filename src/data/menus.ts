@@ -43,8 +43,6 @@ export interface MenuMore extends MenuItem {
 export interface Menu {
   /** list: rows in two columns; few: four cards; work: the projects. */
   kind: 'list' | 'few' | 'work';
-  /** The panel's width, in px. */
-  width: number;
   head?: { h: string; b: string };
   items: MenuItem[];
   cases: MenuCase[];
@@ -78,7 +76,6 @@ export function menus(lang: Lang): Partial<Record<PageKey, Menu>> {
   return {
     work: {
       kind: 'work',
-      width: 1000,
       items: [],
       cases: [
         project('osteria-lume', t('menu.work.lume')),
@@ -96,7 +93,6 @@ export function menus(lang: Lang): Partial<Record<PageKey, Menu>> {
 
     services: {
       kind: 'list',
-      width: 1040,
       cases: [],
       items: [
         { icon: 'web', h: t('svc.web.name'), b: t('menu.services.web'), href: at('services', 'web') },
@@ -119,7 +115,6 @@ export function menus(lang: Lang): Partial<Record<PageKey, Menu>> {
 
     pricing: {
       kind: 'few',
-      width: 880,
       cases: [],
       items: [
         { icon: 'price', h: t('svc.web.name'), b: t('menu.pricing.web', price(PRICING.design)), href: at('pricing', 'price-web') },
@@ -138,7 +133,6 @@ export function menus(lang: Lang): Partial<Record<PageKey, Menu>> {
 
     about: {
       kind: 'few',
-      width: 880,
       cases: [],
       items: [
         { icon: 'own', h: plain(t('about.how.h')), b: t('menu.about.how'), href: at('about', 'how-we-work') },
@@ -157,7 +151,6 @@ export function menus(lang: Lang): Partial<Record<PageKey, Menu>> {
 
     contact: {
       kind: 'list',
-      width: 1040,
       cases: [],
       head: { h: t('contact.form.topic'), b: t('menu.contact.note') },
       items: [
