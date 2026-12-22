@@ -1,18 +1,23 @@
 {
-  "measuredAt": "2026-12-16",
+  "measuredAt": "2026-12-22",
   "page": "/",
-  "requests": 8,
+  "requests": 13,
   "thirdPartyRequests": 0,
-  "weightKb": 70.6,
-  "weightRawKb": 240.1,
+  "weightKb": 262.9,
+  "weightRawKb": 417.4,
   "cookies": 0,
   "assets": [
-    "/_astro/Home.CuCU-0sX.css",
-    "/_astro/Pluses.BGwYQoNM.css",
+    "/_astro/Base.astro_astro_type_script_index_0_lang.CegM3-uX.js",
+    "/_astro/HeroShop.astro_astro_type_script_index_0_lang.BUp_kqc7.js",
+    "/_astro/Home.UOlJUIKR.css",
+    "/_astro/Pluses.lKICxK9n.css",
     "/_astro/page.B3sWyS9n.js",
     "/assets/fonts/geist-latin.woff2",
     "/assets/img/favicon.svg",
-    "/assets/js/hero-pixels.js",
-    "/assets/js/site.js"
+    "/assets/img/grain-2x.webp",
+    "/assets/js/site.js",
+    "/assets/work/clara-dental/cover-1280.webp",
+    "/assets/work/osteria-lume/cover-1280.webp",
+    "/assets/work/studio-mare/cover-1280.webp"
   ]
 }

@@ -1,0 +1,69 @@
+---
+/* The home hero's drawing: a small shop whose window is a browser window
+   (src/scripts/hero-shop.js, loaded by the home page only). It is one
+   picture to a screen reader, with `label` as its name. Without JavaScript
+   the same drawing is a still image. */
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="shop">
+  <div class="shop__live" data-hero-shop role="img" aria-label={label}></div>
+  <noscript>
+    <img class="shop__still" src="/assets/img/hero-shop.webp" width="1360" height="998" alt={label} />
+  </noscript>
+</div>
+
+<script>
+  import '../scripts/hero-shop.js';
+</script>
+
+<style>
+  .shop { container-type: inline-size; }
+
+  .shop__live { position: relative; }
+
+  /* The drawing's height, before it is there, so nothing under it moves when
+     it arrives: the same sums as plan() in hero-shop.js. Beside the text it
+     is as wide as the column with its bleed, or as tall as the window lets
+     it be; stacked, always as wide as the column. */
+  .shop__live:empty::before {
+    content: '';
+    display: block;
+    padding-block-start: calc((100% + 25px) * 0.7926 - 14px);
+  }
+
+  /* Without scripts the still picture below takes its place. */
+  :global(html.no-js) .shop__live { display: none; }
+
+  @container (min-width: 580px) {
+    .shop__live:empty::before { padding-block-start: calc((100% + 64px) * 0.7335 - 46px); }
+  }
+
+  @media (min-width: 60.01rem) {
+    .shop__live:empty::before {
+      padding-block-start: min(
+        calc((100% + 25px) * 0.7926 - 14px),
+        max(330px, 33.34vh + 260px - clamp(2rem, 4vw, 3.5rem) - clamp(2rem, 3.6vw, 3.25rem))
+      );
+    }
+
+    @container (min-width: 580px) {
+      .shop__live:empty::before {
+        padding-block-start: min(
+          calc((100% + 64px) * 0.7335 - 46px),
+          max(330px, 33.34vh + 260px - clamp(2rem, 4vw, 3.5rem) - clamp(2rem, 3.6vw, 3.25rem))
+        );
+      }
+    }
+  }
+
+  .shop__still {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+</style>

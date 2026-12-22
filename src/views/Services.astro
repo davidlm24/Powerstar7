@@ -3,25 +3,28 @@
    head, then one section of the grid per service, then the questions and
    the closing panel.
 
-   Each service is explained the same four ways (2026-10-20, David): what it
-   is, how we work, what we need from you, what you get. On the grid that is
-   two rows: the service's pixel glyph and name in a title cell beside what
-   it is, then how we work (two columns), what we need (one) and what you
-   get (one), with the service's price and the link to its row on the
-   Pricing page at the foot of that last cell (2026-11-28: the link used to
-   lead to the top of a page that did not price every service). Each
-   section's id is what a home-page service cell links to (services#web and
-   so on). */
+   Each service answers four questions (2026-10-20, David): what it is, what
+   you get and what it costs, and, folded into one row (2026-12-22), how we
+   work and what we need from you. On the grid: the service's icon and name
+   in a title cell beside what it is, a full-width cell with what you get on
+   the left and the price on the right, then the folded row. The row of links
+   under the page head goes straight to the service a visitor came for. Each
+   section's id is what a home-page service cell and the header's menu link
+   to (services#web and so on). */
 import Base from '../layouts/Base.astro';
 import Sheet from '../components/Sheet.astro';
+import Go from '../components/Go.astro';
 import PageTop from '../components/PageTop.astro';
 import Pluses from '../components/Pluses.astro';
 import Faq from '../components/Faq.astro';
 import ClosingPanel from '../components/ClosingPanel.astro';
-import Glyph, { type GlyphName } from '../components/Glyph.astro';
+import Icon from '../components/Icon.astro';
 import Priced from '../components/Priced.astro';
 import { useTranslations, route, type Lang } from '../i18n/ui';
+import type { IconName } from '../data/icons';
 import { PRICING } from '../data/pricing';
+import { contactHref, type Topic } from '../data/topics';
+import { casePath } from '../data/work';
 
 interface Props {
   lang: Lang;
@@ -34,7 +37,7 @@ const eur = (amount: number) => `§${amount}§`;
    key keeps its static check. The home cards carry only a short line per
    service; the full explanation lives here. */
 const services: {
-  id: GlyphName;
+  id: IconName;
   name: string;
   what: string;
   how: string;
@@ -46,6 +49,13 @@ const services: {
   price: string;
   /** ...and where on the Pricing page it is explained (#price-{to}). */
   to: string;
+  /** What an enquiry from this section is about (Contact opens on it). */
+  topic: Topic;
+  /** A need inside the service with an address of its own (#redesign in
+      web design, #booking in custom systems), so a link elsewhere can land
+      on it: a line of what it is, an example where there is one, and its
+      own enquiry. */
+  sub?: { id: string; h: string; b: string; example?: { label: string; href: string }; ask: string; topic: Topic };
 }[] = [
   {
     id: 'web',
@@ -56,6 +66,14 @@ const services: {
     get: [t('svc.web.g1'), t('svc.web.g2'), t('svc.web.g3'), t('svc.web.g4'), t('svc.web.g5')],
     price: t('svc.web.price', { price: eur(PRICING.design) }),
     to: 'web',
+    topic: 'web',
+    sub: {
+      id: 'redesign',
+      h: t('svc.web.redo.h'),
+      b: t('svc.web.redo.b'),
+      ask: t('svc.web.redo.ask'),
+      topic: 'redesign',
+    },
   },
   {
     id: 'brand',
@@ -64,8 +82,9 @@ const services: {
     how: t('svc.brand.how'),
     need: t('svc.brand.need'),
     get: [t('svc.brand.g1'), t('svc.brand.g2'), t('svc.brand.g3'), t('svc.brand.g4')],
-    price: t('svc.brand.price', { price: eur(PRICING.addons.brand) }),
+    price: t('svc.brand.price', { price: eur(PRICING.addons.brand), identity: eur(PRICING.addons.identity) }),
     to: 'brand',
+    topic: 'brand',
   },
   {
     id: 'seo',
@@ -76,6 +95,7 @@ const services: {
     get: [t('svc.seo.g1'), t('svc.seo.g2'), t('svc.seo.g3'), t('svc.seo.g4'), t('svc.seo.g5')],
     price: t('svc.seo.price'),
     to: 'seo',
+    topic: 'seo',
   },
   {
     id: 'email',
@@ -84,8 +104,9 @@ const services: {
     how: t('svc.email.how'),
     need: t('svc.email.need'),
     get: [t('svc.email.g1'), t('svc.email.g2'), t('svc.email.g3'), t('svc.email.g4')],
-    price: t('svc.email.price', { price: eur(PRICING.addons.email) }),
+    price: t('svc.email.price', { price: eur(PRICING.addons.email), automation: eur(PRICING.addons.automation) }),
     to: 'email',
+    topic: 'email',
   },
   {
     id: 'systems',
@@ -97,6 +118,15 @@ const services: {
     getH: t('svc.systems.getH'),
     price: t('svc.systems.price'),
     to: 'systems',
+    topic: 'systems',
+    sub: {
+      id: 'booking',
+      h: t('svc.systems.booking.h'),
+      b: t('svc.systems.booking.b'),
+      example: { label: t('svc.systems.booking.example'), href: casePath('studio-mare', lang) },
+      ask: t('svc.systems.booking.ask'),
+      topic: 'booking',
+    },
   },
   {
     id: 'hosting',
@@ -107,8 +137,16 @@ const services: {
     get: [t('svc.hosting.g1'), t('svc.hosting.g2'), t('svc.hosting.g3'), t('svc.hosting.g4'), t('svc.hosting.g5')],
     price: t('svc.hosting.price', { price: eur(PRICING.care) }),
     to: 'care',
+    topic: 'care',
   },
 ];
+
+/* The row of links to each service. Online booking has an address of its own
+   inside custom systems, and visitors look for it by name. */
+const jump = services.flatMap((s) => [
+  { id: s.id as string, name: s.name },
+  ...(s.sub?.id === 'booking' ? [{ id: s.sub.id, name: s.sub.h }] : []),
+]);
 
 /* The questions about working with us: how long, what to have ready,
    updating it yourself, and replacing a site you already have. The ones
@@ -121,99 +159,113 @@ const faqs = [
 ];
 
 /* The "+" marks: the first row of each service is two halves (title and
-   what it is), the last row is two columns, then one, then one. */
+   what it is); its last row runs the full width, so only the rails cross. */
 const TOP = [0, 50, 100];
-const END = [0, 50, 75, 100];
 ---
 
-<Base lang={lang} page="services" title={t('services.title')} description={t('services.lead')}>
+<Base lang={lang} page="services" title={t('services.title')} description={t('services.description')}>
   <Sheet>
     <PageTop title={t('services.h1')} lead={t('services.lead')} />
 
-    {
-      services.map((s) => (
-        <section class="frame" id={s.id} aria-labelledby={`${s.id}-h`}>
-          <Pluses at={TOP} />
-          <div class="grid">
-            {/* The glyph is decorative: the name beside it says it all. */}
-            <div class="cell cell--head span-2" data-glyph-zone>
-              <span class="cell__art" aria-hidden="true"><Glyph name={s.id} size={96} /></span>
-              <h2 class="head__h head__h--sm" id={`${s.id}-h`}>{s.name}</h2>
-            </div>
+    {/* The row of services and the services themselves share a box, so the
+        row stays under the header exactly as long as they last. */}
+    <div>
+      {/* Straight to the one a visitor came for: a pill of glass that stops
+          under the header and marks the service in view (David, 2026-12-22;
+          src/scripts/jump.js). */}
+      <nav class="svc-jump" aria-label={t('home.services.link')} data-jump>
+        <div class="svc-jump__track">
+          <span class="svc-jump__fill" aria-hidden="true"></span>
+          {jump.map((s) => <a href={`#${s.id}`}>{s.name}</a>)}
+        </div>
+        {/* Shown where the row is wider than its place: more this way. */}
+        {[-1, 1].map((way) => (
+          <button class="svc-jump__more" type="button" data-slide={way} tabindex="-1" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="16" height="16">
+              <path d="M6 3.5 10.5 8 6 12.5" />
+            </svg>
+          </button>
+        ))}
+      </nav>
+      {/* It covers every price on the page, and shows only while they are in
+          reais. */}
+      <p class="brl-note svc-note" data-brl-note hidden>{t('currency.estimate')}</p>
 
-            <div class="cell cell--lead span-2 svc">
-              <h3 class="visually-hidden">{t('services.what.h')}</h3>
-              <p class="head__lead">{s.what}</p>
-            </div>
+      <div class="svc-list">
+        {
+          services.map((s) => (
+            <section class="frame" id={s.id} aria-labelledby={`${s.id}-h`}>
+              <Pluses at={TOP} />
+              <div class="grid">
+                {/* The icon is decorative: the name beside it says it all. */}
+                <div class="cell cell--head span-2" data-glyph-zone>
+                  <span class="cell__art" aria-hidden="true"><Icon name={s.id} size={96} /></span>
+                  <h2 class="head__h head__h--sm" id={`${s.id}-h`}>{s.name}</h2>
+                </div>
 
-            <div class="cell span-2 svc">
-              <h3 class="svc__h">{t('services.how.h')}</h3>
-              <p class="svc__p">{s.how}</p>
-            </div>
+                <div class="cell cell--lead span-2 svc">
+                  <h3 class="visually-hidden">{t('services.what.h')}</h3>
+                  <p class="head__lead">{s.what}</p>
+                  {
+                    s.sub && (
+                      <div class="svc__sub" id={s.sub.id}>
+                        <h3 class="svc__h">{s.sub.h}</h3>
+                        <p class="svc__p">{s.sub.b}</p>
+                        <p class="svc__links">
+                          {s.sub.example && (
+                            <a class="head__more" href={s.sub.example.href}>
+                              <Go text={s.sub.example.label} />
+                            </a>
+                          )}
+                          <a class="head__more" href={contactHref(lang, s.sub.topic)}>
+                            <Go text={s.sub.ask} />
+                          </a>
+                        </p>
+                      </div>
+                    )
+                  }
+                </div>
 
-            <div class="cell svc">
-              <h3 class="svc__h">{t('services.need.h')}</h3>
-              <p class="svc__p">{s.need}</p>
-            </div>
+                <div class="cell span-4 svc svc__getcell">
+                  <h3 class="svc__h">{s.getH ?? t('services.deliverables')}</h3>
+                  <ul class="svc__get">
+                    {s.get.map((item) => <li>{item}</li>)}
+                  </ul>
+                  {/* What it costs, in a few words, and the way to the full price. */}
+                  <a class="svc__price" href={`${route('pricing', lang)}#price-${s.to}`}>
+                    <span class="svc__price-v">
+                      <Priced text={s.price} lang={lang} />
+                    </span>
+                    <span class="head__more">
+                      <Go text={t('services.price.link')} name={s.name} />
+                    </span>
+                  </a>
+                  {/* The price page is not the only way on: an enquiry about
+                      this service, which Contact opens on. */}
+                  <a class="head__more svc__ask" href={contactHref(lang, s.topic)}>
+                    <Go text={t('services.ask')} name={s.name} />
+                  </a>
+                </div>
 
-            <div class="cell svc svc__getcell">
-              <h3 class="svc__h">{s.getH ?? t('services.deliverables')}</h3>
-              <ul class="svc__get">
-                {s.get.map((item) => <li>{item}</li>)}
-              </ul>
-              {/* What it costs, in a few words, and the way to the full price. */}
-              <a class="svc__price" href={`${route('pricing', lang)}#price-${s.to}`}>
-                <span class="svc__price-v">
-                  <Priced text={s.price} lang={lang} />
-                </span>
-                <span class="head__more">
-                  {t('services.price.link')}
-                  <span class="visually-hidden"> — {s.name}</span> <span aria-hidden="true">&rarr;</span>
-                </span>
-              </a>
-            </div>
-          </div>
-          <Pluses at={END} narrow={[0, 50, 100]} end />
-        </section>
-      ))
-    }
+                <details class="cell span-4 svc svc__more">
+                  <summary class="svc__h">{t('services.more.h')}</summary>
+                  <h3 class="svc__h">{t('services.how.h')}</h3>
+                  <p class="svc__p">{s.how}</p>
+                  <h3 class="svc__h">{t('services.need.h')}</h3>
+                  <p class="svc__p">{s.need}</p>
+                </details>
+              </div>
+              <Pluses end />
+            </section>
+          ))
+        }
+      </div>
+    </div>
 
     <Faq lang={lang} heading={t('services.faq.h2')} items={faqs} />
 
     <ClosingPanel lang={lang} />
   </Sheet>
-
-  <script is:inline>
-    (function () {
-      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (reduce || !('IntersectionObserver' in window)) return;
-
-      // Each glyph's pixels light up once, when its cell first comes into view.
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          e.target.classList.add('is-play');
-          io.unobserve(e.target);
-        });
-      }, { threshold: 0.4 });
-      document.querySelectorAll('[data-glyph-zone]').forEach(function (el) {
-        io.observe(el);
-        // Replay on hover or focus; the class stays until the wave has run
-        // (560ms + 22 diagonals x 22ms), so leaving early never cuts it off.
-        var t = 0;
-        var again = function (e) {
-          if (e.type === 'pointerenter' && e.pointerType !== 'mouse') return;
-          if (el.classList.contains('is-again')) return;
-          el.classList.add('is-again');
-          clearTimeout(t);
-          t = setTimeout(function () { el.classList.remove('is-again'); }, 1100);
-        };
-        el.addEventListener('pointerenter', again);
-        el.addEventListener('focusin', again);
-      });
-    })();
-  </script>
 </Base>
 
 <style>
@@ -231,8 +283,8 @@ const END = [0, 50, 75, 100];
     color: var(--fg-muted);
   }
 
-  /* The three labels: small, in the page's ink, so they read as the cell's
-     title without competing with the service name. */
+  /* The labels: small, in the page's ink, so they read as the cell's title
+     without competing with the service name. */
   .svc__h {
     font-size: var(--t-small);
     font-weight: var(--weight-heading);
@@ -240,20 +292,16 @@ const END = [0, 50, 75, 100];
     color: var(--fg);
   }
 
-  /* The list and the price link stack, with the link always at the foot of
-     the cell. */
-  .svc__getcell {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-  }
+  /* What you get beside what it costs, under the two halves of the title
+     row; on a phone, one under the other. */
+  .svc__getcell { gap: 0.6rem; }
 
   .svc__get {
-    list-style: none;
-    padding: 0;
-    margin: 0;
     display: grid;
     gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .svc__get li {
@@ -264,8 +312,7 @@ const END = [0, 50, 75, 100];
     color: var(--fg);
   }
 
-  /* A square in the accent for each thing you get: one device, the pixel
-     of the glyphs. */
+  /* A small square in the accent for each thing you get. */
   .svc__get li::before {
     content: '';
     position: absolute;
@@ -279,7 +326,6 @@ const END = [0, 50, 75, 100];
   .svc__price {
     display: grid;
     gap: 0.15rem;
-    margin-block-start: auto;
     padding-block-start: 1.25rem;
     font-size: var(--t-small);
     text-decoration: none;
@@ -290,6 +336,242 @@ const END = [0, 50, 75, 100];
     font-weight: var(--weight-heading);
     font-variant-numeric: tabular-nums;
     color: var(--fg);
+  }
+
+  .svc__ask { font-size: var(--t-small); }
+
+  @media (min-width: 40rem) {
+    .svc__getcell {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto auto 1fr;
+      align-items: first baseline;
+      gap: 0.6rem calc(var(--cell-pad) * 2);
+    }
+
+    .svc__getcell > :is(.svc__h, .svc__get) { grid-column: 1; }
+    .svc__get { grid-row: 2 / span 2; }
+
+    .svc__price {
+      grid-area: 1 / 2 / span 2;
+      align-content: start;
+      padding: 0;
+    }
+
+    .svc__ask {
+      grid-area: 3 / 2;
+      align-self: start;
+    }
+  }
+
+  /* --- The row of services --------------------------------------------------- */
+  /* It belongs to the page head: the gap above it is a small one. */
+  .svc-jump {
+    position: sticky;
+    z-index: 20;
+    inset-block-start: calc(var(--header-h) + 10px);
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 2 * (var(--rail-x) + var(--panel-gap)));
+    margin: calc(-1 * var(--section-gap) + 1.25rem) auto 0;
+    padding: 4px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background-color: var(--glass);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  /* Wider than the screen, it slides sideways, fading under an arrow where
+     there is more. */
+  .svc-jump__track {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border-radius: 999px;
+    mask-image: linear-gradient(
+      to right,
+      transparent var(--l0, 0px),
+      #000 var(--l1, 0px),
+      #000 calc(100% - var(--r1, 0px)),
+      transparent calc(100% - var(--r0, 0px))
+    );
+  }
+
+  .svc-jump.has-prev { --l0: 26px; --l1: 54px; }
+  .svc-jump.has-next { --r0: 26px; --r1: 54px; }
+
+  .svc-jump__more {
+    position: absolute;
+    inset-block: 4px;
+    inset-inline-end: 4px;
+    display: grid;
+    place-items: center;
+    inline-size: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms var(--ease), visibility 0s 200ms, background-color var(--dur) var(--ease);
+  }
+
+  .svc-jump__more[data-slide='-1'] {
+    inset-inline: 4px auto;
+    rotate: 180deg;
+  }
+
+  .svc-jump.has-prev [data-slide='-1'],
+  .svc-jump.has-next [data-slide='1'] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  @media (hover: hover) {
+    .svc-jump__more:hover { background-color: color-mix(in srgb, var(--fg) 12%, transparent); }
+  }
+
+  .svc-jump__more path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .svc-jump a {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-block-size: 40px;
+    padding-inline: 1rem;
+    border-radius: 999px;
+    font-size: var(--t-small);
+    font-weight: var(--weight-medium);
+    color: var(--fg);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--dur) var(--ease), color 260ms var(--ease);
+  }
+
+  .svc-jump a:hover { background-color: color-mix(in srgb, var(--fg) 10%, transparent); }
+  .svc-jump a:focus-visible { outline-offset: -2px; }
+
+  .svc-jump a[aria-current] {
+    background-color: transparent;
+    color: var(--bg);
+  }
+
+  /* One fill that slides to the service in view, as the language pill's does. */
+  .svc-jump__fill {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--w, 0);
+    border-radius: 999px;
+    background: var(--fg);
+    opacity: 0;
+    translate: var(--x, 0) 0;
+    transition:
+      opacity 200ms var(--ease),
+      translate 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      inline-size 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .svc-jump.is-on .svc-jump__fill { opacity: 1; }
+  .svc-jump.is-jump .svc-jump__fill { transition: opacity 200ms var(--ease); }
+
+  .svc-note { text-align: center; }
+
+  .svc-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--section-gap);
+    margin-block-start: var(--section-gap);
+  }
+
+  /* Arriving at a service, it clears the row as well as the header. */
+  .svc-list > section,
+  .svc-list :is(a, summary) { scroll-margin-block-start: 4rem; }
+
+  @media (max-width: 60rem) {
+    .svc-jump a { min-block-size: 44px; }
+  }
+
+  @media (forced-colors: active) {
+    .svc-jump a[aria-current] { text-decoration: underline; }
+  }
+
+  @media print {
+    .svc-jump { position: static; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .svc-jump__fill,
+    .svc-jump__more { transition: none; }
+  }
+
+  /* --- How it works, folded --------------------------------------------------- */
+  .svc__more {
+    align-content: start;
+    padding-block: 0.85rem;
+  }
+
+  .svc__more summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-block-size: 2.75rem;
+    font-size: var(--t-body);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .svc__more summary::-webkit-details-marker { display: none; }
+
+  .svc__more summary::after {
+    content: '+';
+    flex: none;
+    font: 1.4rem/1 var(--font-mono);
+    color: var(--accent-fn);
+    transition: transform 220ms var(--ease);
+  }
+
+  .svc__more[open] summary::after { transform: rotate(45deg); }
+  .svc__more summary:hover { color: var(--accent-fn); }
+  .svc__more h3 { margin-block-start: 1.1rem; }
+  .svc__more p { margin-block-start: 0.35rem; }
+  .svc__more p:last-child { margin-block-end: 0.6rem; }
+
+  /* A need with its own address inside a service (#redesign, #booking):
+     set off by a line, under the service's lead. Arriving by its link, it
+     clears the header and its heading is marked like a targeted price row. */
+  .svc__sub {
+    display: grid;
+    gap: 0.5rem;
+    margin-block-start: 1.5rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--rail);
+    scroll-margin-block-start: 5.5rem;
+  }
+
+  .svc__sub:target .svc__h { color: var(--accent-fn); }
+
+  .svc__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    font-size: var(--t-small);
   }
 
   .svc__price:hover .head__more {

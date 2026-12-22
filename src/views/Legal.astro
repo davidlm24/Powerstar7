@@ -22,6 +22,13 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+
+/* What David still has to supply, named where it will go. */
+const todo = {
+  en: { name: 'full name', address: 'postal address', country: 'country', vat: 'VAT ID, if any', person: 'name and address of the person responsible' },
+  pt: { name: 'nome completo', address: 'endereço postal', country: 'país', vat: 'número de IVA, se houver', person: 'nome e endereço do responsável' },
+  es: { name: 'nombre completo', address: 'dirección postal', country: 'país', vat: 'NIF-IVA, si lo hay', person: 'nombre y dirección de la persona responsable' },
+}[lang];
 ---
 
 <Base lang={lang} page="legal" title={t('legal.title')} description={t('legal.lead')}>
@@ -41,11 +48,11 @@ const t = useTranslations(lang);
             <div class="prose">
               <p>
                 <span class="pending"
-                  >&lt;{lang === 'pt' ? 'nome completo' : 'full name'}&gt;</span
+                  >&lt;{todo.name}&gt;</span
                 ><br />
-                <span class="pending">&lt;{lang === 'pt' ? 'endereço postal' : 'postal address'}&gt;</span
+                <span class="pending">&lt;{todo.address}&gt;</span
                 ><br />
-                <span class="pending">&lt;{lang === 'pt' ? 'país' : 'country'}&gt;</span>
+                <span class="pending">&lt;{todo.country}&gt;</span>
               </p>
             </div>
           </div>
@@ -56,7 +63,7 @@ const t = useTranslations(lang);
           <div class="cell span-3 doc__b">
             <div class="prose">
               <p>
-                <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+                <a class="mail-link" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
               </p>
             </div>
           </div>
@@ -67,7 +74,7 @@ const t = useTranslations(lang);
           <div class="cell span-3 doc__b">
             <div class="prose">
               <p class="pending">
-                &lt;{lang === 'pt' ? 'número de IVA, se houver' : 'VAT ID, if any'}&gt;
+                &lt;{todo.vat}&gt;
               </p>
             </div>
           </div>
@@ -78,7 +85,7 @@ const t = useTranslations(lang);
           <div class="cell span-3 doc__b">
             <div class="prose">
               <p class="pending">
-                &lt;{lang === 'pt' ? 'nome e endereço do responsável' : 'name and address of the person responsible'}&gt;
+                &lt;{todo.person}&gt;
               </p>
             </div>
           </div>
@@ -99,14 +106,15 @@ const t = useTranslations(lang);
     margin-block-end: var(--section-gap);
   }
 
-  /* The notice brings its own margin and width cap for the old layout; in a
-     cell the padding does that job. */
-  /* The notice fills its cell, square like the grid; its text keeps a
-     reading measure (review GV-9). */
+  /* The notice sits inside the lines as the blue panels do, with the same
+     gap and corners; its text keeps a reading measure. */
+  .doc__notice { padding: var(--panel-gap); }
+
   .doc__notice :global(.notice) {
     margin: 0;
     max-width: none;
-    border-radius: 0;
+    padding: calc(var(--cell-pad) - var(--panel-gap));
+    border-radius: var(--radius-float);
   }
 
   .doc__notice :global(.notice__body) {

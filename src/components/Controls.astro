@@ -1,0 +1,494 @@
+---
+/* The floating controls, fixed in the bottom right corner of every page
+   (David, 2026-12-22; right and not left at his second look): one round button that opens into the theme, the
+   currency and the animation switches, and "Back to top" with it once the
+   page has scrolled. The three switches were a tray in the footer until then.
+
+   A mouse resting on the button opens it and leaving closes it; a click, a
+   tap or Enter opens it and keeps it open until the next one, a click
+   elsewhere or Escape (src/scripts/controls.js). The switches keep their
+   words in a tip on hover and focus. Closed, they are out of the tab order.
+   Without JavaScript none of this works, so none of it shows. */
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** The Animation switch: one place to stop everything that moves on its
+      own, as WCAG 2.2.2 asks. */
+  motionToggle?: boolean;
+  /** The light/dark switch (theme="switch" on Base) and the currency. */
+  themeToggle?: boolean;
+}
+
+const { lang, motionToggle = false, themeToggle = false } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<aside class="fab" aria-label={t('controls.label')} data-fab>
+  <div class="fab__pill">
+    <button
+      class="fab__btn fab__main"
+      type="button"
+      aria-expanded="false"
+      aria-controls="fab-options"
+      aria-label={t('controls.label')}
+    >
+      <svg class="pref-ico fab__sliders" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3.5 8h17M3.5 16h17" />
+        <circle class="fab__knob" cx="15" cy="8" r="2.6" />
+        <circle class="fab__knob" cx="9" cy="16" r="2.6" />
+      </svg>
+    </button>
+    <div class="fab__more" id="fab-options">
+      <div class="fab__row">
+      {
+        themeToggle && (
+          <button
+            type="button"
+            class="fab__btn fab__pref"
+            role="switch"
+            aria-checked="false"
+            aria-label={t('nav.theme.light')}
+            data-theme-toggle
+            data-dark={t('footer.theme.dark')}
+            data-light={t('footer.theme.light')}
+          >
+            <svg class="pref-ico pref-ico--theme" viewBox="0 0 24 24" aria-hidden="true">
+              <g class="pref-sun">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" />
+              </g>
+              <path class="pref-moon" d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z" />
+            </svg>
+            <span class="fab__tip" aria-hidden="true">{t('footer.theme')}: <span data-theme-state>{t('footer.theme.dark')}</span></span>
+          </button>
+        )
+      }
+      {
+        /* Currency, site-wide (David, 2026-12-16): the same choice as
+           the switch on Pricing, run by site.js, which also keeps the
+           two in step. A switch named "Prices in reais"; the symbol
+           shows the currency the prices are in now. */
+        themeToggle && (
+          <button
+            type="button"
+            class="fab__btn fab__pref"
+            role="switch"
+            aria-checked="false"
+            aria-label={t('footer.currency.label')}
+            data-currency-toggle
+          >
+            <span class="pref-cur" aria-hidden="true"><span class="pref-eur">€</span><span class="pref-brl">R$</span></span>
+            <span class="fab__tip" aria-hidden="true">{t('footer.currency')}: <span data-currency-state>EUR</span></span>
+          </button>
+        )
+      }
+      {
+        motionToggle && (
+          <button
+            type="button"
+            class="fab__btn fab__pref"
+            role="switch"
+            aria-checked="true"
+            aria-label={t('footer.motion')}
+            data-motion-toggle
+            data-on={t('footer.motion.on')}
+            data-off={t('footer.motion.off')}
+          >
+            <svg class="pref-ico pref-ico--motion" viewBox="0 0 24 24" aria-hidden="true">
+              <path class="pref-lines" d="M4 8h10M4 12h14M4 16h8" />
+              <circle class="pref-dot" cx="19" cy="16" r="1.6" />
+              <path class="pref-slash" d="M4.5 4.5l15 15" pathLength="1" />
+            </svg>
+            <span class="fab__tip" aria-hidden="true">{t('footer.motion')}: <span data-motion-state>{t('footer.motion.on')}</span></span>
+          </button>
+        )
+      }
+      </div>
+    </div>
+  </div>
+
+  <button class="fab__btn fab__top" type="button" aria-label={t('controls.top')} data-to-top>
+    <svg class="pref-ico" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 19.5v-15M5.5 11 12 4.5l6.5 6.5" />
+    </svg>
+    <span class="fab__tip" aria-hidden="true">{t('controls.top')}</span>
+  </button>
+</aside>
+
+{
+  themeToggle && (
+    <script is:inline>
+      (function () {
+        var btn = document.querySelector('[data-theme-toggle]');
+        if (!btn) return;
+        var h = document.documentElement, state = btn.querySelector('[data-theme-state]');
+        /* The switch is "Light theme": aria-checked is on in the light theme.
+           The word beside it says which theme the page is in now. */
+        var sync = function () {
+          var light = h.classList.contains('theme-light');
+          btn.setAttribute('aria-checked', String(light));
+          state.textContent = btn.getAttribute(light ? 'data-light' : 'data-dark');
+        };
+        sync();
+        /* The swap itself: classes, the browser bar colour, the saved
+           choice, the button's state, then the event (canvases redraw
+           on it, so they are already new when the snapshot is taken). */
+        var apply = function (light) {
+          h.classList.toggle('theme-light', light);
+          h.classList.toggle('theme-dark', !light);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', light ? '#f1f4f8' : '#0e0e0c');
+          try { localStorage.setItem('designactiv-theme', light ? 'light' : 'dark'); } catch (e) {}
+          sync();
+          window.dispatchEvent(new Event('themechange'));
+        };
+        /* A page the browser kept (the Back button) takes the choice made
+           since it was left. */
+        window.addEventListener('pageshow', function (e) {
+          if (!e.persisted) return;
+          var saved = null;
+          try { saved = localStorage.getItem('designactiv-theme'); } catch (x) {}
+          if (saved && (saved === 'light') !== h.classList.contains('theme-light')) apply(saved === 'light');
+        });
+        /* Less motion asked for, by the system or by the Animation switch:
+           the theme swaps instantly. */
+        var still = function () {
+          return h.classList.contains('motion-off') ||
+            !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        };
+        var fade = 0;
+        btn.addEventListener('click', function () {
+          var light = !h.classList.contains('theme-light');
+          if (still()) { apply(light); return; }
+          /* View Transitions: the new theme grows out of the button as a
+             circle until it covers the farthest corner (themes.css turns
+             the default cross-fade off). */
+          if (typeof document.startViewTransition === 'function') {
+            var r = btn.getBoundingClientRect();
+            var x = r.left + r.width / 2;
+            var y = r.top + r.height / 2;
+            var R = Math.ceil(Math.hypot(
+              Math.max(x, window.innerWidth - x),
+              Math.max(y, window.innerHeight - y)
+            ));
+            var at = ' at ' + x + 'px ' + y + 'px)';
+            var vt = document.startViewTransition(function () { apply(light); });
+            vt.ready.then(function () {
+              h.animate(
+                { clipPath: ['circle(0px' + at, 'circle(' + R + 'px' + at] },
+                { duration: 480, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' }
+              );
+            }).catch(function () {});
+            return;
+          }
+          /* No View Transitions: a short colour ease on everything, for the
+             moment of the swap only. */
+          clearTimeout(fade);
+          h.classList.add('theme-switching');
+          apply(light);
+          fade = setTimeout(function () { h.classList.remove('theme-switching'); }, 340);
+        });
+      })();
+    </script>
+  )
+}
+
+{
+  motionToggle && (
+    <script is:inline>
+      (function () {
+        var btn = document.querySelector('[data-motion-toggle]');
+        if (!btn) return;
+        var root = document.documentElement, state = btn.querySelector('[data-motion-state]');
+        var show = function () {
+          var off = root.classList.contains('motion-off');
+          btn.setAttribute('aria-checked', String(!off));
+          state.textContent = btn.getAttribute(off ? 'data-off' : 'data-on');
+        };
+        show();
+        window.addEventListener('pageshow', function (e) {
+          if (!e.persisted) return;
+          var saved = null;
+          try { saved = localStorage.getItem('designactiv-motion'); } catch (x) {}
+          if (!saved || (saved === 'off') === root.classList.contains('motion-off')) return;
+          root.classList.toggle('motion-off', saved === 'off');
+          show();
+          window.dispatchEvent(new Event('motionchange'));
+        });
+        btn.addEventListener('click', function () {
+          var off = root.classList.toggle('motion-off');
+          try { localStorage.setItem('designactiv-motion', off ? 'off' : 'on'); } catch (e) {}
+          show();
+          window.dispatchEvent(new Event('motionchange'));
+        });
+      })();
+    </script>
+  )
+}
+
+<style>
+  .fab {
+    position: fixed;
+    z-index: 39; /* under the header, its menus and the dimmed page behind them */
+    inset-inline-end: calc(var(--float-gap) + env(safe-area-inset-right));
+    inset-block-end: calc(var(--float-gap) + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  :global(html.no-js) .fab { display: none; }
+
+  /* The same glass as the row of services: the page shows through, blurred. */
+  .fab__pill,
+  .fab__top {
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background-color: var(--glass);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    pointer-events: auto;
+  }
+
+  /* From the corner inwards: the button first, then its switches. */
+  .fab__pill {
+    display: flex;
+    flex-direction: row-reverse;
+    padding: calc((var(--float-h) - 46px) / 2);
+  }
+
+  /* 44px round targets (WCAG 2.5.5). A switch's name is fixed (aria-label)
+     and aria-checked carries the state (review A10). */
+  .fab__btn {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color 240ms var(--ease),
+      scale 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .fab__btn:hover,
+  .fab__btn:focus-visible { background-color: color-mix(in srgb, var(--fg) 12%, transparent); }
+
+  .fab__btn:active { scale: 0.92; }
+
+  /* --- Opening ----------------------------------------------------------- */
+  /* The pill grows to the left to the width of its switches, and they come
+     in one after the other. Closed they are hidden, so out of the tab order. */
+  .fab__more {
+    display: grid;
+    grid-template-columns: 0fr;
+    transition: grid-template-columns 380ms cubic-bezier(0.3, 0.7, 0.15, 1);
+  }
+
+  .is-open .fab__more { grid-template-columns: 1fr; }
+
+  .fab__row {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 2px;
+    min-inline-size: 0;
+    visibility: hidden;
+    clip-path: inset(0);
+    transition: visibility 0s 300ms;
+  }
+
+  /* Open, the clip lets the tips out above the row and the first switch's
+     focus ring out beside it, once the row has its width. */
+  .is-open .fab__row {
+    visibility: visible;
+    clip-path: inset(-4rem -0.5rem -1rem -14rem);
+    transition: visibility 0s, clip-path 0s 380ms;
+  }
+
+  .fab__pref {
+    margin-inline-end: 2px;
+    opacity: 0;
+    translate: 10px 0;
+    transition:
+      background-color 240ms var(--ease),
+      scale 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 180ms var(--ease),
+      translate 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .is-open .fab__pref {
+    opacity: 1;
+    translate: 0;
+    transition-delay: 0s, 0s, calc(60ms + var(--i, 0) * 50ms), calc(40ms + var(--i, 0) * 50ms);
+  }
+
+  .fab__pref:nth-child(2) { --i: 1; }
+  .fab__pref:nth-child(3) { --i: 2; }
+
+  /* The two knobs of the button's icon trade places as it opens. */
+  .fab__knob {
+    fill: currentColor;
+    stroke: none;
+    transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .is-open .fab__knob:nth-of-type(1) { transform: translateX(-6px); }
+  .is-open .fab__knob:nth-of-type(2) { transform: translateX(6px); }
+
+  /* --- Back to top ------------------------------------------------------- */
+  .fab__top {
+    inline-size: var(--float-h);
+    block-size: var(--float-h);
+    border: 1px solid var(--glass-edge);
+    background-color: var(--glass);
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 10px;
+    transition:
+      background-color 240ms var(--ease),
+      scale 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 220ms var(--ease),
+      translate 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s 320ms;
+  }
+
+  .is-down .fab__top {
+    opacity: 1;
+    visibility: visible;
+    translate: 0;
+    transition-delay: 0s;
+  }
+
+  .fab__top:hover,
+  .fab__top:focus-visible {
+    background-color: color-mix(in srgb, var(--fg) 12%, var(--glass));
+  }
+
+  /* --- The icons --------------------------------------------------------- */
+  /* The icons ease between states, never jump. */
+  .pref-ico {
+    inline-size: 20px;
+    block-size: 20px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .pref-sun,
+  .pref-moon,
+  .pref-eur,
+  .pref-brl,
+  .pref-lines,
+  .pref-dot,
+  .pref-slash {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 300ms var(--ease),
+      stroke-dashoffset 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Theme: the moon in the dark theme, the sun in the light; the one going
+     out turns and shrinks away as the other turns in. */
+  .pref-sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+  .pref-moon { opacity: 1; transform: none; }
+
+  :global(html.theme-light) .pref-sun { opacity: 1; transform: none; }
+  :global(html.theme-light) .pref-moon { opacity: 0; transform: rotate(90deg) scale(0.5); }
+
+  /* Currency: the symbol of the prices now; the other slides out of view. */
+  .pref-cur {
+    display: grid;
+    overflow: hidden;
+    block-size: 1.4em;
+    font-size: 0.95rem;
+    font-weight: var(--weight-medium);
+    line-height: 1.4;
+  }
+
+  .pref-eur,
+  .pref-brl { grid-area: 1 / 1; text-align: center; }
+
+  .pref-brl { opacity: 0; transform: translateY(100%); }
+
+  [data-currency-toggle][aria-checked='true'] .pref-eur { opacity: 0; transform: translateY(-100%); }
+  [data-currency-toggle][aria-checked='true'] .pref-brl { opacity: 1; transform: none; }
+
+  /* Animation: speed lines; off, a slash draws across them and they dim. */
+  .pref-dot { fill: currentColor; stroke: none; }
+
+  .pref-slash {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  [data-motion-toggle][aria-checked='false'] .pref-slash { stroke-dashoffset: 0; }
+
+  [data-motion-toggle][aria-checked='false'] .pref-lines,
+  [data-motion-toggle][aria-checked='false'] .pref-dot { opacity: 0.4; }
+
+  [data-motion-toggle][aria-checked='false'] .pref-dot { transform: translateX(-3px); }
+
+  /* The words, in a small tip above the button on hover and focus. */
+  .fab__tip {
+    position: absolute;
+    inset-block-end: calc(100% + 10px);
+    inset-inline-end: 0;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: var(--t-micro);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 180ms var(--ease), transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Clear of "Back to top", which stands above the corner. */
+  .fab__pref .fab__tip { inset-inline-end: 10px; }
+
+  .fab__btn:hover .fab__tip,
+  .fab__btn:focus-visible .fab__tip {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* On phones and tablets "Back to top" sits beside the button, so the two
+     cover one line of the page and not two. They step aside while someone
+     types, when the keyboard would lift them over the field. */
+  @media (max-width: 60rem) {
+    .fab {
+      flex-direction: row-reverse;
+      align-items: flex-start;
+    }
+
+    :global(body:has(:is(input, textarea, select):focus)) .fab { visibility: hidden; }
+    :global(body:has(:is(input, textarea, select):focus)) .fab * { visibility: hidden; }
+  }
+
+  @media print {
+    .fab { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fab *,
+    .fab { transition: none !important; }
+  }
+</style>

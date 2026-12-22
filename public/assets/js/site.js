@@ -2,24 +2,20 @@
    DesignActiv — site behaviour
    =========================================================================
 
-   Seven things earn their place here: the mobile nav, the sticky header's
-   scrolled hairline, the contact form, the section entrances, the footer
-   year, the button sheen, and the euro/real toggle on the prices. The
-   entrances came back on 2026-10-16 at David's call (the taste-skill
-   audit's motion layer): each section's parts once, in order, never for
-   reduced motion, and never able to leave content hidden. The theme switch
-   lives in Header.astro and the hero's pixels in hero-pixels.js; this file
-   only listens for the theme change, to redraw the button dots.
+   Six things live here: the contact form, the section entrances, the footer
+   year, the button sheen, the euro/real switch on the prices, and the
+   Animation switch. The entrances came back on 2026-10-16 at
+   David's call (the taste-skill audit's motion layer): each section's parts
+   once, in order, never for reduced motion, and never able to leave content
+   hidden. The drawings, the header's menus and the light under the cursor
+   are in src/scripts/ (main.js), which the build bundles; the theme switch
+   is in Controls.astro.
 
-   The cursor-revealed mark field left with the dark bands it lived on — dark
-   is the footer's alone now, and the footer has no field.
+   The button sheen is one rAF-throttled listener, drawn in dots, in Bayer
+   order.
 
-   The header frost and the button sheen came back deliberately, each as one
-   rAF-throttled listener rather than the unthrottled handlers they replaced.
-   The sheen is drawn in dots now, in Bayer order.
-
-   No dependencies, no external requests. With JavaScript off the navigation
-   stays open (Header.astro, html.no-js) and the form shows the email address
+   No dependencies, no external requests. With JavaScript off the bar's
+   links all show (Header.astro, html.no-js) and the form shows the email address
    instead of a Send button (Contact.astro, <noscript>). Each block below is
    its own try/catch, so a failure in one never stops the ones after it: in
    particular the section entrances must always reach their ready flag, or
@@ -34,123 +30,6 @@
   var pointerEffects =
     window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---------- Mobile navigation ----------------------------------------- */
-
-  /* Its own scope: this file is one long function, and a second `var header`
-     further down used to share this block's by accident. */
-  (function () {
-    var toggle = document.querySelector('.nav-toggle');
-    var nav = document.querySelector('.nav');
-    if (!toggle || !nav) return;
-
-    var mq = window.matchMedia('(max-width: 60rem)');
-    var bar = toggle.closest('header') || document.body;
-
-    var setOpen = function (open) {
-      nav.dataset.open = String(open);
-      bar.classList.toggle('is-open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute(
-        'aria-label',
-        open ? toggle.dataset.labelClose : toggle.dataset.labelOpen
-      );
-      // Stop the page scrolling behind the open panel.
-      document.documentElement.style.overflow = open && mq.matches ? 'hidden' : '';
-    };
-
-    setOpen(false);
-
-    toggle.addEventListener('click', function (e) {
-      var open = nav.dataset.open !== 'true';
-      setOpen(open);
-      /* Opened from the keyboard (a click with no pointer): focus goes to
-         the first link, since the panel comes before this button in the
-         document. Tab then runs through the links and back to the bar. */
-      if (open && e.detail === 0) {
-        var first = nav.querySelector('a');
-        if (first) first.focus();
-      }
-    });
-
-    nav.addEventListener('click', function (e) {
-      if (e.target.closest('a') && mq.matches) setOpen(false);
-    });
-
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.dataset.open === 'true') {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
-
-    /* A click anywhere else closes it: the dimmed page (the scrim), the
-       wordmark, the theme button. */
-    document.addEventListener('click', function (e) {
-      if (
-        nav.dataset.open === 'true' &&
-        mq.matches &&
-        !nav.contains(e.target) &&
-        !toggle.contains(e.target)
-      ) {
-        setOpen(false);
-      }
-    });
-
-    /* Keyboard: once focus leaves the header the panel closes, so it never
-       lands on page content hidden under the open panel (WCAG 2.4.11).
-       relatedTarget is null when focus leaves the document or goes to a
-       non-focusable click, so those are left to the click and Escape
-       handlers above. */
-    bar.addEventListener('focusout', function (e) {
-      if (
-        nav.dataset.open === 'true' &&
-        mq.matches &&
-        e.relatedTarget &&
-        !bar.contains(e.relatedTarget)
-      ) {
-        setOpen(false);
-      }
-    });
-
-    // Returning to desktop width must clear the mobile-only state.
-    mq.addEventListener('change', function () {
-      if (!mq.matches) setOpen(false);
-    });
-  })();
-
-  /* ---------- Sticky header frost ---------------------------------------- */
-
-  /* Toggles one class once the page has moved. rAF-throttled: the flag lives
-     outside the callback so a burst of scroll events schedules a single frame,
-     and the listener is passive so it never blocks scrolling.
-
-     No threshold games and no hysteresis — the transition is a fade, so a
-     class that flips on and off around the boundary looks like a fade, not a
-     flicker. */
-  var header = document.querySelector('.site-header');
-
-  if (header) {
-    var frostQueued = false;
-
-    var applyFrost = function () {
-      frostQueued = false;
-      header.classList.toggle('is-stuck', window.scrollY > 4);
-    };
-
-    window.addEventListener(
-      'scroll',
-      function () {
-        if (frostQueued) return;
-        frostQueued = true;
-        window.requestAnimationFrame(applyFrost);
-      },
-      { passive: true }
-    );
-
-    // Reloading part-way down a page must not start unfrosted.
-    applyFrost();
-  }
 
   /* ---------- The print coming up ---------------------------------------- */
 
@@ -192,19 +71,119 @@
       form.classList.toggle('is-sent', kind === 'ok');
     };
 
+    /* ---- What the enquiry is about ----
+
+       A link from a service, a price or a case study names its topic in the
+       address (?topic=booking&example=studio-mare). The topic is taken only
+       if it is one of the <select>'s own values, and only while the select
+       is still on its first option, so a choice the visitor made (or the
+       browser restored) is never overwritten. The example is taken only if
+       it is one of the slugs the page lists (data-examples); its name is
+       set as text, never as markup. Nothing else in the address is read. */
+    var topicSel = form.querySelector('#topic');
+    var exampleName = '';
+
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var wanted = params.get('topic');
+      if (topicSel && wanted && topicSel.selectedIndex === 0) {
+        for (var o = 0; o < topicSel.options.length; o++) {
+          if (topicSel.options[o].value === wanted) {
+            topicSel.selectedIndex = o;
+            break;
+          }
+        }
+      }
+
+      var examples = JSON.parse(form.dataset.examples || '{}');
+      var example = params.get('example');
+      if (example && Object.prototype.hasOwnProperty.call(examples, example)) {
+        exampleName = String(examples[example]);
+        var exampleInput = form.querySelector('input[name="example"]');
+        var exampleLine = form.querySelector('[data-example]');
+        var exampleNameEl = form.querySelector('[data-example-name]');
+        if (exampleInput) exampleInput.value = example;
+        if (exampleLine && exampleNameEl) {
+          exampleNameEl.textContent = exampleName;
+          exampleLine.hidden = false;
+        }
+      }
+    } catch (e) {}
+
+    /* The language links carry the topic chosen now, not the one the page
+       was opened with (Header.astro adds that one). */
+    var carryTopic = function () {
+      var links = document.querySelectorAll('.nav__seg a[href]');
+      for (var i = 0; i < links.length; i++) {
+        var parts = links[i].getAttribute('href').split('?');
+        var query = new URLSearchParams(parts[1] || '');
+        if (topicSel.selectedIndex > 0) query.set('topic', topicSel.value);
+        else query.delete('topic');
+        links[i].setAttribute('href', parts[0] + (query.toString() ? '?' + query : ''));
+      }
+    };
+    if (topicSel) topicSel.addEventListener('change', carryTopic);
+
+    /* A topic picked in the header's menu while this page is open changes the
+       form in place: following the link would load the page again and lose
+       what has been typed. */
+    document.addEventListener('click', function (e) {
+      if (!topicSel || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var link = e.target.closest && e.target.closest('.mm a[href*="?topic="], .ms a[href*="?topic="]');
+      if (!link || link.pathname !== window.location.pathname) return;
+      var picked = new URLSearchParams(link.search).get('topic');
+      var known = Array.prototype.some.call(topicSel.options, function (opt) { return opt.value === picked; });
+      if (!known) return;
+      e.preventDefault();
+      topicSel.value = picked;
+      topicSel.dispatchEvent(new Event('input', { bubbles: true }));
+      topicSel.dispatchEvent(new Event('change', { bubbles: true }));
+      try {
+        var address = new URL(window.location.href);
+        address.searchParams.set('topic', picked);
+        window.history.replaceState(window.history.state, '', address);
+      } catch (x) {}
+      topicSel.focus();
+    });
+
+    /* The chosen topic in the page's language; the first option ("not sure
+       yet") is no topic at all, so it is left out of the email. */
+    var topicLabel = function () {
+      if (!topicSel || topicSel.selectedIndex < 1) return '';
+      return topicSel.options[topicSel.selectedIndex].text;
+    };
+
+    /* The email, as a subject and a plain-text body: what the draft opens
+       with and what "Copy message" copies. */
+    var composeSubject = function () {
+      return [copy.subject || 'Project enquiry', topicLabel()].filter(Boolean).join(' — ');
+    };
+
+    var composeBody = function (data) {
+      var lines = [data.get('name') || '', data.get('email') || ''];
+      if (data.get('company')) lines.push(data.get('company'));
+      lines.push('');
+      if (topicLabel()) lines.push((copy.mailTopic || 'Topic') + ': ' + topicLabel());
+      if (exampleName) lines.push((copy.mailExample || 'Example') + ': ' + exampleName);
+      if (topicLabel() || exampleName) lines.push('');
+      lines.push(data.get('message') || '');
+      return lines.join('\n');
+    };
+
     /* Authored validation, deliberately not reportValidity().
 
        The browser's own bubble shows one error at a time, disappears on
        blur, cannot be styled — and is written in the *browser's* locale.
        A German visitor reading an English form got German error text, on a
-       page that controls every other pixel. This site is bilingual by
-       design, so the strings come from the page (data-copy) and always
+       page that controls every other pixel. This site speaks each
+       visitor's language by design, so the strings come from the page (data-copy) and always
        match the language the visitor is actually reading. */
 
     var FIELDS = [
+      // In the form's order: the focus goes to the first one that is wrong.
+      { id: 'message', message: copy.message },
       { id: 'name', message: copy.name },
       { id: 'email', message: copy.email },
-      { id: 'message', message: copy.message },
     ];
 
     var errorFor = function (input) {
@@ -222,6 +201,10 @@
       input.removeAttribute('aria-invalid');
       var holder = document.getElementById(input.id + '-error');
       if (holder) holder.textContent = '';
+      // "Please check 2 fields" goes with the last of them.
+      if (statusEl && statusEl.dataset.kind === 'error' && !form.querySelector('[aria-invalid]')) {
+        statusEl.textContent = '';
+      }
     };
 
     var showError = function (input, text) {
@@ -276,21 +259,68 @@
     // Clear a field's error as soon as the visitor fixes it.
     form.addEventListener('input', function (e) {
       if (e.target.id && e.target.getAttribute('aria-invalid')) clearError(e.target);
+      // The message to copy by hand, if it is showing, follows what is typed.
+      if (fallback && !fallback.hidden && !fallback.contains(e.target)) {
+        fallback.querySelector('textarea').value = fullText();
+      }
     });
+
+    /* ---- Copy message ----
+
+       For the visitor with no email app set up: the same text the draft
+       would carry, on the clipboard. Where the clipboard is refused, the
+       text appears in a read-only box, selected, to copy by hand. Nothing
+       is stored or sent. */
+    var copyBtn = form.querySelector('[data-copy-message]');
+    var fallback = form.querySelector('[data-copy-fallback]');
+    var withEmail = function (text) {
+      return String(text).replace('{email}', form.dataset.mailto || '');
+    };
+
+    var showFallback = function (text, status) {
+      var box = fallback && fallback.querySelector('textarea');
+      if (!box) return;
+      box.value = text;
+      fallback.hidden = false;
+      box.focus();
+      box.select();
+      setStatus('busy', withEmail(status));
+    };
+
+    var fullText = function () {
+      return composeSubject() + '\n\n' + composeBody(new FormData(form));
+    };
+
+    if (copyBtn) {
+      copyBtn.hidden = false;
+      copyBtn.addEventListener('click', function () {
+        if (!validate()) return;
+        var text = fullText();
+        var blocked = function () { showFallback(text, copy.copyBlocked); };
+        if (!navigator.clipboard || !navigator.clipboard.writeText) return blocked();
+        navigator.clipboard.writeText(text).then(function () {
+          if (fallback) fallback.hidden = true;
+          setStatus('done', withEmail(copy.copied));
+        }, blocked);
+      });
+    }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!validate()) return;
 
-      // Honeypot: accept and discard, so a bot learns nothing from the reply.
+      var endpoint = form.dataset.endpoint;
+
+      /* Honeypot: accept and discard, so a bot learns nothing from the reply.
+         Only where the form really sends: a draft opens on the visitor's own
+         machine, and a password manager may have filled the hidden field. */
       var trap = form.querySelector('input[name="website"]');
-      if (trap && trap.value) {
+      if (endpoint && trap && trap.value) {
         setStatus('ok', copy.ok);
         form.reset();
         return;
       }
 
-      var endpoint = form.dataset.endpoint;
       var email = form.dataset.mailto;
       var data = new FormData(form);
       data.delete('website');
@@ -310,18 +340,20 @@
            string here, so a Portuguese visitor is not handed an English
            subject line. The English fallback only covers a page that
            predates the key; with no topic, there is no dangling dash. */
-        window.location.href =
+        var draft =
           'mailto:' + email +
-          '?subject=' + encodeURIComponent(
-            [copy.subject || 'Website enquiry', data.get('topic')].filter(Boolean).join(' — ')
-          ) +
-          '&body=' + encodeURIComponent(
-            (data.get('name') || '') + '\n' +
-            (data.get('email') || '') + '\n' +
-            (data.get('company') || '') + '\n\n' +
-            (data.get('message') || '')
-          );
-        setStatus('busy', String(copy.mailtoOpening).replace('{email}', email));
+          '?subject=' + encodeURIComponent(composeSubject()) +
+          '&body=' + encodeURIComponent(composeBody(data));
+        /* Email apps cut a long link short without saying so. Past a safe
+           length the message is offered to copy instead, whole. */
+        if (draft.length > 1900) {
+          showFallback(fullText(), copy.draftLong);
+          return;
+        }
+        window.location.href = draft;
+        /* The fields keep what was typed: the draft may never have opened,
+           and the message says it still has to be sent from there. */
+        setStatus('busy', withEmail(copy.mailtoOpening));
         return;
       }
 
@@ -527,7 +559,7 @@
   /* Fade the dots in or out over 180ms: the density thins, Bayer order. */
   var fadeDots = function (d, to) {
     cancelAnimationFrame(d.raf);
-    // No fade with reduced motion or the footer's Animation switch off.
+    // No fade with reduced motion or the Animation switch off.
     if (!pointerEffects || document.documentElement.classList.contains('motion-off')) { d.on = to; drawDots(d); return; }
     var from = d.on, t0 = 0;
     var step = function (now) {
@@ -611,17 +643,21 @@
   /* ---------- Price currency --------------------------------------------
      Every price is drawn in euros with its reais in data-brl (Priced.astro).
      Two controls choose the currency: the EUR/BRL buttons on Pricing
-     (/pricing, /pt/precos) and, on every page, the Currency switch in the
-     footer (David, 2026-12-16). Both run through setCurrency, so they always
-     agree; the choice is remembered and applied to every price on every page
-     (Home, Services and Pricing quote them). Without JavaScript both stay
-     hidden and the prices stay in euros, which is what they are set in. */
+     (/pricing, /pt/precos, /es/precios) and, on every page, the Currency
+     switch in the floating controls (Controls.astro). Both run through
+     setCurrency, so they always agree; the choice is remembered and applied
+     to every price on every page (Home, Services and Pricing quote them).
+     Without JavaScript both stay hidden and the prices stay in euros, which
+     is what they are set in. */
 
   var priceEls = document.querySelectorAll('.price[data-eur]');
   var currency = document.querySelector('[data-currency]');
   var currencyBtns = currency ? currency.querySelectorAll('button[data-cur]') : [];
   var currencyToggle = document.querySelector('[data-currency-toggle]');
   var currencyState = currencyToggle && currencyToggle.querySelector('[data-currency-state]');
+  /* "Reais are rounded estimates", shown beside prices only while they are
+     in reais. */
+  var brlNotes = document.querySelectorAll('[data-brl-note]');
   var CURRENCY_KEY = 'designactiv-currency';
   var currentCurrency = 'eur';
 
@@ -631,6 +667,20 @@
      remembered choice at load: nothing changed in front of anyone. */
   var setCurrency = function (cur, remember) {
     currentCurrency = cur;
+    /* A note that comes or goes above the screen would push what the visitor
+       is reading up or down: remember where the text after it stands. */
+    var after = null;
+    var stood = 0;
+    for (var m = 0; remember && m < brlNotes.length; m++) {
+      var el = brlNotes[m];
+      while (el && !el.nextElementSibling) el = el.parentElement;
+      var next = el && el.nextElementSibling;
+      var at = next ? next.getBoundingClientRect().top : 0;
+      if (at < 0) {
+        after = next;
+        stood = at;
+      }
+    }
     for (var i = 0; i < priceEls.length; i++) {
       priceEls[i].textContent = priceEls[i].dataset[cur];
       if (remember) reprint(priceEls[i]);
@@ -638,6 +688,8 @@
     for (var j = 0; j < currencyBtns.length; j++) {
       currencyBtns[j].setAttribute('aria-pressed', String(currencyBtns[j].dataset.cur === cur));
     }
+    for (var n = 0; n < brlNotes.length; n++) brlNotes[n].hidden = cur !== 'brl';
+    if (after) window.scrollBy({ top: after.getBoundingClientRect().top - stood, behavior: 'instant' });
     if (currencyToggle) {
       currencyToggle.setAttribute('aria-checked', String(cur === 'brl'));
       if (currencyState) currencyState.textContent = cur === 'brl' ? 'BRL' : 'EUR';
@@ -663,10 +715,17 @@
     });
   }
 
-  var savedCurrency = null;
-  try {
-    savedCurrency = window.localStorage.getItem(CURRENCY_KEY);
-  } catch (e) {}
-  if (savedCurrency === 'brl') setCurrency('brl', false);
+  var useSavedCurrency = function () {
+    var saved = null;
+    try {
+      saved = window.localStorage.getItem(CURRENCY_KEY);
+    } catch (e) {}
+    if (saved && saved !== currentCurrency) setCurrency(saved === 'brl' ? 'brl' : 'eur', false);
+  };
+  useSavedCurrency();
+  // A page the browser kept (the Back button) takes the choice made since.
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) useSavedCurrency();
+  });
 
 })();

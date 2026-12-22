@@ -1,4 +1,4 @@
-import type { Lang } from '../i18n/ui';
+import { LOCALE as DATES, type Lang } from '../i18n/ui';
 
 /* The studio's published prices, in one place. The Pricing page quotes them
    in full, and anything else that mentions a price reads from here — so a
@@ -28,7 +28,7 @@ export const PRICING = {
   },
 } as const;
 
-const LOCALE: Record<Lang, string> = { en: 'en-IE', pt: 'pt-BR' };
+const LOCALE: Record<Lang, string> = { ...DATES, en: 'en-IE' };
 
 /** Reais per euro, for the BRL switch on the Pricing page. Prices are SET in
  *  euros; reais are a rounded estimate, and the Pricing FAQ says so. Nothing here may
@@ -48,8 +48,9 @@ export function reais(amount: number, _lang?: Lang): string {
 }
 
 /** Whole euros in the reader's convention: "€750" in English, "€ 750" in
- *  Brazilian Portuguese. Intl rather than a hand-built string, so the spacing
- *  (a non-breaking space in pt-BR) comes from the locale instead of a guess. */
+ *  Brazilian Portuguese, "750 €" in Spanish. Intl rather than a hand-built
+ *  string, so the spacing (non-breaking) comes from the locale instead of a
+ *  guess. */
 export function euros(amount: number, lang: Lang): string {
   return new Intl.NumberFormat(LOCALE[lang], {
     style: 'currency',

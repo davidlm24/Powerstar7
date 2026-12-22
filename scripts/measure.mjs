@@ -61,8 +61,8 @@ const urlsIn = (name, value) =>
 
 /* In an HTML attribute, anything absolute or inline is a violation: http(s),
    protocol-relative, and data: (an <img src="data:…"> is a request the
-   byte count cannot see). In CSS, data: is allowed — the grain texture is a
-   data: SVG on purpose, and it is not a request to anyone. */
+   byte count cannot see). In CSS, data: is allowed: the dither masks
+   are data: pictures on purpose, and not a request to anyone. */
 const externalInHtml = (u) => /^(https?:)?\/\//i.test(u) || /^data:/i.test(u);
 const externalInCss = (u) => /^(https?:)?\/\//i.test(u);
 
@@ -122,7 +122,8 @@ async function audit() {
 
 /** Everything the home page pulls from this origin, in load order. */
 async function collect() {
-  const html = await readFile(ENTRY, 'utf8');
+  // What is inside <noscript> is only fetched where nothing else here is.
+  const html = (await readFile(ENTRY, 'utf8')).replace(/<noscript>[\s\S]*?<\/noscript>/gi, '');
   const assets = new Set();
 
   // Stylesheets, scripts, preloaded fonts, images, and the favicon.
@@ -153,12 +154,15 @@ async function collect() {
     for (const [, url] of css.matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/gi)) {
       /* Only the subsets this page actually downloads. unicode-range means
          a subset is fetched only when a character in its range appears, and
-         English and Portuguese both sit entirely inside the Latin subset —
-         ã õ ç á é í ó ú are all under U+00FF. Counting latin-ext here would
+         English, Portuguese and Spanish all sit inside the Latin subset —
+         ã õ ç ñ ü ¿ ¡ á é í ó ú are all under U+00FF. Counting latin-ext here would
          inflate the page by ~77 KB that no visitor ever receives. */
       if (!/-latin\.woff2$/i.test(url)) continue;
       assets.add(url.split('?')[0]);
     }
+    /* The paper's grain (--grain): a browser takes one tile, for its own
+       screen. The one for phones and sharp laptops is the largest. */
+    if (/grain-2x\.webp/.test(css)) assets.add('/assets/img/grain-2x.webp');
   }
 
   return [...assets];

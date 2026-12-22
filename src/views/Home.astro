@@ -1,42 +1,31 @@
 ---
-/* The home page (the 2026-11 redesign; trial rounds 1-7 on /lab/home-dark,
-   rolled out 2026-11-26). Dark by default with a light theme (Base).
+/* The home page. Dark by default with a light theme (Base).
 
    ONE grid: every section sits on the same four columns between the rails
    (Sheet + src/styles/grid.css). Cells draw their own top and right edges,
    so nothing is drawn twice; only the rails run through the gaps between
    sections. Section titles live inside the grid, in cells of their own.
-   Illustrations are pixel art (Glyph.astro); the hero's picture is the
-   studio and its services (HeroHub). The copy is
-   the short set (home.h1, home.lead, home.svc.*, home.fit.*, home.step.* in
-   ui.ts).
 
-   Impeccable pass, 2026-11-27: the page shows why to choose the studio
-   before it explains anything. The hero stage shows real client sites; a
-   row of four facts under it (from-price, price in writing, 2-4 weeks,
-   optional care) replaced the services strip; the fourth "fits" cell holds
-   this page's measured figures; and a line draws through the four process
-   steps as they scroll by. The hero shows example sites, not client
-   projects: David took the Powerstar7-era projects off the site, so
-   "Recent work" is gone too.
-
-   Hero hub, 2026-12-15 (David: "that's better"): the headline on the left;
-   on the right the studio and its seven services as connected cards over
-   the site's pixel field (HeroHub). Since 2026-12-16 the hero is a blue
-   panel inside the grid's lines, the same in both themes: white text, the
-   cards as white-line wireframes, the studio card dark, the pixels light. Under the facts row, three ways in by where the visitor is
-   starting from (they replaced the example explorer). Custom systems joined
-   the services the same day, quoted per project. */
+   In order: the headline beside the shop (HeroShop), standing on the page
+   itself, with no panel behind them (David, 2026-12-22); four facts (price,
+   price in writing, time, care); the three concept projects; three ways in,
+   by where the visitor is starting from; the services; why it is made for
+   their customers, with this page's measured figures; the four steps; and
+   the closing panel. The icons and drawings are dither and glyphs
+   (src/scripts/), which replaced the pixel art on 2026-12-22. */
 import Base from '../layouts/Base.astro';
 import Accent from '../components/Accent.astro';
-import Glyph, { type GlyphName } from '../components/Glyph.astro';
-import HeroHub from '../components/HeroHub.astro';
+import Go from '../components/Go.astro';
+import HeroShop from '../components/HeroShop.astro';
+import Icon from '../components/Icon.astro';
 import Sheet from '../components/Sheet.astro';
 import Pluses from '../components/Pluses.astro';
 import ClosingPanel from '../components/ClosingPanel.astro';
 import Priced from '../components/Priced.astro';
+import type { IconName } from '../data/icons';
 import { PRICING } from '../data/pricing';
-import { useTranslations, route, metrics, type Lang } from '../i18n/ui';
+import { CASES, WORK_SLUGS, casePath, shot } from '../data/work';
+import { useTranslations, route, metrics, LOCALE, type Lang } from '../i18n/ui';
 import { accentParts } from '../i18n/accent';
 
 interface Props {
@@ -46,7 +35,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const services: { key: GlyphName; name: string; b: string }[] = [
+const services: { key: IconName; name: string; b: string }[] = [
   { key: 'web', name: t('svc.web.name'), b: t('home.svc.web') },
   { key: 'brand', name: t('svc.brand.name'), b: t('home.svc.brand') },
   { key: 'seo', name: t('svc.seo.name'), b: t('home.svc.seo') },
@@ -55,10 +44,10 @@ const services: { key: GlyphName; name: string; b: string }[] = [
   { key: 'hosting', name: t('svc.hosting.name'), b: t('home.svc.hosting') },
 ];
 
-const position: { g: GlyphName; h: string; b: string }[] = [
-  { g: 'use', h: t('home.position.one.h'), b: t('home.fit.one') },
-  { g: 'seo', h: t('home.position.two.h'), b: t('home.fit.two') },
-  { g: 'own', h: t('home.position.three.h'), b: t('home.fit.three') },
+const position: { icon: IconName; h: string; b: string }[] = [
+  { icon: 'use', h: t('home.position.one.h'), b: t('home.fit.one') },
+  { icon: 'seo', h: t('home.position.two.h'), b: t('home.fit.two') },
+  { icon: 'own', h: t('home.position.three.h'), b: t('home.fit.three') },
 ];
 
 const steps = [
@@ -70,11 +59,18 @@ const steps = [
 
 const h1 = accentParts(t('home.h1'));
 
+const projects = WORK_SLUGS.map((slug) => ({
+  name: CASES[slug].name,
+  type: CASES[slug].copy[lang].type,
+  href: casePath(slug, lang),
+  cover: shot(slug, 'cover'),
+}));
+
 /* Three ways in, by where the visitor is starting from. Each lands on the
    part of the Services page that answers it. */
 const doors = [
   { h: t('home.doors.first.h'), b: t('home.doors.first.b'), meta: t('home.doors.first.meta', { price: `§${PRICING.design}§` }), href: `${route('services', lang)}#web` },
-  { h: t('home.doors.redo.h'), b: t('home.doors.redo.b'), meta: t('home.doors.redo.meta'), href: `${route('services', lang)}#seo` },
+  { h: t('home.doors.redo.h'), b: t('home.doors.redo.b'), meta: t('home.doors.redo.meta'), href: `${route('services', lang)}#redesign` },
   { h: t('home.doors.care.h'), b: t('home.doors.care.b'), meta: t('home.doors.care.meta', { price: `§${PRICING.care}§` }), href: `${route('services', lang)}#hosting` },
 ];
 
@@ -90,12 +86,14 @@ const facts = [
 /* This page's own measured figures (scripts/measure.mjs), shown in the
    fourth "fits" cell; the Work page has the full set. */
 const measuredOn = metrics.measuredAt
-  ? new Intl.DateTimeFormat(lang === 'pt' ? 'pt-BR' : 'en-GB', {
+  ? new Intl.DateTimeFormat(LOCALE[lang], {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
       timeZone: 'UTC',
-    }).format(new Date(metrics.measuredAt))
+    })
+      .format(new Date(metrics.measuredAt))
+      .replace(/ /g, '\u00a0')
   : '';
 const hasFigures = metrics.measuredAt !== null && metrics.weightKb > 0;
 
@@ -115,7 +113,7 @@ const DOORS = [0, 25, 50, 75, 100];
 
     {/* --- Hero ------------------------------------------------------------ */}
     <section class="frame frame--hero">
-      <div class="hero on-blue">
+      <div class="hero">
         <div class="hero__copy">
           <h1 class="hero__h1">
             {h1.map((p) => (p.accent ? <span class="hero__mark">{p.text}</span> : p.text))}
@@ -126,10 +124,8 @@ const DOORS = [0, 25, 50, 75, 100];
             <a class="btn btn--quiet" href={route('services', lang)}>{t('home.cta.secondary')}</a>
           </div>
         </div>
-        {/* The studio and its services, as connected cards (HeroHub). The
-            footer's Animation switch stops their loops too (WCAG 2.2.2). */}
         <div class="hero__art">
-          <HeroHub lang={lang} />
+          <HeroShop label={t('home.hero.label')} />
         </div>
       </div>
 
@@ -156,7 +152,40 @@ const DOORS = [0, 25, 50, 75, 100];
           ))}
         </ul>
         <Pluses at={PLUS} narrow={[0, 50, 100]} end />
+        {/* Shown by site.js while prices are in reais (the Currency switch). */}
+        <p class="brl-note" data-brl-note hidden>{t('currency.estimate')}</p>
       </div>
+    </section>
+
+    {/* --- The three projects ------------------------------------------------ */}
+    <section class="frame" id="selected-work">
+      <Pluses at={DOORS} />
+      <div class="grid">
+        <div class="cell cell--head">
+          <h2 class="head__h head__h--sm"><Accent text={t('home.work.h2')} /></h2>
+          <p class="cell__b">{t('home.work.lead')}</p>
+          <a class="head__more" href={route('work', lang)}><Go text={t('case.back')} /></a>
+        </div>
+        {projects.map((p) => (
+          <a class="cell cell--link pick" href={p.href}>
+            <img
+              class="pick__img"
+              src={p.cover.src}
+              srcset={p.cover.srcset}
+              sizes="(max-width: 40rem) 100vw, (max-width: 60rem) 50vw, 17.2rem"
+              width={p.cover.width}
+              height={p.cover.height}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+            />
+            <span class="cell__b">{t('case.concept')} · {p.type}</span>
+            <h3 class="cell__h"><Go text={p.name} cell /></h3>
+          </a>
+        ))}
+      </div>
+      <Pluses at={DOORS} narrow={[0, 50, 100]} end />
     </section>
 
     {/* --- Where are you starting from? ----------------------------------- */}
@@ -168,7 +197,7 @@ const DOORS = [0, 25, 50, 75, 100];
         </div>
         {doors.map((d) => (
           <a class="cell cell--link door" href={d.href}>
-            <h3 class="cell__h">{d.h} <span class="cell__go" aria-hidden="true">&rarr;</span></h3>
+            <h3 class="cell__h"><Go text={d.h} cell /></h3>
             <p class="cell__b">{d.b}</p>
             <span class="door__meta"><Priced text={d.meta} lang={lang} /></span>
           </a>
@@ -183,12 +212,12 @@ const DOORS = [0, 25, 50, 75, 100];
       <div class="grid">
         <div class="cell cell--head span-2">
           <h2 class="head__h"><Accent text={t('home.services.h2')} /></h2>
-          <a class="head__more" href={route('services', lang)}>{t('home.services.link')} <span aria-hidden="true">&rarr;</span></a>
+          <a class="head__more" href={route('services', lang)}><Go text={t('home.services.link')} /></a>
         </div>
         {services.map((s) => (
           <a class="cell cell--link" href={`${route('services', lang)}#${s.key}`} data-glyph-zone>
-            <span class="cell__art"><Glyph name={s.key} size={96} /></span>
-            <h3 class="cell__h">{s.name} <span class="cell__go" aria-hidden="true">&rarr;</span></h3>
+            <span class="cell__art"><Icon name={s.key} size={96} /></span>
+            <h3 class="cell__h"><Go text={s.name} cell /></h3>
             <p class="cell__b">{s.b}</p>
           </a>
         ))}
@@ -208,7 +237,7 @@ const DOORS = [0, 25, 50, 75, 100];
         </div>
         {position.map((p) => (
           <article class="cell" data-glyph-zone>
-            <span class="cell__art"><Glyph name={p.g} size={48} /></span>
+            <span class="cell__art"><Icon name={p.icon} size={48} /></span>
             <h3 class="cell__h">{p.h}</h3>
             <p class="cell__b">{p.b}</p>
           </article>
@@ -229,7 +258,7 @@ const DOORS = [0, 25, 50, 75, 100];
                 <dd>{metrics.thirdPartyRequests}</dd>
               </div>
             </dl>
-            <span class="proof__note">{t('home.proof.note', { date: measuredOn })} <span class="cell__go" aria-hidden="true">&rarr;</span></span>
+            <span class="proof__note"><Go text={t('home.proof.note', { date: measuredOn })} cell /></span>
           </a>
         )}
       </div>
@@ -258,55 +287,6 @@ const DOORS = [0, 25, 50, 75, 100];
 
     <ClosingPanel lang={lang} lead={t('closing.short')} />
   </Sheet>
-
-  <script is:inline>
-    (function () {
-      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (reduce || !('IntersectionObserver' in window)) return;
-
-      // Each glyph's pixels light up once, when its cell first comes into view.
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          e.target.classList.add('is-play');
-          io.unobserve(e.target);
-        });
-      }, { threshold: 0.4 });
-      document.querySelectorAll('[data-glyph-zone]').forEach(function (el) {
-        io.observe(el);
-        // Replay on hover or focus; the class stays until the wave has run
-        // (560ms + 22 diagonals x 22ms), so leaving early never cuts it off.
-        var t = 0;
-        var again = function (e) {
-          if (e.type === 'pointerenter' && e.pointerType !== 'mouse') return;
-          if (el.classList.contains('is-again')) return;
-          el.classList.add('is-again');
-          clearTimeout(t);
-          t = setTimeout(function () { el.classList.remove('is-again'); }, 1100);
-        };
-        el.addEventListener('pointerenter', again);
-        el.addEventListener('focusin', again);
-      });
-
-      // The two blue panels drift a few pixels against the scroll.
-      var floats = document.querySelectorAll('[data-float]');
-      var ticking = false;
-      var drift = function () {
-        ticking = false;
-        var h = innerHeight;
-        var still = document.documentElement.classList.contains('motion-off');
-        floats.forEach(function (el) {
-          if (still) { el.style.setProperty('--drift', '0px'); return; }
-          var r = el.getBoundingClientRect();
-          var d = ((r.top + r.height / 2) - h / 2) / h;
-          el.style.setProperty('--drift', Math.max(-1, Math.min(1, d)) * -5 + 'px');
-        });
-      };
-      addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(drift); } }, { passive: true });
-      drift();
-    })();
-  </script>
 </Base>
 
 <style>
@@ -327,33 +307,18 @@ const DOORS = [0, 25, 50, 75, 100];
   }
 
   /* --- Hero ------------------------------------------------------------------ */
-  /* The copy on the left, the hub on the right, on the page itself. The
-     copy's left edge lines up with the text in the cells below. The copy
-     takes at most 42% of the row, so a laptop screen still gives the hub
-     most of it.
-
-     The hero is a blue panel filling the frame between the rails (David,
-     2026-12-16), square like the grid's cells, with the page heads' blue
-     gradient. It clips the pixel field to its own edges. No minimum height,
-     so the pair sits close under the header (David, 2026-12-16: "too much
-     padding above"). */
+  /* The copy on the left, the shop on the right, both on the page itself:
+     the copy starts where the text of the cells under it starts, and the
+     drawing stands on the row's foot. No minimum height, so the pair sits
+     close under the header (David, 2026-12-16: "too much padding above"). */
   .hero {
     position: relative;
     isolation: isolate;
-    overflow: hidden;
     display: grid;
     grid-template-columns: minmax(0, min(33rem, 42%)) minmax(0, 1fr);
     gap: clamp(2rem, 4vw, 4.5rem);
     align-items: center;
-    padding: clamp(2rem, 4vw, 3.25rem) var(--cell-pad);
-    border-radius: var(--radius-float);
-    /* Palette 4's blue, and in the home hero only a soft purple glow from
-       the upper-left corner, behind the start of the headline (David,
-       2026-12-18, version A; it was orange). Purple over the blue is darker
-       than the blue, so the white text only gains contrast. */
-    background:
-      radial-gradient(55% 90% at 0% 0%, rgb(124 77 255 / 0.6), transparent 72%),
-      linear-gradient(100deg, #0c47b0 0%, var(--blue-fn) 50%, #1f6ae6 100%);
+    padding: clamp(2rem, 4vw, 3.5rem) var(--cell-pad) clamp(2rem, 3.6vw, 3.25rem);
   }
 
   .hero__h1 {
@@ -365,8 +330,7 @@ const DOORS = [0, 25, 50, 75, 100];
     text-wrap: balance;
   }
 
-  /* The accent word in the page heads' pale blue, as on the other panels. */
-  .hero__mark { color: #dff6ff; }
+  .hero__mark { color: var(--accent-fn); }
 
   /* The hero is above the fold: it never waits for the scroll entrance. */
   :global(.reveal) .hero__h1 {
@@ -389,9 +353,8 @@ const DOORS = [0, 25, 50, 75, 100];
     margin-block-start: 2rem;
   }
 
-  /* The hub's plan is scaled from this box's width (HeroHub's --u). */
+  /* The drawing sizes itself from this box (hero-shop.js). */
   .hero__art {
-    container-type: inline-size;
     inline-size: 100%;
     max-inline-size: 50rem;
     justify-self: end;
@@ -409,10 +372,7 @@ const DOORS = [0, 25, 50, 75, 100];
   }
 
   /* --- The facts: four reasons as a row of the grid under the hero ------------ */
-  .facts-wrap {
-    position: relative;
-    margin-block-start: var(--s2);
-  }
+  .facts-wrap { position: relative; }
 
   .fact {
     align-content: start;
@@ -433,15 +393,6 @@ const DOORS = [0, 25, 50, 75, 100];
     position: absolute;
     inset: 0;
   }
-
-  .fact__link:focus-visible { outline: none; }
-
-  .fact:has(.fact__link:focus-visible) {
-    outline: 2px solid var(--accent-fn);
-    outline-offset: -4px;
-  }
-
-  .fact:has(.fact__link:focus-visible)::before { transform: scaleX(1); }
 
   .fact__v {
     display: block;
@@ -529,6 +480,7 @@ const DOORS = [0, 25, 50, 75, 100];
   }
 
   .proof__note {
+    text-wrap: balance;
     font-size: var(--t-small);
     font-weight: var(--weight-medium);
     color: var(--fg);
@@ -623,4 +575,13 @@ const DOORS = [0, 25, 50, 75, 100];
     color: var(--accent-fn);
   }
 
+  /* --- The three projects ------------------------------------------------------ */
+  .pick__img {
+    inline-size: 100%;
+    block-size: auto;
+    margin-block-end: 0.6rem;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
 </style>

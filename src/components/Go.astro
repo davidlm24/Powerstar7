@@ -1,0 +1,16 @@
+---
+/* The words of a link and the arrow after them. The last word and the arrow
+   stay together, so a wrapped link never leaves its arrow alone on a line.
+   `name` adds, for screen readers only, what the link is about. */
+interface Props {
+  text: string;
+  name?: string;
+  /** The arrow of a cell, which moves when the cell is pointed at. */
+  cell?: boolean;
+}
+
+const { text, name, cell } = Astro.props;
+const cut = text.lastIndexOf(' ') + 1;
+---
+
+{text.slice(0, cut)}<span class="go">{text.slice(cut)}{name && <span class="visually-hidden"> — {name}</span>} <span class:list={{ cell__go: cell }} aria-hidden="true">&rarr;</span></span>

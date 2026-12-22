@@ -2,7 +2,7 @@
 /* Contact (the 2026-11 redesign, rolled out 2026-11-26). The page head is
    the blue panel every inner page opens with (PageTop); under it, one
    section of the grid: the form in the left half, the ways to reach a person
-   directly in the right half, with the email glyph above them. There is no
+   directly in the right half, with the email icon above them. There is no
    closing panel: its link would point at this page.
 
    Everything site.js reads is kept: form[data-contact] with data-mailto and
@@ -13,7 +13,9 @@ import Base from '../layouts/Base.astro';
 import Sheet from '../components/Sheet.astro';
 import PageTop from '../components/PageTop.astro';
 import Pluses from '../components/Pluses.astro';
-import Glyph from '../components/Glyph.astro';
+import Icon from '../components/Icon.astro';
+import { TOPICS, TOPIC_LABEL } from '../data/topics';
+import { CASES, WORK_SLUGS } from '../data/work';
 import { useTranslations, route, CONTACT, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -41,27 +43,40 @@ const formCopy = JSON.stringify({
   mailtoOpening: t('contact.mailtoOpening'),
   subject: t('contact.mailSubject'),
   unconfigured: t('contact.unconfigured'),
+  mailTopic: t('contact.mail.topic'),
+  mailExample: t('contact.mail.example'),
+  copied: t('contact.copied'),
+  copyBlocked: t('contact.copyBlocked'),
+  draftLong: t('contact.draftLong'),
 });
 
-/* What someone is choosing between, in the same names the Services page
-   prices them under: the project, the care plan, the add-ons. Not one
-   option per discipline — that was the old five-service menu, and it asked
-   a visitor to know whether their problem was "SEO" before they had
-   written a word. */
-const topics = [
-  t('contact.form.topic.website'),
-  t('contact.form.topic.systems'),
-  t('contact.form.topic.care'),
-  t('contact.form.topic.extras'),
-  t('contact.form.topic.other'),
-];
+/* Where a message goes. Empty until the form provider's address is in
+   (Formspark, chosen 2026-11; waiting on the form URL): until then the form
+   opens an email draft and says so before the visitor types, the button
+   reads "Open email draft", and "Copy message" covers the visitor with no
+   email app. With an address here the button reads "Send message" and
+   site.js posts to it. Privacy.astro must name the provider in the same
+   commit. */
+const endpoint: string = '';
+
+/* The examples a link may name (?example=), and what each is called. The
+   name is shown under the topic and written into the email; site.js accepts
+   these slugs and nothing else. */
+const examples = JSON.stringify(Object.fromEntries(WORK_SLUGS.map((slug) => [slug, CASES[slug].name])));
+
+/* What the enquiry is about (data/topics.ts): one stable key per need as
+   the option's value, its label in the page's language. The first, "Not
+   sure yet", is the default, so a visitor who arrives with no topic is not
+   told they asked about a website; a link from a service, a price or a case
+   study arrives with its own (?topic=), which site.js selects. */
+const topics = TOPICS.map((key) => ({ key, label: t(TOPIC_LABEL[key]) }));
 
 /* The section is one row of two half-width cells, so its top and bottom
    lines are crossed by the rails and the centre line only. */
 const MID = [0, 50, 100];
 ---
 
-<Base lang={lang} page="contact" title={t('contact.title')} description={t('contact.lead')}>
+<Base lang={lang} page="contact" title={t('contact.title')} description={t('contact.description')}>
   <Sheet>
     <PageTop title={t('contact.h1')} lead={t('contact.lead')} />
 
@@ -69,16 +84,60 @@ const MID = [0, 50, 100];
       <Pluses at={MID} />
       <div class="grid contact__inner">
         <div class="cell span-2 cell--form">
-          {/* TODO before launch: set data-endpoint to the real form handler.
-              Until then the form composes an email instead — and says that is
-              what it is doing, rather than reporting a success it cannot know
-              about (which is what the old site did). See DEPLOY.md. */}
+          {/* No endpoint yet (see `endpoint` above): the form composes an
+              email draft, and says so before the first field rather than
+              after the button, or reporting a success it cannot know about
+              (which is what the old site did). See DEPLOY.md. */}
           {/* method="post": with JavaScript off a form without a method submits
               a GET, which put the visitor's name, email and message into the
               URL (history, server logs). novalidate is set by site.js, so the
               browser's own validation stays on when the script is not there.
-              The <noscript> block below hides the button and offers the email. */}
-          <form class="form" method="post" data-contact data-mailto={CONTACT.email} data-copy={formCopy}>
+              The <noscript> block hides the buttons and offers the email,
+              first, where it is read before anything is typed. */}
+          <form
+            class="form"
+            method="post"
+            data-contact
+            data-mailto={CONTACT.email}
+            data-endpoint={endpoint || undefined}
+            data-copy={formCopy}
+            data-examples={examples}
+          >
+            <noscript>
+              <style>
+                .form__foot .btn,
+                .form__draft {
+                  display: none;
+                }
+              </style>
+              <p class="form__noscript">
+                {t('contact.form.noscript')}{' '}
+                <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>{' '}
+                {t('contact.form.noscriptAfter')}
+              </p>
+            </noscript>
+
+            {!endpoint && <p class="form__draft">{t('contact.form.draftNote')}</p>}
+
+            <div class="field">
+              <label for="topic">{t('contact.form.topic')}</label>
+              <select id="topic" name="topic">
+                {topics.map((topic) => <option value={topic.key}>{topic.label}</option>)}
+              </select>
+              {/* Filled by site.js when the visitor came from a case study. */}
+              <p class="field__hint form__example" data-example hidden>
+                {t('contact.form.example')} <strong data-example-name></strong>
+              </p>
+              <input type="hidden" name="example" value="" />
+            </div>
+
+            <div class="field">
+              <label for="message">{t('contact.form.message')}</label>
+              <p class="field__hint" id="message-hint">{t('contact.form.messageHint')}</p>
+              <textarea id="message" name="message" rows="6" aria-describedby="message-hint" required
+              ></textarea>
+            </div>
+
             <div class="field">
               <label for="name">{t('contact.form.name')}</label>
               <input id="name" name="name" type="text" autocomplete="name" required />
@@ -97,24 +156,6 @@ const MID = [0, 50, 100];
               <input id="company" name="company" type="text" autocomplete="organization" />
             </div>
 
-            <div class="field">
-              <label for="topic">{t('contact.form.topic')}</label>
-              <select id="topic" name="topic">
-                {topics.map((topic) => <option value={topic}>{topic}</option>)}
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="message">{t('contact.form.message')}</label>
-              <p class="field__hint" id="message-hint">{t('contact.form.messageHint')}</p>
-              <textarea id="message" name="message" rows="6" aria-describedby="message-hint" required
-              ></textarea>
-              {/* The old ASCII aside, now a quiet note under the box. It only
-                  repeats the hint above, so it stays hidden from assistive
-                  technology as before. */}
-              <p class="field__aside" aria-hidden="true">{t('contact.callout')}</p>
-            </div>
-
             {/* Honeypot. Hidden from sight and from assistive technology, so no
                 real visitor is ever asked to leave a field empty. */}
             <div class="trap" aria-hidden="true">
@@ -126,20 +167,25 @@ const MID = [0, 50, 100];
               {t('contact.form.privacy')} <a href={route('privacy', lang)}>{t('contact.form.privacyLink')}</a>
             </p>
 
-            <noscript>
-              <style>
-                .form__foot .btn {
-                  display: none;
-                }
-              </style>
-              <p class="form__noscript">
-                {t('contact.form.noscript')} <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-              </p>
-            </noscript>
-
             <div class="form__foot">
-              <button class="btn" type="submit">{t('contact.form.submit')}</button>
+              <button class="btn" type="submit">{endpoint ? t('contact.form.submit') : t('contact.form.draft')}</button>
+              {/* For the visitor with no email app set up. Shown by site.js:
+                  without the script it could do nothing. */}
+              {
+                !endpoint && (
+                  <button class="btn btn--quiet" type="button" data-copy-message hidden>
+                    {t('contact.form.copy')}
+                  </button>
+                )
+              }
               <p class="form__status" role="status" aria-live="polite"></p>
+            </div>
+
+            {/* Where the clipboard is blocked, the message itself, selected,
+                to copy by hand. */}
+            <div class="field form__copy" data-copy-fallback hidden>
+              <label for="copy-text">{t('contact.form.copyLabel')}</label>
+              <textarea id="copy-text" rows="8" readonly></textarea>
             </div>
           </form>
         </div>
@@ -148,7 +194,7 @@ const MID = [0, 50, 100];
             to reach a person: the email at the size of a heading, since for
             many visitors it is the whole page. */}
         <aside class="cell span-2 direct" data-glyph-zone>
-          <span class="cell__art" aria-hidden="true"><Glyph name="email" size={96} /></span>
+          <span class="cell__art" aria-hidden="true"><Icon name="email" size={96} /></span>
           <div class="next">
             <h2 class="next__h">{t('contact.next.h')}</h2>
             <ol class="next__list">
@@ -175,41 +221,6 @@ const MID = [0, 50, 100];
       <Pluses at={MID} end />
     </section>
   </Sheet>
-
-  <script is:inline>
-    (function () {
-      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (reduce || !('IntersectionObserver' in window)) return;
-
-      // The glyph's pixels light up once, when the glyph itself first comes
-      // into view. The glyph is watched rather than its cell: the cell runs
-      // as tall as the form beside it, often taller than the screen.
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          var zone = e.target.closest('[data-glyph-zone]');
-          if (zone) zone.classList.add('is-play');
-          io.unobserve(e.target);
-        });
-      }, { threshold: 0.4 });
-      document.querySelectorAll('[data-glyph-zone]').forEach(function (el) {
-        io.observe(el.querySelector('.glyph') || el);
-        // Replay on hover or focus; the class stays until the wave has run
-        // (560ms + 22 diagonals x 22ms), so leaving early never cuts it off.
-        var t = 0;
-        var again = function (e) {
-          if (e.type === 'pointerenter' && e.pointerType !== 'mouse') return;
-          if (el.classList.contains('is-again')) return;
-          el.classList.add('is-again');
-          clearTimeout(t);
-          t = setTimeout(function () { el.classList.remove('is-again'); }, 1100);
-        };
-        el.addEventListener('pointerenter', again);
-        el.addEventListener('focusin', again);
-      });
-    })();
-  </script>
 </Base>
 
 <style>
@@ -252,20 +263,14 @@ const MID = [0, 50, 100];
     margin-inline-start: 0.4em;
   }
 
-  .field__aside {
-    justify-self: end;
-    font-family: var(--font-mono);
-    font-size: var(--t-micro);
-    color: var(--fg-muted);
-  }
-
   /* 1rem = 18px here, comfortably above the 16px below which iOS Safari
      zooms the viewport on focus. */
   .field input,
   .field select,
   .field textarea {
     inline-size: 100%;
-    padding: 0.7rem 0.8rem;
+    min-block-size: 3.1rem;
+    padding: 0.7rem 1rem;
     font: inherit;
     font-size: 1rem;
     background: var(--paper-hi);
@@ -318,10 +323,19 @@ const MID = [0, 50, 100];
   }
 
   .form__privacy,
-  .form__noscript {
+  .form__noscript,
+  .form__draft {
     font-size: var(--t-small);
     color: var(--fg-muted);
   }
+
+  /* The topic's example, when a case study sent the visitor here. */
+  .form__example strong {
+    font-weight: var(--weight-medium);
+    color: var(--fg);
+  }
+
+  .form__status { flex: 1 1 16rem; }
 
   .form__privacy a,
   .form__noscript a {
@@ -338,6 +352,7 @@ const MID = [0, 50, 100];
     color: var(--error);
   }
 
+  .form__status[data-kind='done'],
   .form__status[data-kind='ok'] {
     color: var(--accent-fn);
   }

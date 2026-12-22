@@ -1,11 +1,11 @@
 import type { APIRoute } from 'astro';
 import { ROUTES, LANGS, type Lang, type PageKey } from '../i18n/ui';
-import { WORK_SLUGS, casePath } from '../data/work';
+import { WORK_SLUGS, casePaths } from '../data/work';
 
 /* Generated from ROUTES, so a page cannot be added to the site and left out
    of the sitemap — which is how the Portuguese pages quietly disappeared
-   from the previous one. Each entry declares its alternate language, so a
-   search engine is told the two URLs are the same page rather than
+   from the previous one. Each entry declares its other languages, so a
+   search engine is told the URLs are the same page rather than
    duplicate content. */
 
 const SITE = 'https://www.designactiv.com';
@@ -26,7 +26,7 @@ const PRIORITY: Record<PageKey, string> = {
 const PAGES: { paths: Record<Lang, string>; priority: string }[] = [
   ...(Object.keys(ROUTES) as PageKey[]).map((key) => ({ paths: ROUTES[key], priority: PRIORITY[key] })),
   ...WORK_SLUGS.map((slug) => ({
-    paths: { en: casePath(slug, 'en'), pt: casePath(slug, 'pt') },
+    paths: casePaths(slug),
     priority: '0.6',
   })),
 ];

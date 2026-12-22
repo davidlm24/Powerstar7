@@ -3,27 +3,25 @@
    square blue panel (PageTop); then three sections on the shared four-column
    grid (Sheet + src/styles/grid.css):
 
-     Week by week           title and lead cells, then the four weeks of a
-                            typical project, one cell each (wave 2).
+     Step by step           title and lead cells, then the four steps of a
+                            typical project, one cell each.
      Where we work          a quiet two-cell row: a small heading and one
                             paragraph. Deliberately not a big title cell, so
                             the location never becomes the headline.
-     How we work            a full-width title cell, then a row of four: the
-                            three principles, one cell each, and a pixel
-                            drawing to close the row (hidden on phones).
-                            The title gets its own row because "trabalhamos"
-                            does not fit one column on narrower desktops.
+     How we work            one row of four: the title, then the three
+                            principles, each with its icon.
 
-   The "+" marks follow the cell edges each section's first and last row
-   really have: 0 / 50 / 100 for the two-column rows, every column line under
-   the row of four. */
+   The header's menu links to each section by its id. The "+" marks follow
+   the cell edges each section's first and last row really have: 0 / 50 / 100
+   for the two-column rows, every column line for the rows of four. */
 import Base from '../layouts/Base.astro';
 import Sheet from '../components/Sheet.astro';
 import PageTop from '../components/PageTop.astro';
 import Pluses from '../components/Pluses.astro';
 import ClosingPanel from '../components/ClosingPanel.astro';
 import Accent from '../components/Accent.astro';
-import Glyph from '../components/Glyph.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../data/icons';
 import { useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -41,14 +39,13 @@ const weeks = [
   { k: t('about.week.4.k'), h: t('about.week.4.h'), b: t('about.week.4.b') },
 ];
 
-const how = [
-  { h: t('about.how.1.h'), b: t('about.how.1.b') },
-  { h: t('about.how.2.h'), b: t('about.how.2.b') },
-  { h: t('about.how.3.h'), b: t('about.how.3.b') },
+const how: { icon: IconName; h: string; b: string }[] = [
+  { icon: 'own', h: t('about.how.1.h'), b: t('about.how.1.b') },
+  { icon: 'list', h: t('about.how.2.h'), b: t('about.how.2.b') },
+  { icon: 'use', h: t('about.how.3.h'), b: t('about.how.3.b') },
 ];
 
 const MID = [0, 50, 100];
-const RAILS = [0, 100];
 const PLUS = [0, 25, 50, 75, 100];
 ---
 
@@ -64,7 +61,7 @@ const PLUS = [0, 25, 50, 75, 100];
         "What your site should do for you", which repeated the home page. The
         weeks are the process with its time attached; the 2 to 4 weeks are
         David's figure (services.faq.a1). ---------------------------------- */}
-    <section class="frame">
+    <section class="frame" id="week-by-week">
       <Pluses at={MID} />
       <div class="grid">
         <div class="cell cell--head span-2">
@@ -87,7 +84,7 @@ const PLUS = [0, 25, 50, 75, 100];
     </section>
 
     {/* --- Where we work ------------------------------------------------------ */}
-    <section class="frame">
+    <section class="frame" id="where-we-work">
       <Pluses at={MID} />
       <div class="grid">
         <div class="cell span-2">
@@ -101,23 +98,21 @@ const PLUS = [0, 25, 50, 75, 100];
     </section>
 
     {/* --- How we work: the title, then one cell per principle --------------- */}
-    <section class="frame">
-      <Pluses at={RAILS} />
+    <section class="frame" id="how-we-work">
+      <Pluses at={PLUS} narrow={[0, 50, 100]} />
       <div class="grid">
-        <div class="cell cell--head span-4">
-          <h2 class="head__h"><Accent text={t('about.how.h')} /></h2>
+        <div class="cell cell--head">
+          <h2 class="head__h head__h--sm"><Accent text={t('about.how.h')} /></h2>
         </div>
         {
           how.map((item) => (
-            <article class="cell how__item">
+            <article class="cell how__item" data-glyph-zone>
+              <span class="cell__art"><Icon name={item.icon} size={72} /></span>
               <h3 class="cell__h">{item.h}</h3>
               <p class="cell__b">{item.b}</p>
             </article>
           ))
         }
-        <div class="cell cell--art" aria-hidden="true">
-          <Glyph name="web" size={144} />
-        </div>
       </div>
       <Pluses at={PLUS} narrow={[0, 50, 100]} end />
     </section>
@@ -130,7 +125,7 @@ const PLUS = [0, 25, 50, 75, 100];
   /* The shared grid, cells and type live in src/styles/grid.css; what is
      here is the About page's own. */
 
-  /* The week, above each step's name: sentence case, bold, small, in the
+  /* The step, above its name: sentence case, bold, small, in the
      accent colour (no uppercase labels, the house rule). */
   .week__k {
     font-size: var(--t-small);

@@ -1,172 +1,309 @@
 ---
-import { useTranslations, route, alternate, type Lang, type PageKey } from '../i18n/ui';
+import '../styles/menu.css';
+import { menus } from '../data/menus';
+import { useTranslations, route, ROUTES, type Lang, type PageKey } from '../i18n/ui';
+import Icon from './Icon.astro';
+import LangPill from './LangPill.astro';
+import MenuArrow from './MenuArrow.astro';
+import MenuItem from './MenuItem.astro';
 
 interface Props {
   lang: Lang;
   page?: PageKey;
   /** A page outside ROUTES (a case study): its URL in each language, so the
-      language switch goes to the same page in the other language. */
+      language switch goes to the same page in the others. */
   paths?: Record<Lang, string>;
-  /** A "Start a project" button in the bar (the theme trial). */
-  cta?: boolean;
 }
 
-const { lang, page, paths, cta = false } = Astro.props;
+const { lang, page, paths } = Astro.props;
 const t = useTranslations(lang);
-const other = paths
-  ? { lang: (lang === 'en' ? 'pt' : 'en') as Lang, href: paths[lang === 'en' ? 'pt' : 'en'] }
-  : alternate(page ?? 'home', lang);
+/** This page in every language, for the switch. */
+const here = paths ?? ROUTES[page ?? 'home'];
 
-const items: { key: PageKey; label: string }[] = [
-  { key: 'home', label: t('nav.home') },
-  { key: 'work', label: t('nav.work') },
-  { key: 'services', label: t('nav.services') },
-  { key: 'pricing', label: t('nav.pricing') },
-  { key: 'about', label: t('nav.about') },
-  { key: 'contact', label: t('nav.contact') },
-];
-
-/* A language's own name is the same in every language. */
-const LANG_NAME: Record<Lang, string> = { en: 'English', pt: 'Português' };
-const LANGS: Lang[] = ['en', 'pt'];
+const menu = menus(lang);
+const items = (
+  [
+    ['home', t('nav.home')],
+    ['work', t('nav.work')],
+    ['services', t('nav.services')],
+    ['pricing', t('nav.pricing')],
+    ['about', t('nav.about')],
+    ['contact', t('nav.contact')],
+  ] as [PageKey, string][]
+).map(([key, label]) => ({
+  key,
+  label,
+  menu: menu[key],
+  /* On a case study, Work is the section you are in, not the page. */
+  current: key === page ? (paths ? ('true' as const) : ('page' as const)) : undefined,
+}));
 ---
 
-{/* The slim bar (David, 2026-11-28): the wordmark, the links centred, both
-    languages and the pill. The light/dark button moved to the footer, next
-    to the Animation switch (David, 2026-12-16). 72px with its line
-    (--header-h). It is frosted glass at all times (themes.css), full width,
-    with the rail hairline under it.
+{/* The slim bar: the wordmark, the links centred, the languages and the
+    pill, 72px with its line (--header-h). It is frosted glass at all times
+    (themes.css), full width, with the rail hairline under it.
 
-    At 60rem and below the links become a panel under the bar: a 2x3 grid of
-    cells, a blue "Start a project" row and the language row, with the page
-    dimmed behind it. The panel develops in the site's own dots and its cells
-    arrive one diagonal at a time.
+    Every entry but Home has a big menu (David, 2026-12-21; its contents are
+    in src/data/menus.ts, its looks in src/styles/menu.css, and
+    src/scripts/menu.js runs it). Above 60rem a chevron beside the link, or
+    resting on it, opens the panel under the bar. At 60rem and below the
+    links give way to the menu button, which opens the sheet after the
+    header: the same entries as large rows that unfold.
 
-    Order in the document: wordmark, the links and the language pill, the
-    "Start a project" button, the menu button. On a phone that is the bar's
-    own order once the panel is closed; opened from the keyboard, focus
-    moves into the panel, and Tab runs on from its last link to the menu
-    button. */}
+    Both are drawn here, in the page itself: the links in them are ordinary
+    links. Without JavaScript the bar's own links are all there is, and they
+    show at every width. */}
 <header class="site-header rails">
   <div class="container site-header__row">
     <a class="wordmark" href={route('home', lang)} aria-label={t('nav.homeLabel')}>
       DesignActiv<span class="wordmark__dot" aria-hidden="true">.</span>
     </a>
 
-    <nav class="nav" id="site-nav" data-open="false" aria-label={t('nav.menu')}>
+    <nav class="nav" aria-label={t('nav.menu')}>
+      <span class="mm-glow" aria-hidden="true"></span>
       <ul class="nav__list">
         {
-          items.map((item, i) => (
-            <li style={`--i:${(i % 2) + Math.floor(i / 2)}`}>
-              <a href={route(item.key, lang)} aria-current={item.key === page ? 'page' : undefined}>
+          items.map((item) => (
+            <li>
+              <a class="nav__link" href={route(item.key, lang)} aria-current={item.current}>
                 {item.label}
               </a>
+              {item.menu && (
+                <button
+                  class="mm-chev"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls={`menu-${item.key}`}
+                  aria-label={t('menu.label', { name: item.label })}
+                >
+                  <svg viewBox="0 0 12 12" aria-hidden="true">
+                    <path d="M2.6 4.4 6 7.8l3.4-3.4" />
+                  </svg>
+                </button>
+              )}
             </li>
           ))
         }
       </ul>
 
-      {/* Panel only: the bar's own pill is hidden at these widths. */}
-      <a class="nav__cta" href={route('contact', lang)} style="--i:3">
-        {t('home.cta')} <span aria-hidden="true">&rarr;</span>
-      </a>
+      <LangPill lang={lang} paths={here} />
 
-      {/* Both languages, the current one plain. The link shows a code (the
-          bar) or the language's name (the panel), and its accessible name
-          has to CONTAIN what is shown — WCAG 2.5.3 Label in Name, so that
-          someone saying "click PT" to a voice control actually hits it. */}
-      {/* Always in the same order, EN then PT, on every page (David,
-          2026-12-16: the languages stay put and only the fill moves). */}
-      <p class="nav__lang" style="--i:4">
-        <span class="nav__seg" data-on={lang}>
-        {LANGS.map((l) => l === lang ? (
-          <span class="nav__lang-on" aria-current="true">
-            <span class="nav__code">{l.toUpperCase()}</span>
-            <span class="nav__name">{LANG_NAME[l]}</span>
-          </span>
-        ) : (
-          <a
-            href={other.href}
-            lang={other.lang}
-            hreflang={other.lang}
-            aria-label={`${other.lang.toUpperCase()} — ${LANG_NAME[other.lang]} — ${t('nav.langSwitch')}`}
-          >
-            <span class="nav__code">{l.toUpperCase()}</span>
-            <span class="nav__name">{LANG_NAME[l]}</span>
-          </a>
-        ))}
-        </span>
-      </p>
+      <div class="mm">
+        <div class="mm__stage">
+          {
+            items.map(
+              ({ key, label, menu }) =>
+                menu && (
+                  <div
+                    class={`mm__pane mm__pane--${menu.kind}`}
+                    id={`menu-${key}`}
+                    data-width={menu.width}
+                    role="group"
+                    aria-label={label}
+                  >
+                    {menu.kind === 'work' ? (
+                      <>
+                        <ul class="mm__cards">
+                          {menu.cases.map((c) => (
+                            <li>
+                              <a class="mc" href={c.href}>
+                                <span class="mc__shot">
+                                  <img data-photo={c.img} width="640" height="400" alt="" decoding="async" />
+                                </span>
+                                <span class="mc__text">
+                                  <span class="mc__top">
+                                    <span class="mi__h">{c.h}</span>
+                                    <span class="mc__tag">{t('case.concept')}</span>
+                                  </span>
+                                  <span class="mi__b">{c.b}</span>
+                                </span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                        <ul>
+                          <MenuItem item={menu.more} lang={lang} more />
+                        </ul>
+                      </>
+                    ) : (
+                      <>
+                        <div class="mm__main">
+                          {menu.head && (
+                            <p class="mm__head">
+                              <strong>{menu.head.h}</strong> <span>{menu.head.b}</span>
+                            </p>
+                          )}
+                          <ul class="mm__items">
+                            {menu.items.map((o) => (
+                              <MenuItem item={o} lang={lang} />
+                            ))}
+                          </ul>
+                        </div>
+                        <a class="mf" href={menu.more.href}>
+                          <Icon name={menu.more.icon} size={96} />
+                          <span class="mf__text">
+                            <span class="mf__top">
+                              <span class="mf__h">{menu.more.h}</span>
+                              <MenuArrow />
+                            </span>
+                            {menu.more.mail && <span class="mf__mail">{menu.more.mail}</span>}
+                            <span class="mf__b">{menu.more.b}</span>
+                          </span>
+                        </a>
+                      </>
+                    )}
+                  </div>
+                ),
+            )
+          }
+        </div>
+      </div>
     </nav>
 
-    {/* Before the menu button, so on a phone the button stays at the
-        bar's right edge with "Start a project" beside it. */}
-    {cta && <a class="btn btn--sm site-header__cta" href={route('contact', lang)}>{t('home.cta')}</a>}
+    {/* Before the menu button, so on a phone the button stays at the bar's
+        right edge with "Start a project" beside it. */}
+    <a class="btn btn--sm site-header__cta" href={route('contact', lang)}>{t('home.cta')}</a>
     <button
-      class="nav-toggle"
+      class="menu-button"
       type="button"
       aria-expanded="false"
-      aria-controls="site-nav"
+      aria-controls="site-menu"
       aria-label={t('nav.open')}
       data-label-open={t('nav.open')}
       data-label-close={t('nav.close')}
     >
-      <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span></span>
+      <span class="menu-button__bars" aria-hidden="true"><span></span><span></span></span>
     </button>
-
   </div>
-  {/* The page, dimmed, while the panel is open; a tap on it closes the
-      panel (site.js closes on any click outside the links and the button). */}
-  <div class="nav-scrim" aria-hidden="true"></div>
 </header>
 
+{/* The page, dimmed a little while a menu is open. Clicks still reach it. */}
+<div class="mm-dim" aria-hidden="true"></div>
+
+<nav class="ms" id="site-menu" aria-label={t('nav.menu')}>
+  <div class="ms__scroll">
+    <ul class="ms__list">
+      {
+        items.map(({ key, label, menu, current }, i) => (
+          <li class="ms__row" style={`--i:${i}`}>
+            {menu ? (
+              <>
+                <button
+                  class="ms__top"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls={`site-menu-${key}`}
+                  aria-current={current}
+                >
+                  <span>
+                    {label}
+                    {current && <span class="ms__here" aria-hidden="true" />}
+                  </span>
+                  <span class="ms__chev">
+                    <svg viewBox="0 0 12 12" aria-hidden="true">
+                      <path d="M2.6 4.4 6 7.8l3.4-3.4" />
+                    </svg>
+                  </span>
+                </button>
+                <div class="ms__fold" id={`site-menu-${key}`}>
+                  <div class="ms__in">
+                    {menu.head && <p class="ms__note">{menu.head.b}</p>}
+                    <ul class="ms__items">
+                      {menu.cases.map((c) => (
+                        <li>
+                          <a class="mi mi--shot" href={c.href}>
+                            <span class="mi__shot">
+                              <img data-photo={c.img} width="640" height="400" alt="" decoding="async" />
+                            </span>
+                            <span class="mi__text">
+                              <span class="mi__h">{c.h}</span>
+                              <span class="mi__b">
+                                {c.type}, {t('case.concept').toLowerCase()}
+                              </span>
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                      {menu.items.map((o) => (
+                        <MenuItem item={o} lang={lang} />
+                      ))}
+                      <MenuItem item={{ ...menu.more, b: menu.more.mail ?? menu.more.short }} lang={lang} more />
+                    </ul>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <a class="ms__top" href={route(key, lang)} aria-current={current}>
+                <span>
+                  {label}
+                  {current && <span class="ms__here" aria-hidden="true" />}
+                </span>
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="ms__foot">
+    <a class="btn ms__cta" href={route('contact', lang)}>{t('home.cta')}</a>
+    <LangPill lang={lang} paths={here} names />
+  </div>
+</nav>
 
 <script is:inline>
-  /* The language pill's fill stays on the chosen language while the next
+  /* The language pills' fill stays on the chosen language while the next
      page loads, and is back in place if the browser returns to this one. */
   (function () {
     var segs = document.querySelectorAll('.nav__seg');
+
+    /* An enquiry's topic and example (Contact's ?topic= and ?example=) go
+       with the visitor to another language. Only those two, and only in
+       the shape of a key; Contact checks them against its own lists. */
+    var keep = '';
+    try {
+      var here = new URLSearchParams(window.location.search);
+      var kept = new URLSearchParams();
+      ['topic', 'example'].forEach(function (k) {
+        var v = here.get(k);
+        if (v && /^[a-z][a-z-]{0,31}$/.test(v)) kept.set(k, v);
+      });
+      keep = kept.toString();
+    } catch (e) {}
+
     Array.prototype.forEach.call(segs, function (seg) {
-      var link = seg.querySelector('a');
-      if (link) link.addEventListener('click', function () { seg.classList.add('is-going'); });
+      Array.prototype.forEach.call(seg.children, function (link, i) {
+        if (link.tagName !== 'A') return;
+        if (keep && link.getAttribute('href').indexOf('?') === -1) {
+          link.setAttribute('href', link.getAttribute('href') + '?' + keep);
+        }
+        link.addEventListener('click', function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          seg.style.setProperty('--at', i);
+          seg.classList.add('is-going');
+          link.classList.add('is-next');
+        });
+      });
     });
-    window.addEventListener('pageshow', function () {
-      Array.prototype.forEach.call(segs, function (seg) { seg.classList.remove('is-going'); });
+    /* Back to a page the browser kept: it still believes the pointer is on
+       the language that was clicked, until the pointer moves. */
+    var settle = function () {
+      window.removeEventListener('pointermove', settle);
+      Array.prototype.forEach.call(segs, function (seg) { seg.classList.remove('is-back'); });
+    };
+    window.addEventListener('pageshow', function (e) {
+      Array.prototype.forEach.call(segs, function (seg) {
+        seg.style.removeProperty('--at');
+        seg.classList.remove('is-going');
+        if (e.persisted) seg.classList.add('is-back');
+        Array.prototype.forEach.call(seg.children, function (link) { link.classList.remove('is-next'); });
+      });
+      if (e.persisted) window.addEventListener('pointermove', settle);
     });
   })();
 </script>
 
 <style>
-  /* The menu button of the bar: a 40px circle, the buttons' pill radius
-     (David, 2026-12-16: every button on the primary's radius), with the
-     rail's line, reaching 44px for the finger. */
-  .nav-toggle {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    inline-size: 40px;
-    block-size: 40px;
-    padding: 0;
-    border: 1px solid var(--control-edge);
-    border-radius: 999px;
-    background: none;
-    color: var(--fg-muted);
-    cursor: pointer;
-    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
-  }
-
-  .nav-toggle::after {
-    content: '';
-    position: absolute;
-    inset: -3px;
-  }
-
-  .nav-toggle:hover {
-    color: var(--fg);
-    border-color: var(--fg-muted);
-  }
-
   /* sticky, not relative: this beats .rails's own position: relative via
      Astro's scoping (0,2,0 against 0,1,0). Do not "simplify" it away — the
      header would un-stick. */
@@ -175,8 +312,7 @@ const LANGS: Lang[] = ['en', 'pt'];
     inset-block-start: 0;
     z-index: 50;
     background: transparent;
-    /* Out of the flow: main gives the height back (global.css), and a hero
-       pulls itself up under the header so its background shows through. */
+    /* Out of the flow: main gives the height back (global.css). */
     margin-block-end: calc(-1 * var(--header-h));
     /* 14 + 44 + 13 + 1px of border = 72px = --header-h. Every sticky offset
        and scroll-padding reads that token, so the two change together
@@ -188,21 +324,6 @@ const LANGS: Lang[] = ['en', 'pt'];
     transition:
       border-color var(--dur) var(--ease),
       background-color var(--dur) var(--ease);
-  }
-
-  .site-header.is-stuck {
-    border-block-end-color: var(--rail);
-    background-color: color-mix(in srgb, var(--paper) 78%, transparent);
-    -webkit-backdrop-filter: blur(16px) saturate(1.3);
-    backdrop-filter: blur(16px) saturate(1.3);
-  }
-
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .site-header.is-stuck { background-color: var(--paper); }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .site-header.is-stuck { background-color: var(--paper); }
   }
 
   .site-header__row {
@@ -233,9 +354,10 @@ const LANGS: Lang[] = ['en', 'pt'];
     color: var(--accent-fn);
   }
 
-  /* --- Navigation (the bar) ------------------------------------------------ */
+  /* --- The links --------------------------------------------------------- */
 
   .nav {
+    position: relative;
     flex: 1;
     display: flex;
     align-items: center;
@@ -243,27 +365,35 @@ const LANGS: Lang[] = ['en', 'pt'];
     min-inline-size: 0;
   }
 
-  /* Centred between the wordmark and the buttons, in six equal slots, each
-     wide enough for the longest word in either language (David, 2026-12-16:
-     the bar is laid out so nothing moves on a language change; only the
-     words in their slots differ). The wordmark, the language pill and the
-     "Start a project" button keep one width in both languages too, so the
-     centre never shifts. */
+  /* Centred between the wordmark and the buttons, in slots wide enough for
+     the longest word in any language (David, 2026-12-16: the bar is laid
+     out so nothing moves on a language change; only the words in their slots
+     differ). The wordmark, the language pill and the "Start a project"
+     button keep one width in every language too, so the centre never
+     shifts. */
   .nav__list {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: clamp(4.5rem, 6.2vw, 5.75rem);
-    justify-items: center;
+    grid-template-columns: clamp(3.75rem, 5.4vw, 5.25rem) repeat(5, clamp(5.6rem, 7.4vw, 7rem));
     align-items: center;
     margin-inline: auto;
     padding: 0;
     list-style: none;
   }
 
-  .nav__list a {
+  .nav__list li {
     position: relative;
-    display: inline-block;
-    padding-block: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: 40px;
+  }
+
+  .nav__link {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    block-size: 40px;
     color: var(--fg-muted);
     font-size: var(--t-small);
     text-decoration: none;
@@ -272,389 +402,171 @@ const LANGS: Lang[] = ['en', 'pt'];
     transition: color var(--dur) var(--ease);
   }
 
-  /* The current page's mark: one pixel of the site's grid, in the accent.
-     It sits in the gap before the label, so no label moves when it shows. */
-  .nav__list a::before {
-    content: '';
-    position: absolute;
-    inset-inline-start: -11px;
-    inset-block-start: 50%;
-    inline-size: 5px;
-    block-size: 5px;
-    margin-block-start: -2px;
-    background: var(--accent-fn);
-    opacity: 0;
-    transition: opacity var(--dur) var(--ease);
-  }
+  .nav__link:hover,
+  .is-open .nav__link { color: var(--fg); }
 
-  .nav__list a:hover { color: var(--fg); }
-  .nav__list a:hover::before { opacity: 0.4; }
-
-  .nav__list a[aria-current='page'] {
+  .nav__link[aria-current] {
     color: var(--fg);
     font-weight: var(--weight-medium);
   }
 
-  .nav__list a[aria-current='page']::before { opacity: 1; }
-
-  .nav__cta { display: none; }
-
-  /* The language switch (David, 2026-12-16: "improve the language toggle"):
-     a two-part pill, the buttons' radius. The current language is filled
-     and is not a link; the other is the link, muted until hovered, with a
-     44px target. Codes in the bar, the languages' names in the phone panel.
-
-     The fill is one indicator that slides (David, 2026-12-16: "smoother
-     animations for toggles"): pointing at the other language, or focusing
-     it, carries the fill across and swaps the two labels' colours; a click
-     keeps it there while the next page loads. The current language is
-     always the first half, so the indicator only ever moves one step. */
-  .nav__lang {
-    display: inline-flex;
-    align-items: center;
-    margin: 0;
-    font-size: var(--t-small);
-    white-space: nowrap;
-  }
-
-  .nav__seg {
-    position: relative;
-    isolation: isolate;
-    display: inline-grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    border: 1px solid var(--control-edge);
-    border-radius: 999px;
-  }
-
-  .nav__seg::before {
+  /* The current page: a small round dot under its name. */
+  .nav__link[aria-current]::after {
     content: '';
     position: absolute;
-    z-index: -1;
-    inset-block: 3px;
-    inset-inline-start: 3px;
-    inline-size: calc((100% - 8px) / 2);
+    inset-block-end: 2px;
+    inset-inline-start: calc(50% - 2.5px);
+    inline-size: 5px;
+    block-size: 5px;
     border-radius: 999px;
-    background: var(--fg);
-    transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    background: var(--accent-fn);
   }
 
-  /* EN sits left and PT right on every page, so the fill starts under the
-     current one and slides across to the other on hover, focus or click. */
-  .nav__seg[data-on='pt']::before,
-  .nav__seg[data-on='en']:has(a:hover, a:focus-visible)::before,
-  .nav__seg[data-on='en'].is-going::before {
-    transform: translateX(calc(100% + 2px));
-  }
-
-  .nav__seg[data-on='pt']:has(a:hover, a:focus-visible)::before,
-  .nav__seg[data-on='pt'].is-going::before {
-    transform: none;
-  }
-
-  .nav__lang-on,
-  .nav__lang a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-block-size: 30px;
-    min-inline-size: 2.6rem;
-    padding: 0 0.7rem;
+  /* A focused name is ringed as its whole slot. */
+  .nav__list li:has(.nav__link:focus-visible) {
     border-radius: 999px;
-    font-weight: var(--weight-medium);
-    letter-spacing: 0.02em;
+    outline: 2px solid var(--accent-fn);
+    outline-offset: -1px;
   }
 
-  .nav__lang-on {
-    color: var(--bg);
-    transition: color 300ms var(--ease);
+  .nav__link:focus-visible { outline: none; }
+
+  /* The bar's button, as wide as its longest label ("Empezar un proyecto"),
+     so it is the same size in every language. */
+  @media (min-width: 60.01rem) {
+    .site-header__cta {
+      min-inline-size: 11.25rem;
+      justify-content: center;
+    }
   }
 
-  .nav__lang a {
-    position: relative;
-    color: var(--fg-muted);
-    text-decoration: none;
-    transition: color 300ms var(--ease);
+  /* Narrow desktops: the bar closes up a little, and the wordmark is the way
+     home. */
+  @media (min-width: 60.01rem) and (max-width: 73rem) {
+    .site-header__row,
+    .nav { gap: 0.75rem; }
   }
 
-  /* 30px drawn, 44px to the finger. */
-  .nav__lang a::after {
-    content: '';
-    position: absolute;
-    inset: -7px -3px;
+  @media (min-width: 60.01rem) and (max-width: 67rem) {
+    .nav__list { grid-template-columns: repeat(5, clamp(5.6rem, 9vw, 6rem)); }
+    .nav__list li:first-child { display: none; }
+
+    /* Three languages and the longest button only just fit here. */
+    .nav { gap: 0.5rem; }
+    .nav :global(.nav__seg > *) {
+      min-inline-size: 2.1rem;
+      padding-inline: 0.35rem;
+    }
+
+    .site-header__cta {
+      min-inline-size: 10.75rem;
+      padding-inline: 0.75rem;
+    }
   }
 
-  .nav__seg:has(a:hover, a:focus-visible) a,
-  .nav__seg.is-going a { color: var(--bg); }
-
-  .nav__seg:has(a:hover, a:focus-visible) .nav__lang-on,
-  .nav__seg.is-going .nav__lang-on { color: var(--fg-muted); }
-
-  .nav__name { display: none; }
+  /* The last few pixels before the menu button takes over: no slots, each
+     name as wide as it is. */
+  @media (min-width: 60.01rem) and (max-width: 62.5rem) {
+    .nav__list {
+      grid-template-columns: repeat(5, auto);
+      column-gap: 0.35rem;
+    }
+  }
 
   /* --- The menu button (phones and tablets) -------------------------------- */
 
-  .nav-toggle {
+  /* A 44px circle, the buttons' pill radius (David, 2026-12-16: every button
+     on the primary's radius). */
+  .menu-button {
     display: none;
+    place-items: center;
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 1px solid var(--control-edge);
+    border-radius: 999px;
+    background: none;
     color: var(--fg);
+    cursor: pointer;
+    transition: border-color var(--dur) var(--ease);
   }
 
-  .nav-toggle__bars {
+  .menu-button:hover { border-color: var(--fg-muted); }
+
+  .menu-button__bars {
     display: grid;
     gap: 5px;
     inline-size: 18px;
   }
 
-  .nav-toggle__bars span {
+  .menu-button__bars span {
     display: block;
     block-size: 2px;
+    border-radius: 2px;
     background: currentColor;
     transition: transform var(--dur) var(--ease);
   }
 
-  .nav-toggle[aria-expanded='true'] .nav-toggle__bars span:first-child {
+  @media (forced-colors: active) {
+    .menu-button__bars span { background: ButtonText; }
+  }
+
+  .menu-button[aria-expanded='true'] .menu-button__bars span:first-child {
     transform: translateY(3.5px) rotate(45deg);
   }
 
-  .nav-toggle[aria-expanded='true'] .nav-toggle__bars span:last-child {
+  .menu-button[aria-expanded='true'] .menu-button__bars span:last-child {
     transform: translateY(-3.5px) rotate(-45deg);
-  }
-
-  .nav-scrim { display: none; }
-
-  /* --- The panel ---------------------------------------------------------------- */
-
-  @keyframes nav-cell {
-    from { opacity: 0; transform: translateY(8px); }
   }
 
   @media (max-width: 60rem) {
     .site-header__row { gap: var(--s1); }
+    .nav { display: none; }
+    .menu-button { display: inline-grid; }
 
-    .nav-toggle { display: inline-grid; }
-
-    /* Under the bar, as wide as the page, its cells between the rails. No
-       position override on the header: a sticky element is already the
-       containing block, and relative would un-stick it. */
-    .nav {
-      position: absolute;
-      inset-inline: 0;
-      inset-block-start: 100%;
-      z-index: 20;
-      display: block;
-      max-block-size: calc(100svh - var(--header-h));
-      margin-block-start: 1px;
-      padding-inline: var(--rail-x);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      /* Opaque: the panel's text never depends on what is behind it. */
-      background: var(--bg);
-      box-shadow: var(--float-shadow, 0 24px 48px -28px rgb(0 0 0 / 0.5));
-      /* Closing: a short fade, then gone. Opening has no "before" to fade
-         from (it was display: none), so the dots below do the arriving. */
-      transition:
-        opacity 150ms var(--ease),
-        display 150ms allow-discrete;
-    }
-
-    .nav[data-open='false'] {
-      display: none;
-      opacity: 0;
-    }
-
-    /* 2 x 3 cells with the rail's lines: the list draws the top and left
-       edges, each cell its right and bottom, so no line is drawn twice. */
-    .nav__list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-auto-flow: row;
-      grid-auto-columns: auto;
-      justify-items: stretch;
-      gap: 0;
-      margin: 0;
-      border-inline-start: 1px solid var(--rail);
-    }
-
-    .nav__list li {
-      border-inline-end: 1px solid var(--rail);
-      border-block-end: 1px solid var(--rail);
-    }
-
-    .nav__list a {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 1.5rem;
-      min-block-size: 5.5rem;
-      padding: 0.9rem 1rem;
-      color: var(--fg);
-      font-size: var(--t-body);
-      font-weight: var(--weight-medium);
-      letter-spacing: -0.01em;
-    }
-
-    /* The mark, larger and always there: muted, the accent on this page. */
-    .nav__list a::before {
-      position: static;
-      inline-size: 10px;
-      block-size: 10px;
-      margin: 0;
-      background: var(--fg-muted);
-      opacity: 0.35;
-    }
-
-    .nav__list a:hover::before { opacity: 0.6; }
-
-    .nav__list a[aria-current='page'] { color: var(--accent-fn); }
-
-    .nav__list a[aria-current='page']::before {
-      background: var(--accent-fn);
-      opacity: 1;
-    }
-
-    .nav__cta {
-      display: flex;
+    .wordmark {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      min-block-size: 3.5rem;
-      padding: 1rem;
-      background: var(--blue-fn);
-      color: #fff;
-      font-size: var(--t-body);
-      font-weight: var(--weight-medium);
-      text-decoration: none;
+      min-block-size: 44px;
     }
-
-    .nav__cta:hover { background: var(--blue-hover); }
-
-    .nav__lang {
-      display: flex;
-      padding: 0.75rem 1rem;
-      border-inline: 1px solid var(--rail);
-      border-block-end: 1px solid var(--rail);
-    }
-
-    /* In the panel the pill spans the row, a half each, with the names. */
-    .nav__seg { flex: 1; }
-
-    .nav__lang-on,
-    .nav__lang a {
-      flex: 1;
-      min-block-size: 40px;
-      font-size: var(--t-body);
-      letter-spacing: 0;
-    }
-
-    .nav__code { display: none; }
-    .nav__name { display: inline; }
 
     /* "Start a project" stays in the bar on phones too (David, 2026-12-16:
-       always showing), a little smaller, between the logo and the menu
-       button. Only the narrowest phones drop it, where the three no longer
-       fit; the panel has its own row for it. */
+       always showing), a little smaller. Only the narrowest phones drop it,
+       where the three no longer fit; the sheet has its own. */
     .site-header__cta {
       margin-inline-start: auto;
       padding-inline: 0.9rem;
-    }
-
-    /* The page under the bar, dimmed. Absolute, not fixed: the bar's blur
-       makes it the containing block either way. */
-    .nav-scrim {
-      position: absolute;
-      inset-inline: 0;
-      inset-block-start: 100%;
-      z-index: 10;
-      block-size: 100lvh;
-      background: color-mix(in srgb, var(--bg) 60%, transparent);
-      opacity: 0;
-      transition:
-        opacity 200ms var(--ease),
-        display 200ms allow-discrete;
-    }
-
-    /* .is-open is set by site.js with the panel's own state. */
-    .site-header.is-open .nav-scrim {
-      display: block;
-      opacity: 1;
-    }
-
-    @starting-style {
-      .site-header.is-open .nav-scrim { opacity: 0; }
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      /* The cells arrive one diagonal after another (--i = column + row). */
-      .nav[data-open='true'] :is(li, .nav__cta, .nav__lang) {
-        animation: nav-cell 220ms var(--ease) both;
-        animation-delay: calc(var(--i, 0) * 45ms + 90ms);
-      }
-
-      /* The panel develops in dots the size of the field's pixels. No fill
-         mode: when it is done the mask goes, and the shadow with it shows. */
-      @supports (mask-image: url('')) {
-        .nav[data-open='true'] {
-          -webkit-mask-size: 20px 20px;
-          mask-size: 20px 20px;
-          animation: dz-in 260ms linear;
-        }
-      }
-    }
-  }
-
-  /* Without JavaScript the button cannot work, so the links stay visible. */
-  :global(html.no-js) .nav {
-    display: flex !important;
-    opacity: 1 !important;
-  }
-
-  :global(html.no-js) .nav-toggle {
-    display: none !important;
-  }
-
-  /* ...and on narrow screens they are the same cells under the wordmark, in
-     the flow, with the header no longer sticky. As an absolute panel they
-     would sit over the hero; sticky, they would follow the whole page. The
-     header's negative margin only subtracts --header-h, so the extra height
-     pushes the page down by exactly the panel's height. */
-  @media (max-width: 60rem) {
-    :global(html.no-js) .site-header {
-      position: static;
-    }
-
-    :global(html.no-js) .site-header__row {
-      flex-wrap: wrap;
-    }
-
-    :global(html.no-js) .nav {
-      position: static;
-      display: block !important;
-      flex: 1 1 100%;
-      max-block-size: none;
-      margin-block-start: var(--s2);
-      padding-inline: 0;
-      box-shadow: none;
-      background: none;
-    }
-
-    :global(html.no-js) .nav__list {
-      border-block-start: 1px solid var(--rail);
-    }
-  }
-
-  /* The bar's button, as wide as its longer label ("Começar um projeto"),
-     so it is the same size in both languages. */
-  @media (min-width: 60.01rem) {
-    .site-header__cta {
-      min-inline-size: 11rem;
-      justify-content: center;
     }
   }
 
   @media (max-width: 22.49rem) {
     .site-header__cta { display: none; }
+  }
+
+  /* --- Without JavaScript ----------------------------------------------------- */
+  /* The buttons cannot work, so the links are all there is. On narrow screens
+     they wrap under the wordmark, in the flow, with the header no longer
+     sticky: it would follow the whole page. The header's negative margin only
+     subtracts --header-h, so the extra height pushes the page down. */
+  :global(html.no-js) .menu-button,
+  :global(html.no-js) .mm-chev { display: none; }
+
+  @media (max-width: 60rem) {
+    :global(html.no-js) .site-header { position: static; }
+    :global(html.no-js) .site-header__row { flex-wrap: wrap; }
+
+    :global(html.no-js) .nav {
+      display: flex;
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+    }
+
+    :global(html.no-js) .nav__list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1.5rem;
+      margin-inline: 0;
+    }
   }
 </style>

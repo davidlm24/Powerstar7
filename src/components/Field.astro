@@ -1,0 +1,13 @@
+---
+/* The soft light on a blue panel: dither at its heart, thinning out into
+   characters, drifting slowly (src/scripts/main.js, LIGHTS). `head` is the
+   page heads', at the right edge, clear of the words; `card` the price
+   card's, in its top right corner. Decoration: nothing without JavaScript. */
+interface Props {
+  name: 'head' | 'card';
+}
+
+const { name } = Astro.props;
+---
+
+<canvas class="field-light" data-field={name} aria-hidden="true"></canvas>

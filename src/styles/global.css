@@ -21,6 +21,8 @@ html {
      below the fold — or following the skip link, or any #anchor — parks the
      target underneath the bar. */
   scroll-padding-block-start: calc(var(--header-h) + var(--s2));
+  /* ...and nothing reached with the keyboard ends up under the controls. */
+  scroll-padding-block-end: calc(var(--float-h, 52px) + 2 * var(--float-gap, 16px));
 }
 
 body {
@@ -118,7 +120,7 @@ select {
   }
 }
 
-/* The footer's Animation switch (html.motion-off, WCAG 2.2.2) stops every
+/* The Animation switch (html.motion-off, WCAG 2.2.2) stops every
    motion the way reduced motion does, not only the loops: entrances, prints,
    hovers that travel, the theme switch. It can be flipped while the page is
    open, so this is a class rule, not a media query. */
@@ -186,11 +188,18 @@ a:hover { text-decoration-thickness: 2px; }
   outline: 2px solid var(--blue);
   outline-offset: 3px;
   /* No border-radius here on purpose: an outline follows the element's own
-     radius, so the ring matches whatever it rings without a single
-     per-element override. */
+     radius, so the ring matches whatever it rings. */
 }
 
+/* A link in the text has no radius of its own: its ring gets the page's. */
+:is(p, li, dd) > a:not([class]):focus-visible,
+.wordmark:focus-visible { border-radius: 6px; }
+
 .invert :focus-visible { outline-color: var(--on-ink-blue); }
+
+/* An element hidden in the markup stays hidden whatever its class sets for
+   display (a .btn is inline-flex): site.js reveals it when it can work. */
+[hidden] { display: none !important; }
 
 /* --blue-fn, not --blue: the display blue behind white measured 4.43:1 and
    failed AA for selected text. The functional sibling is 5.47:1. #fff stays
@@ -274,6 +283,7 @@ a:hover { text-decoration-thickness: 2px; }
   color: var(--fg-muted);
   background: var(--blue-wash);
   padding: 0.1em 0.35em;
+  border-radius: 6px;
 }
 
 /* --- Buttons -------------------------------------------------------------
@@ -458,6 +468,7 @@ a:hover { text-decoration-thickness: 2px; }
   padding: 0.75rem 1rem;
   background: var(--ink);
   color: var(--paper);
+  border-radius: 999px;
   text-decoration: none;
 }
 
@@ -474,6 +485,48 @@ a:hover { text-decoration-thickness: 2px; }
 }
 
 /* The header is out of the flow (Header.astro), so main starts under it
-   and gives its height back here. A hero cancels this with a negative
-   margin to run its background up behind the header. */
+   and gives its height back here. */
 main { padding-block-start: var(--header-h); }
+
+/* --- Drawings in dither ----------------------------------------------------- */
+
+/* An icon (Icon.astro): a square canvas, --s wide. */
+.icon {
+  display: block;
+  inline-size: var(--s, 96px);
+  block-size: var(--s, 96px);
+}
+
+/* Drawn by script (src/scripts/main.js): without it, no empty squares. */
+html.no-js .icon { display: none; }
+
+/* --- The light under the cursor (cursor-light.js) ------------------------------ */
+/* Behind the whole page, above only its ground: a z-index of -1 in the root's
+   own stacking context. The colour is the theme's. */
+.cursor-light {
+  position: fixed;
+  z-index: -1;
+  inset: -22rem auto auto -22rem;
+  inline-size: 44rem;
+  block-size: 44rem;
+  background: radial-gradient(
+    closest-side,
+    var(--cursor-light),
+    color-mix(in srgb, var(--cursor-light) 74%, transparent) 25%,
+    color-mix(in srgb, var(--cursor-light) 36%, transparent) 50%,
+    color-mix(in srgb, var(--cursor-light) 10%, transparent) 75%,
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease);
+  will-change: transform;
+}
+
+.cursor-light.is-on { opacity: 1; }
+
+html.motion-off .cursor-light { display: none; }
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .cursor-light { display: none; }
+}

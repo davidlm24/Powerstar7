@@ -13,12 +13,17 @@
      .frame         one section, between the rails.
      .pluses        "+" marks where a line really crosses (Pluses.astro).
      .grid          four columns (two under 60rem, one under 40rem). Cells
-                    draw their own top and right edge, the grid its left rail
-                    and bottom line, so no line is ever drawn twice.
+                    draw their own top and right edge, the grid its bottom
+                    line, so no line is ever drawn twice.
      .cell          one cell; .span-2 / .span-4 widen it.
      .cell--head    a section's title cell: bottom-aligned, faint dots.
-     .panel         a square blue panel (PageTop, ClosingPanel, plan cards)
-                    with the scattered pixel shine (HeroPixels).
+     .panel         a blue panel (PageTop, ClosingPanel, the price card),
+                    rounded, --panel-gap inside the lines.
+
+   Cells have no ground of their own: the page's shows through, with its
+   grain and the light under the cursor. The page-long rails (.guides) are
+   therefore the only left and right edge: the cells of a last column hand
+   theirs over (.grid's clip-path), or the line would be drawn twice.
    ========================================================================= */
 
 :where(.hd) {
@@ -47,10 +52,10 @@
   margin-inline: var(--rail-x);
 }
 
-/* The full-width blue panels (home hero, page heads, closing) sit inside
-   the grid's lines with an even 10px gap to them on every side, and 8px
-   corners (David, 2026-12-16, version A of the inset mockup). */
-:where(.hd) :is(.frame--top, .frame--closing, .frame--hero) {
+/* The full-width blue panels (page heads, closing) sit inside the grid's
+   lines with an even 10px gap to them on every side (David, 2026-12-16,
+   version A of the inset mockup). */
+:where(.hd) :is(.frame--top, .frame--closing) {
   padding: var(--panel-gap);
 }
 
@@ -107,18 +112,9 @@
   margin: 0;
   padding: 0;
   border-block-end: 1px solid var(--rail);
-}
-
-/* Cells paint the page colour, so each grid redraws the left rail. */
-:where(.hd) .grid::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: 1px;
-  background: var(--rail);
-  pointer-events: none;
+  /* One pixel off the right side only: the last cells' edge, where the page's
+     own rail already runs. */
+  clip-path: inset(-100vmax 1px -100vmax -100vmax);
 }
 
 /* A list or other wrapper that is one full row of its section's grid. */
@@ -144,13 +140,10 @@
   align-content: start;
   gap: 0.6rem;
   padding: var(--cell-pad);
-  background: var(--bg);
   border-block-start: 1px solid var(--rail);
   border-inline-end: 1px solid var(--rail);
   color: var(--fg);
 }
-
-:where(.hd) .cell--flush { padding: 0; }
 
 :where(.hd) .cell--head {
   align-content: end;
@@ -212,6 +205,16 @@
   color: var(--fg-muted);
 }
 
+/* "Figures in reais are rounded estimates": beside any prices shown in
+   reais outside Pricing, and only while they are (site.js). */
+:where(.hd) .brl-note {
+  flex-basis: 100%;
+  padding-block-start: 0.6rem;
+  padding-inline: var(--cell-pad);
+  font-size: var(--t-micro);
+  color: var(--fg-muted);
+}
+
 :where(.hd) .head__more {
   font-weight: var(--weight-medium);
   color: var(--accent-fn);
@@ -226,6 +229,24 @@
 :where(.hd) .cell__art {
   display: block;
   margin-block-end: 1.25rem;
+}
+
+/* The icons keep 8% of air inside their box: line them up with the words
+   under them. */
+:where(.hd) :is(.cell__art, .cell--art) .icon {
+  margin-inline-start: calc(var(--s) * -0.08);
+}
+
+:where(html.no-js) :where(.hd) .cell__art { display: none; }
+
+/* A picture sits inside the lines as the blue panels do. */
+:where(.hd) .cell--shot { padding: var(--panel-gap); }
+
+:where(.hd) .cell--shot img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-float);
 }
 
 :where(.hd) .cell__h {
@@ -266,36 +287,49 @@
   text-underline-offset: 3px;
 }
 
-/* --- Link cells: no lighter ground on hover. The title turns blue, the arrow
-   moves, and a 2px blue line grows along the cell's top edge. ------------- */
-:where(.hd) .cell--link {
-  text-decoration: none;
-}
+/* --- What answers the pointer: a soft tint inside the lines, its title in the
+   accent and its arrow moving. Focus is a ring around the same tint. ---------- */
+:where(.hd) .cell--link { text-decoration: none; }
 
-:where(.hd) .cell--link::before {
+:where(.hd) :is(.cell--link, .faq-item) { isolation: isolate; }
+
+:where(.hd) :is(.cell--link, .faq-item)::before {
   content: '';
   position: absolute;
-  inset: -1px 0 auto;
-  block-size: 2px;
-  background: var(--accent-fn);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  z-index: -1;
+  inset: 8px;
+  border-radius: var(--radius-float);
+  background: color-mix(in srgb, var(--accent-fn) 9%, transparent);
+  opacity: 0;
+  transition: opacity 240ms var(--ease);
 }
 
-:where(.hd) .cell--link:hover::before,
-:where(.hd) .cell--link:focus-visible::before {
-  transform: scaleX(1);
+:where(.hd) .faq-item::before { inset-block: 6px; }
+
+:where(.hd) .cell--link:is(:hover, :focus-visible, :has(a:focus-visible))::before,
+:where(.hd) .faq-item:has(.faq-item__q:is(:hover, :focus-visible))::before { opacity: 1; }
+
+:where(.hd) .cell--link:focus-visible,
+:where(.hd) .cell--link a:focus-visible,
+:where(.hd) .faq-item__q:focus-visible { outline: none; }
+
+:where(.hd) .cell--link:is(:focus-visible, :has(a:focus-visible))::before,
+:where(.hd) .faq-item:has(.faq-item__q:focus-visible)::before {
+  outline: 2px solid var(--accent-fn);
+  outline-offset: -2px;
 }
+
+/* On the light page's tint the accent is a step darker, so it still reads. */
+.theme-light :where(.hd) .cell--link:is(:hover, :focus-visible, :has(a:focus-visible)),
+.theme-light :where(.hd) .faq-item:has(.faq-item__q:is(:hover, :focus-visible)) { --accent-fn: var(--blue-hover); }
 
 :where(.hd) .cell--link:hover .cell__h,
 :where(.hd) .cell--link:focus-visible .cell__h {
   color: var(--accent-fn);
 }
 
-:where(.hd) .cell--link:focus-visible {
-  outline-offset: -4px;
-}
+/* A link's last word and its arrow (Go.astro). */
+:where(.hd) .go { white-space: nowrap; }
 
 :where(.hd) .cell__go {
   display: inline-block;
@@ -315,14 +349,11 @@
   display: grid;
   align-items: center;
   border-radius: var(--radius-float);
-  /* White pixels on the blue, in both themes. */
-  --px-ink: #ffffff;
 }
 
 /* The light end stays at #1f6ae6 (white on it is 4.9:1): a panel's text can
-   run far to the right at laptop widths (review A1, 2026-11-26); the pixel
-   shine lightens the right side instead. The home hero keeps its own,
-   lighter gradient: its text never leaves the left half. */
+   run far to the right at laptop widths (review A1, 2026-11-26); the dither
+   (Field.astro) lightens the right side instead. */
 :where(.hd) .panel__light {
   position: absolute;
   inset: 0;
@@ -332,15 +363,21 @@
     linear-gradient(100deg, #0c47b0 0%, var(--blue-fn) 50%, #1f6ae6 100%);
 }
 
-/* Kept as an alias: the plan card asked for this before it was the base. */
-:where(.hd) .panel__light--even {}
+/* The paper's grain, on the blue. */
+:where(.hd) .panel__light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--grain) 0 0 / var(--grain-size);
+}
 
-/* The page head's shine keeps to the right edge, clear of the headline and
-   its pale-blue accent word (review A2); on a stacked panel, to the bottom
-   right corner, under the text. Specificity above HeroPixels' own mask. */
-.hd .panel--top .hero-px--corner {
-  -webkit-mask-image: radial-gradient(ellipse 34% 120% at 100% 50%, #000 15%, rgb(0 0 0 / 0.3) 45%, transparent 75%);
-  mask-image: radial-gradient(ellipse 34% 120% at 100% 50%, #000 15%, rgb(0 0 0 / 0.3) 45%, transparent 75%);
+/* The soft light in dither (Field.astro), over the blue and under the words. */
+:where(.hd) .field-light {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
 }
 
 :where(.hd) .panel__body {
@@ -366,8 +403,7 @@
   max-inline-size: 18ch;
 }
 
-:where(.hd) .panel__h1 .accent,
-:where(.hd) .panel__mark {
+:where(.hd) .panel__h1 .accent {
   color: #dff6ff;
 }
 
@@ -388,13 +424,20 @@
     var(--float-shadow);
 }
 
-/* The pixel drawings' box, right of the text; the still inside it is 66
-   cells wide, so 330px gives the field's own 5px cell. */
+/* The changing drawing, right of the text. */
 :where(.hd) .panel__art {
   position: relative;
   z-index: 1;
-  inline-size: clamp(13.75rem, 26vw, 20.625rem);
+  inline-size: clamp(15rem, 30vw, 25rem);
 }
+
+:where(.hd) .panel__art canvas {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+:where(html.no-js) :where(.hd) .panel__art { display: none; }
 
 :where(.hd) .closing__link {
   display: flex;
@@ -421,12 +464,6 @@
 :where(.hd) .faq-item {
   gap: 0;
   padding-block: 0;
-}
-
-/* The focused row sits above the next one, so its focus ring keeps all four
-   sides (review A6). */
-:where(.hd) .faq-item:focus-within {
-  z-index: 1;
 }
 
 :where(.hd) .faq-item__q {
@@ -485,6 +522,14 @@
     background: linear-gradient(180deg, #0c47b0 0%, var(--blue-fn) 60%, #1f6ae6 100%);
   }
 
+  /* Every separate link is easy to hit. */
+  :where(.hd) :is(.head__more, .svc__ask, .byservice__link, .case__back, .direct__email, .direct__alt, .mail-link) {
+    display: inline-block;
+    padding-block: calc((44px - 1lh) / 2);
+  }
+
+  :where(.hd) .closing__link { min-block-size: 44px; }
+
   /* A stacked closing panel: the drawings sit under the text. */
   :where(.hd) .panel--closing {
     grid-template-columns: minmax(0, 1fr);
@@ -492,20 +537,15 @@
   }
 
   :where(.hd) .panel__art {
-    inline-size: 13.75rem;
+    inline-size: 15rem;
     justify-self: end;
   }
 
-  /* A stacked page head: its text runs the full width, so the shine keeps
-     to a strip along the bottom, in the panel's own padding, under the last
-     line of text (recheck of A1/A2 at 320-768px). */
+  /* A stacked page head: its text runs the full width, so the light keeps to
+     the corner under it, in the panel's own padding. */
   .hd .panel--top {
+    min-block-size: 18rem;
     padding-block-end: 4.5rem;
-  }
-
-  .hd .panel--top .hero-px--corner {
-    -webkit-mask-image: linear-gradient(180deg, transparent calc(100% - 3.25rem), rgb(0 0 0 / 0.5) calc(100% - 2rem), #000 calc(100% - 0.5rem));
-    mask-image: linear-gradient(180deg, transparent calc(100% - 3.25rem), rgb(0 0 0 / 0.5) calc(100% - 2rem), #000 calc(100% - 0.5rem));
   }
 }
 
@@ -530,7 +570,7 @@
   :where(.hd) .closing__arrow,
   :where(.hd) .faq-item__q::after,
   :where(.hd) .cell__go,
-  :where(.hd) .cell--link::before {
+  :where(.hd) :is(.cell--link, .faq-item)::before {
     transition: none;
   }
 }
