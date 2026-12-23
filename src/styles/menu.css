@@ -4,28 +4,26 @@
    src/scripts/menu.js opens them.
 
    The panel is a rectangle from one page line to the other, touching the
-   bar, in glass with a slightly weaker blur than the bar's. The icons stand free, with
-   no tile behind them. A small card is a line around its content, never a
-   fill; pointing at it firms the line. The big card on the right, the way to
-   the whole page, is the one that stands out: brand blue, with no line
-   (David, 2026-12-22).
+   bar, in glass with a slightly weaker blur than the bar's. Its items are free:
+   a line icon (src/data/line-icons.ts; the dithered drawings are for the
+   pages), a name and a line, with no border. Pointing at one tints it, like the
+   cells of the pages (grid.css). The big card on the right, the way to the
+   whole page, is the one that stands out: brand blue, and the only one with a
+   dithered drawing (David, 2026-12-22).
    ========================================================================= */
 
 .site-header,
 .ms {
   --mm-line: color-mix(in srgb, var(--fg) 17%, transparent);
-  --mm-line-on: color-mix(in srgb, var(--fg) 62%, transparent);
+  --mi-lit: color-mix(in srgb, var(--fg) 35%, var(--fg-muted)); /* the grey line on a tint: 4.5:1 there too */
   --mm-ease: cubic-bezier(0.3, 0.7, 0.15, 1);
 }
 
-.theme-light :is(.site-header, .ms) {
-  --mm-line: #cfd8e5;
-  --mm-line-on: color-mix(in srgb, var(--fg) 60%, transparent);
-}
+.theme-light :is(.site-header, .ms) { --mm-line: #cfd8e5; }
 
 /* The header is always in view: a focus landing in it must not move the page
    (html has a scroll-padding for the sections under it). */
-:is(.site-header, .ms) :is(a, button) {
+:is(.site-header, .ms) :is(a, button, summary) {
   scroll-margin-top: calc(-1 * (var(--header-h) + var(--s2)));
 }
 
@@ -46,13 +44,11 @@
 /* --- The panel that hangs from the bar ---------------------------------------- */
 .mm,
 .mm-dim,
-.mm-chev,
-.mm-glow { display: none; }
+.mm-chev { display: none; }
 
 @media (min-width: 60.01rem) {
   .mm,
-  .mm-dim,
-  .mm-glow { display: block; }
+  .mm-dim { display: block; }
 
   .mm-chev {
     position: relative;
@@ -84,9 +80,9 @@
     transition: transform 260ms var(--mm-ease);
   }
 
-  /* No ground of its own: the entry is on the soft pill already. */
-  .mm-chev:hover,
-  .is-open > .mm-chev { color: var(--fg); }
+  /* No ground, here or behind the name: an entry only lights up, name and
+     arrow together, and the arrow turns when its menu opens. */
+  .nav__list > :is(:hover, .is-open) > .mm-chev { color: var(--fg); }
   .is-open > .mm-chev svg { transform: rotate(180deg); }
   /* Inside the button, clear of the word beside it. */
   .mm-chev:focus-visible { outline-color: var(--accent-fn); outline-offset: -2px; }
@@ -98,26 +94,6 @@
     position: absolute;
     inset: -14px 0 -24px;
   }
-
-  /* One soft pill that slides to the entry you are on: 40px, in the middle of
-     the bar's 44px row. */
-  .mm-glow {
-    position: absolute;
-    inset-block-start: calc(0.875rem + (2.75rem - 40px) / 2);
-    inset-inline-start: 0;
-    inline-size: var(--w, 0);
-    block-size: 40px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--fg) 8%, transparent);
-    opacity: 0;
-    translate: var(--x, 0) 0;
-    transition:
-      opacity 160ms var(--ease),
-      translate 260ms var(--mm-ease),
-      inline-size 260ms var(--mm-ease);
-  }
-
-  .mm-glow.is-on { opacity: 1; }
 
   /* The panel, from line to line and right under the bar's own line. Its sides
      are the page's lines going on. menu.js gives it its height (--h). */
@@ -141,8 +117,8 @@
       block-size 260ms var(--mm-ease);
   }
 
-  /* Its small cards' line is firmer than the phone sheet's: the glass takes on
-     some of the page behind it, and a pale line would be lost. */
+  /* The line around a project's tag is firmer than the phone sheet's lines: the
+     glass takes on some of the page behind it, and a pale line would be lost. */
   .theme-light .mm {
     --mm-line: #b7c4d6;
     box-shadow: 0 40px 60px -40px rgb(12 40 90 / 0.4);
@@ -160,8 +136,7 @@
   /* Put in place at once, without travelling there. */
   .mm.is-jump,
   .mm.is-jump *,
-  .mm__pane.is-jump,
-  .mm-glow.is-jump { transition: none !important; }
+  .mm__pane.is-jump { transition: none !important; }
 
   /* The panel stays on the bar as it opens; only what is in it settles down. */
   .mm__stage {
@@ -223,7 +198,17 @@
 
   .mm__items .is-wide { grid-column: 1 / -1; }
 
-  .mm__items .is-wide .mi { block-size: 100%; }
+  /* An item fills its cell, so the tints of a row are as tall as each other,
+     and its icon stays level with the name when a line breaks. */
+  .mm__items .mi {
+    block-size: 100%;
+    align-content: start;
+  }
+
+  .mm__pane--list .li {
+    align-self: start;
+    margin-block-start: 6px;
+  }
 
   .mm__head {
     display: flex;
@@ -231,7 +216,7 @@
     align-items: baseline;
     gap: 2px 10px;
     margin: 0;
-    padding: 12px 12px 10px;
+    padding: 12px 16px 10px;
     font-size: 0.875rem;
     color: var(--fg-muted);
   }
@@ -243,17 +228,24 @@
     color: var(--fg);
   }
 
-  /* Four items: outlined cards, the drawing above its words. */
+  /* Four items: larger, the icon above its words. */
   .mm__pane--few .mm__items { gap: 8px; }
 
   .mm__pane--few .mi {
     grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: 22px;
-    block-size: 100%;
-    padding: 16px 18px 20px;
-    border-color: var(--mm-line);
+    gap: 26px;
+    padding: 22px 18px 24px;
   }
+
+  /* A drawing has some air in its box (the pin more than the others): its line
+     starts where the words under it do. */
+  .mm__pane--few .li {
+    inline-size: 36px;
+    block-size: 36px;
+    margin-inline-start: -3px;
+  }
+
+  .mm__pane--few .li:has([href='#li-place']) { margin-inline-start: -6px; }
 
   /* The three projects, each in one of the page's other columns. */
   .mm__cards {
@@ -277,14 +269,14 @@
   .mm-dim.is-on { opacity: 1; }
 }
 
-/* --- An item: a free drawing, a name, one line ---------------------------------- */
+/* --- An item: a line icon, a name, one line --------------------------------------- */
 :is(.mi, .mc, .mf) {
-  border: 1px solid transparent;
   border-radius: var(--radius);
   color: var(--fg);
   text-decoration: none;
-  transition: border-color 160ms var(--ease);
 }
+
+:is(.mi, .mc) { transition: background-color 240ms var(--ease); }
 
 :is(.mi, .mc, .mf):focus-visible { outline-offset: 0; }
 .mm :is(.mi, .mc):focus-visible { outline-color: var(--accent-fn); } /* 3:1 on the glass, whatever is behind it */
@@ -293,13 +285,31 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 14px;
-  padding: 11px 12px;
+  gap: 16px;
+  padding: 15px 14px;
 }
 
-/* The drawings keep 8% of air inside their box: their ink starts where the
-   words do. */
-.mm .mi .icon { margin-inline-start: -4px; }
+/* The line icons. One of a drawing's parts (.li-2) takes the icons' purple: it
+   has the svg's own colour, so that it can fade to the blue of a tinted item
+   (what <use> copies does not run transitions of its own). */
+.li-set { display: none; }
+
+.li {
+  display: block;
+  flex: none;
+  inline-size: 30px;
+  block-size: 30px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--glyph-accent);
+  transition: color 240ms var(--ease);
+}
+
+.li-2 { stroke: currentColor; }
 
 .mi__text {
   display: grid;
@@ -311,6 +321,7 @@
   font-weight: var(--weight-medium);
   line-height: 1.3;
   letter-spacing: -0.012em;
+  transition: color 240ms var(--ease);
 }
 
 .mi__b {
@@ -318,12 +329,10 @@
   line-height: 1.4;
   color: var(--fg-muted);
   text-wrap: balance;
+  transition: color 240ms var(--ease);
 }
 
-.mi--more {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  border-color: var(--mm-line);
-}
+.mi--more { grid-template-columns: auto minmax(0, 1fr) auto; }
 
 .mm-arrow {
   display: grid;
@@ -348,7 +357,6 @@
   gap: 24px;
   min-block-size: 15rem;
   padding: 18px 18px 20px;
-  border: 0;
   background:
     radial-gradient(90% 60% at 8% 0%, rgb(255 255 255 / 0.1), transparent 70%),
     linear-gradient(100deg, #0c47b0 0%, var(--blue-fn) 50%, #1f6ae6 100%);
@@ -363,6 +371,8 @@
 /* Without its blue (Windows high contrast) the card needs an edge again. */
 @media (forced-colors: active) {
   .mm { background-color: Canvas; } /* its glass would let the page through */
+  .li, .li-2 { stroke: CanvasText; }
+  :is(.mi, .mc):hover { outline: 1px solid; } /* there is no tint */
   .mf { border: 1px solid; }
   .mf:focus-visible { outline-color: Highlight; }
 }
@@ -409,8 +419,7 @@
   align-content: start;
   block-size: 100%;
   gap: 12px;
-  padding: 8px 8px 14px;
-  border-color: var(--mm-line);
+  padding: 9px 9px 15px;
 }
 
 :is(.mc__shot, .mi__shot) {
@@ -468,9 +477,22 @@ img[data-photo] { visibility: hidden; }
   .mf__mail { font-size: 0.9375rem; }
 }
 
+/* What answers the pointer and the keyboard: the tint of the pages' own cells
+   (grid.css), the name and the icon's detail in the accent. */
+:is(.mi, .mc):is(:focus-visible, :active) {
+  background-color: color-mix(in srgb, var(--accent-fn) 9%, transparent);
+}
+
+:is(.mi, .mc):is(:focus-visible, :active) :is(.mi__h, .li) { color: var(--accent-fn); }
+:is(.mi, .mc):is(:focus-visible, :active) :is(.mi__b, .mc__tag) { color: var(--mi-lit); }
+
+/* On the light tint the accent is a step darker, so it still reads. */
+.theme-light :is(.mi, .mc):is(:hover, :focus-visible, :active) { --accent-fn: var(--blue-hover); }
+
 @media (hover: hover) {
-  :is(.mm, .ms) :is(.mi, .mc):hover,
-  .mm__pane--few .mi:hover { border-color: var(--mm-line-on); }
+  :is(.mi, .mc):hover { background-color: color-mix(in srgb, var(--accent-fn) 9%, transparent); }
+  :is(.mi, .mc):hover :is(.mi__h, .li) { color: var(--accent-fn); }
+  :is(.mi, .mc):hover :is(.mi__b, .mc__tag) { color: var(--mi-lit); }
 
   :is(.mi, .mf):hover .mm-arrow svg { translate: 3px 0; }
   .mc:hover .mc__shot img { scale: 1.035; }
@@ -644,7 +666,6 @@ img[data-photo] { visibility: hidden; }
   }
 
   .ms .mi__h { font-size: 1.0625rem; }
-  .ms .mi:active { border-color: var(--mm-line-on); }
   .ms .mi:focus-visible { outline-offset: -2px; }
   .ms .mi--shot { grid-template-columns: 104px minmax(0, 1fr); }
 
@@ -694,14 +715,14 @@ img[data-photo] { visibility: hidden; }
 /* --- Less motion: nothing slides, it is simply there (the Animation switch
    does the same through global.css) --------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  :is(.mm, .mm-glow, .mm-dim, .ms),
+  :is(.mm, .mm-dim, .ms),
   :is(.mm, .ms, .mm-chev) * {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
   }
 }
 
-html.motion-off :is(.mm, .mm-glow, .mm-dim, .ms),
+html.motion-off :is(.mm, .mm-dim, .ms),
 html.motion-off :is(.mm, .ms, .mm-chev) * {
   transition-duration: 0s !important;
   transition-delay: 0s !important;

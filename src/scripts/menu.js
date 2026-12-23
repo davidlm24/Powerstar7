@@ -35,8 +35,9 @@ export function menus(mountIcon) {
   const button = bar && bar.querySelector('.menu-button');
   if (!panel || !sheet || !button) return;
 
-  /* Icons are put up in quiet moments, so opening a menu has nothing to wait
-     for. Photographs only once someone goes near the menu. */
+  /* The big cards' drawings are put up in quiet moments, so opening a menu has
+     nothing to wait for. Photographs only once someone goes near the menu. The
+     items' line icons are in the page already. */
   const drawIcons = (box) => box.querySelectorAll('[data-icon]').forEach((cv) => mountIcon(cv));
   const loadPhotos = (box) =>
     box.querySelectorAll('img[data-photo]').forEach((img) => {
@@ -56,11 +57,13 @@ export function menus(mountIcon) {
     idle(next);
   };
 
-  const closePanel = thePanel({ bar, nav, panel, drawIcons, loadPhotos });
-  const closeSheet = theSheet({ bar, sheet, button, drawIcons, loadPhotos });
+  const closeLanguages = languages();
+  const closePanel = thePanel({ bar, nav, panel, drawIcons, loadPhotos, closeLanguages });
+  const closeSheet = theSheet({ bar, sheet, button, loadPhotos });
 
-  const ready = () => prepare([...document.querySelectorAll(wide.matches ? '.mm__pane' : '.ms__fold')]);
+  const ready = () => wide.matches && prepare([...panel.querySelectorAll('.mm__pane')]);
   wide.addEventListener('change', () => {
+    closeLanguages();
     if (wide.matches) closeSheet();
     else closePanel();
     ready();
@@ -69,11 +72,46 @@ export function menus(mountIcon) {
   else window.addEventListener('load', ready);
 }
 
+/* === The language lists (LangMenu.astro) ====================================== */
+
+/* They open and close by themselves (<details>); this closes them when the
+   visitor turns to something else. */
+function languages() {
+  const lists = [...document.querySelectorAll('.lang')];
+  const close = () => lists.forEach((list) => (list.open = false));
+
+  document.addEventListener('pointerdown', (e) => {
+    lists.forEach((list) => list.open && !list.contains(e.target) && (list.open = false));
+  });
+  // In the capture phase and stopped there: the phone's sheet behind it stays open.
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      const list = e.key === 'Escape' && lists.find((l) => l.open);
+      if (!list) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const inside = list.contains(document.activeElement);
+      list.open = false;
+      if (inside) focus(list.querySelector('.lang__btn'));
+    },
+    true,
+  );
+  lists.forEach((list) =>
+    list.addEventListener('focusout', (e) => {
+      if (e.relatedTarget && !list.contains(e.relatedTarget)) list.open = false;
+    }),
+  );
+  // Back to a page the browser kept as it was, with the list open.
+  window.addEventListener('pageshow', (e) => e.persisted && close());
+
+  return close;
+}
+
 /* === The bar and its one panel =============================================== */
 
-function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
+function thePanel({ bar, nav, panel, drawIcons, loadPhotos, closeLanguages }) {
   const list = nav.querySelector('.nav__list');
-  const glow = nav.querySelector('.mm-glow');
   const dim = document.querySelector('.mm-dim');
   const entries = [...list.children].map((li) => {
     const chevron = li.querySelector('.mm-chev');
@@ -92,24 +130,6 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
   const pointer = { x: 0, y: 0, vx: 0, vy: 0, at: 0 };
   const cancel = () => clearTimeout(timer);
 
-  /* The soft pill behind the entry you are on. */
-  const light = (entry) => {
-    if (!entry) {
-      glow.classList.remove('is-on');
-      return;
-    }
-    const at = entry.li.getBoundingClientRect();
-    const fresh = !glow.classList.contains('is-on');
-    if (fresh) glow.classList.add('is-jump');
-    glow.style.setProperty('--x', `${(at.left - bar.getBoundingClientRect().left).toFixed(1)}px`);
-    glow.style.setProperty('--w', `${at.width.toFixed(1)}px`);
-    if (fresh) {
-      void glow.offsetWidth;
-      glow.classList.remove('is-jump');
-    }
-    glow.classList.add('is-on');
-  };
-
   /* The panel goes from line to line (menu.css), as tall as its content: the
      pane, and the panel's own bottom line. */
   const fit = (entry) => panel.style.setProperty('--h', `${entry.pane.offsetHeight + 1}px`);
@@ -120,6 +140,7 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
     if (!entry || !entry.pane || !wide.matches) return;
     how = by;
     if (i === current) return;
+    closeLanguages();
     drawIcons(entry.pane);
     loadPhotos(entry.pane);
 
@@ -147,7 +168,6 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
     panel.classList.add('is-open');
     bar.classList.add('mm-open');
     dim.classList.add('is-on');
-    light(entry);
   };
 
   const close = (back) => {
@@ -167,7 +187,6 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
     // Only if the focus was in the menu: Escape while typing in the page's form leaves the cursor there.
     const at = document.activeElement;
     if (back && (panel.contains(at) || entry.li.contains(at))) focus(entry.chevron);
-    light(entries.find((e) => e.li.matches(':hover')));
   };
 
   /* --- The pointer: a short wait before opening, so crossing the bar opens
@@ -200,7 +219,6 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
     entry.li.addEventListener('pointerenter', (e) => {
       if (e.pointerType !== 'mouse' || !wide.matches) return;
       cancel();
-      if (current < 0) light(entry);
       if (i === current) return;
       const take = () => {
         if (!entry.li.matches(':hover')) return;
@@ -211,7 +229,6 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
           open(i, 'hover');
         } else {
           close();
-          light(entry);
         }
       };
       timer = setTimeout(take, current < 0 ? 110 : headingIn() ? 240 : 45);
@@ -219,7 +236,6 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
     entry.li.addEventListener('pointerleave', (e) => {
       if (e.pointerType !== 'mouse') return;
       leave();
-      if (current < 0) light(null);
     });
     entry.link.addEventListener('click', () => close());
     if (entry.chevron) {
@@ -287,7 +303,7 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
         e.preventDefault();
         const next = entries[current + 1];
         close();
-        focus(next ? next.link : nav.querySelector('.nav__lang a'));
+        focus(next ? next.link : nav.querySelector('.lang__btn'));
       }
       return;
     }
@@ -320,6 +336,9 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
     }
   });
 
+  // One thing open at a time: open() closes the language list, and the list closes the panel.
+  nav.querySelector('.lang').addEventListener('toggle', (e) => e.target.open && close());
+
   nav.addEventListener('focusout', (e) => {
     const to = e.relatedTarget;
     if (current >= 0 && to && !panel.contains(to) && !entries[current].li.contains(to)) close();
@@ -333,7 +352,6 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
     if (current < 0 || !wide.matches) return;
     panel.classList.add('is-jump');
     fit(entries[current]);
-    light(entries[current]);
     void panel.offsetWidth;
     panel.classList.remove('is-jump');
   });
@@ -343,7 +361,7 @@ function thePanel({ bar, nav, panel, drawIcons, loadPhotos }) {
 
 /* === The phone's sheet ========================================================= */
 
-function theSheet({ bar, sheet, button, drawIcons, loadPhotos }) {
+function theSheet({ bar, sheet, button, loadPhotos }) {
   const scroll = sheet.querySelector('.ms__scroll');
   const rows = [...sheet.querySelectorAll('.ms__row')]
     .map((li) => ({ li, head: li.querySelector('.ms__top'), fold: li.querySelector('.ms__fold') }))
@@ -357,17 +375,6 @@ function theSheet({ bar, sheet, button, drawIcons, loadPhotos }) {
     row.li.classList.toggle('is-open', open);
   };
 
-  /* There is no pointer to play the icons with on a phone, so they rewrite
-     themselves once as their row unfolds. */
-  const play = (box) => {
-    if (still()) return;
-    box.querySelectorAll('[data-icon]').forEach((cv, i) => {
-      if (!cv.printer) return;
-      setTimeout(() => cv.printer.go(1), 90 + i * 45);
-      setTimeout(() => cv.printer.go(0), 1000 + i * 45);
-    });
-  };
-
   /* One row open at a time. The row that was tapped never jumps: while the
      one above it folds away the sheet scrolls to match, and if its items
      would end below the screen it glides up just enough to show them. */
@@ -379,9 +386,7 @@ function theSheet({ bar, sheet, button, drawIcons, loadPhotos }) {
     const end = Math.max(box.top + 8, Math.min(start, box.bottom - need));
     mark(row, open);
     if (open) {
-      drawIcons(row.fold);
       loadPhotos(row.fold);
-      play(row.fold);
     }
     cancelAnimationFrame(frame);
     const began = performance.now();
@@ -441,9 +446,15 @@ function theSheet({ bar, sheet, button, drawIcons, loadPhotos }) {
       return;
     }
     if (e.key !== 'Tab') return;
-    const all = [...bar.querySelectorAll('a, button'), ...sheet.querySelectorAll('a, button')].filter(
-      (el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden',
-    );
+    // The languages of a closed list still have a size: they are left out by name.
+    const all = [bar, sheet]
+      .flatMap((box) => [...box.querySelectorAll('a, button, summary')])
+      .filter(
+        (el) =>
+          el.getClientRects().length &&
+          getComputedStyle(el).visibility !== 'hidden' &&
+          !el.matches('.lang:not([open]) a'),
+      );
     const at = all.indexOf(document.activeElement);
     if (e.shiftKey ? at > 0 : at !== all.length - 1) return;
     e.preventDefault();

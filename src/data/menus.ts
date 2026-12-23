@@ -1,5 +1,5 @@
 import { CONTACT, route, useTranslations, type Lang, type PageKey } from '../i18n/ui';
-import type { IconName } from './icons';
+import type { LineIconName } from './line-icons';
 import { PRICING } from './pricing';
 import { TOPIC_LABEL, contactHref, type Topic } from './topics';
 import { CASES, casePath, shot, type WorkSlug } from './work';
@@ -15,7 +15,7 @@ import { CASES, casePath, shot, type WorkSlug } from './work';
    (src/data/pricing.ts), drawn by <Priced>, and follow the Currency switch. */
 
 export interface MenuItem {
-  icon: IconName;
+  icon: LineIconName;
   h: string;
   b: string;
   href: string;
@@ -32,7 +32,8 @@ export interface MenuCase {
   img: string;
 }
 
-/** The way to the whole page, at the end of its menu. */
+/** The way to the whole page, at the end of its menu. In the panel its icon is
+    the pages' own drawing (Icon.astro), which has the same names. */
 export interface MenuMore extends MenuItem {
   /** A shorter line, for the phone. */
   short: string;
@@ -41,7 +42,7 @@ export interface MenuMore extends MenuItem {
 }
 
 export interface Menu {
-  /** list: rows in two columns; few: four cards; work: the projects. */
+  /** list: rows in two columns; few: four larger items; work: the projects. */
   kind: 'list' | 'few' | 'work';
   head?: { h: string; b: string };
   items: MenuItem[];
@@ -65,7 +66,7 @@ export function menus(lang: Lang): Partial<Record<PageKey, Menu>> {
     img: shot(slug, 'cover').small,
   });
 
-  const topic = (key: Topic, icon: IconName, b: string, wide?: boolean): MenuItem => ({
+  const topic = (key: Topic, icon: LineIconName, b: string, wide?: boolean): MenuItem => ({
     icon,
     h: t(TOPIC_LABEL[key]),
     b,

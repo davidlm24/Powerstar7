@@ -53,7 +53,7 @@
   --surface: #161613;
   --surface-edge: rgb(225 232 245 / 0.08);
   --plus: rgb(225 232 245 / 0.32);
-  /* The outline of small controls (the language pill, the menu button): 3.5:1 on the ground, and still clear where the bar
+  /* The outline of small controls (the language button, the menu button): 3.5:1 on the ground, and still clear where the bar
      passes over the blue hero (David, 2026-12-18). */
   --control-edge: rgb(238 242 248 / 0.4);
   /* The icons' accent (Icon.astro), purple on every page (David,
