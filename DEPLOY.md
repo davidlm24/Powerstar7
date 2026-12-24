@@ -174,10 +174,11 @@ that links out, not as an iframe.
 - [ ] Form endpoint configured, and a test submission actually received
 - [x] The unlaunched client project is cut from `/work` (2026-10-08), until
       the client agrees to be shown. Restore it from git history when they do.
-- [x] Social cards regenerated with the new hero, in English (`og-card.png`),
-      Portuguese (`og-card-pt.png`, used on /pt pages) and Spanish
-      (`og-card-es.png`, on /es pages). Remake them with
-      `node scripts/og-card.mjs` whenever the hero changes.
+- [x] Social cards drawn in English (`og-card.png`), Portuguese
+      (`og-card-pt.png`, used on /pt pages) and Spanish (`og-card-es.png`,
+      on /es pages). They keep the shop drawing of 2026-12-22
+      (`scripts/og/hero-shop.webp`). Run `node scripts/og-card.mjs` when
+      their text or picture changes.
 - [ ] `npm run check && npm run build && npm run measure && npm run build`, so the
       types hold and the published figures match what actually ships
 - [ ] Cloudflare zone rules created: `powerstar7.com` → `www.designactiv.com`

@@ -19,11 +19,11 @@ const repo = process.cwd();
 mkdirSync(join(here, 'fonts'), { recursive: true });
 for (const f of ['geist-latin', 'geist-latin-ext'])
   copyFileSync(join(repo, 'public/assets/fonts', f + '.woff2'), join(here, 'fonts', f + '.woff2'));
-copyFileSync(join(repo, 'public/assets/img/hero-shop.webp'), join(here, 'hero-shop.webp'));
+copyFileSync(join(repo, 'scripts/og/hero-shop.webp'), join(here, 'hero-shop.webp'));
 
 /* The home page's own look: the near-black ground with its two rails, the
-   headline with its sky-blue word, and the shop (the hero's still picture,
-   public/assets/img/hero-shop.webp). */
+   headline with its sky-blue word, and the shop (the hero's drawing of
+   2026-12-22, kept for these cards: scripts/og/hero-shop.webp). */
 const cards = {
   en: { label: 'Web agency for small businesses', h1: 'Everything your business needs to grow ', mark: 'online' },
   pt: { label: 'Agência web para pequenas empresas', h1: 'Tudo que seu negócio precisa para crescer ', mark: 'online' },

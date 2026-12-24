@@ -162,7 +162,8 @@ export const ui = {
     'home.cta': 'Start a project',
     'home.cta.secondary': 'Explore our services',
     /* What the hero's drawing shows, for a visitor who cannot see it. */
-    'home.hero.label': 'A small shop front with a striped awning. Its window is a browser window showing a website.',
+    'home.hero.label': 'A drawing that changes every few seconds: a shop sign, a shop window showing a website, a calendar, a cabinet of pigeonholes, a pin on a map, a mailbox and a plant being watered. One for each kind of work we do.',
+    'home.hero.still': 'A shop window under a striped awning, showing a website.',
     /* Under the facts row (Home): three ways in, by where the visitor is
        starting from. {price} comes from src/data/pricing.ts. */
     'home.doors.h2': 'Where are you *starting from*?',
@@ -638,7 +639,8 @@ export const ui = {
     'home.title': 'Sites, identidade visual e sistemas para pequenas empresas — DesignActiv',
     'home.cta': 'Começar um projeto',
     'home.cta.secondary': 'Conhecer nossos serviços',
-    'home.hero.label': 'Uma lojinha com toldo listrado. A vitrine é a janela de um navegador com um site.',
+    'home.hero.label': 'Um desenho que muda a cada poucos segundos: uma placa de loja, uma vitrine que mostra um site, um calendário, um móvel com nichos, um alfinete no mapa, uma caixa de correio e uma planta sendo regada. Um para cada tipo de trabalho que fazemos.',
+    'home.hero.still': 'Uma vitrine com toldo listrado, mostrando um site.',
     'home.doors.h2': 'Em que ponto *você está*?',
     'home.doors.first.h': 'Preciso do meu primeiro site',
     'home.doors.first.b': 'Veja o que está incluído e o que você precisa enviar.',
@@ -1096,7 +1098,8 @@ export const ui = {
     'home.title': 'Diseño web, identidad visual y sistemas para pequeñas empresas — DesignActiv',
     'home.cta': 'Empezar un proyecto',
     'home.cta.secondary': 'Ver nuestros servicios',
-    'home.hero.label': 'Una tienda pequeña con toldo a rayas. El escaparate es la ventana de un navegador con una web.',
+    'home.hero.label': 'Un dibujo que cambia cada pocos segundos: el letrero de una tienda, un escaparate que muestra una web, un calendario, un mueble con casilleros, un marcador en un mapa, un buzón y una regadera que riega una planta. Uno por cada tipo de trabajo que hacemos.',
+    'home.hero.still': 'Un escaparate con toldo a rayas que muestra una web.',
     'home.doors.h2': '¿En qué *punto* estás?',
     'home.doors.first.h': 'Necesito mi primera web',
     'home.doors.first.b': 'Mira qué incluye y qué necesitaremos de ti.',

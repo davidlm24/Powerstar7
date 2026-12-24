@@ -6,8 +6,9 @@
    so nothing is drawn twice; only the rails run through the gaps between
    sections. Section titles live inside the grid, in cells of their own.
 
-   In order: the headline beside the shop (HeroShop), standing on the page
-   itself, with no panel behind them (David, 2026-12-22); four facts (price,
+   In order: the headline beside the drawing (HeroFronts: one object at a
+   time, each for a kind of work), standing on the page itself, with no panel
+   behind them (David, 2026-12-22 and 2026-12-24); four facts (price,
    price in writing, time, care); the three concept projects; three ways in,
    by where the visitor is starting from; the services; why it is made for
    their customers, with this page's measured figures; the four steps; and
@@ -16,7 +17,7 @@
 import Base from '../layouts/Base.astro';
 import Accent from '../components/Accent.astro';
 import Go from '../components/Go.astro';
-import HeroShop from '../components/HeroShop.astro';
+import HeroFronts from '../components/HeroFronts.astro';
 import Icon from '../components/Icon.astro';
 import Sheet from '../components/Sheet.astro';
 import Pluses from '../components/Pluses.astro';
@@ -125,7 +126,19 @@ const DOORS = [0, 25, 50, 75, 100];
           </div>
         </div>
         <div class="hero__art">
-          <HeroShop label={t('home.hero.label')} />
+          <HeroFronts
+            label={t('home.hero.label')}
+            still={t('home.hero.still')}
+            fronts={{
+              brand: t('svc.brand.name'),
+              web: t('svc.web.name'),
+              booking: t('svc.systems.booking.h'),
+              systems: t('svc.systems.name'),
+              seo: t('svc.seo.name'),
+              email: t('svc.email.name'),
+              care: t('svc.hosting.name'),
+            }}
+          />
         </div>
       </div>
 
@@ -307,7 +320,7 @@ const DOORS = [0, 25, 50, 75, 100];
   }
 
   /* --- Hero ------------------------------------------------------------------ */
-  /* The copy on the left, the shop on the right, both on the page itself:
+  /* The copy on the left, the drawing on the right, both on the page itself:
      the copy starts where the text of the cells under it starts, and the
      drawing stands on the row's foot. No minimum height, so the pair sits
      close under the header (David, 2026-12-16: "too much padding above"). */
@@ -353,7 +366,7 @@ const DOORS = [0, 25, 50, 75, 100];
     margin-block-start: 2rem;
   }
 
-  /* The drawing sizes itself from this box (hero-shop.js). */
+  /* The drawing sizes itself from this box (hero-fronts.js). */
   .hero__art {
     inline-size: 100%;
     max-inline-size: 50rem;

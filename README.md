@@ -63,11 +63,11 @@ src/
                     Each one is a three-line wrapper around a view.
   views/            The actual pages, each rendered in every language.
   components/       Header, Footer, Sheet, Pluses, PageTop, ClosingPanel,
-                    HeroShop, Icon, LineIcon, Field, MenuItem, MenuArrow,
+                    HeroFronts, Icon, LineIcon, Field, MenuItem, MenuArrow,
                     LangMenu, Controls, Faq, Priced, Accent, Go, Notice.
   scripts/          Browser modules, bundled by Astro. main.js starts them
                     all: dither.js prints drawings in dots and characters,
-                    drawings.js, icons.js and hero-shop.js hold the drawings,
+                    drawings.js, icons.js and hero-fronts.js hold the drawings,
                     menu.js runs the big menus, controls.js the floating
                     controls, jump.js the row of services on Services,
                     cursor-light.js the light that follows the pointer.
