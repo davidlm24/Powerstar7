@@ -1,0 +1,181 @@
+---
+/* The home hero's drawing: one large object at a time, each for a kind of
+   work we do (src/scripts/hero-fronts.js, loaded by the home page only), and
+   under it the name of the one in play (David, 2026-12-24). It is one picture
+   to a screen reader, with `label` as its name; the line under it is hidden
+   from one, because it changes every few seconds. The names go to the script
+   in data-names, in the page's language. Without JavaScript the picture at
+   rest, the shop window, is a still image over web design's name; `still`
+   says what that one image shows. */
+interface Props {
+  label: string;
+  still: string;
+  fronts: Record<'brand' | 'web' | 'booking' | 'systems' | 'seo' | 'email' | 'care', string>;
+}
+
+const { label, still, fronts } = Astro.props;
+---
+
+<div class="fronts">
+  <div class="fronts__live" data-hero-fronts data-names={JSON.stringify(fronts)} role="img" aria-label={label}></div>
+  <noscript>
+    <img class="fronts__still" src="/assets/img/hero-still.webp" width="1268" height="1010" alt={still} />
+  </noscript>
+  <p class="fronts__label" data-hero-label aria-hidden="true">
+    <span class="fronts__dot"></span><span class="fronts__name">{fronts.web}</span>
+  </p>
+  {/* What the reserved height above cannot read from CSS: how tall the text
+      beside the drawing is, the room beside the drawing's column, and the
+      size of a printed dot. Set before the page is painted, and again when
+      the text changes its height (its font arrives). It comes last in the
+      box: the browser may paint right after a script, and the line with the
+      name has to be in the page by then, or the headline moves when it
+      arrives. */}
+  <script is:inline>
+    (function () {
+      var el = document.querySelector('[data-hero-fronts]'), hero = el.closest('.hero');
+      if (!hero) return;
+      [].forEach.call(hero.children, function (text) {
+        if (text.contains(el)) return;
+        var measure = function () {
+          var d = window.devicePixelRatio || 1;
+          el.style.setProperty('--text', text.offsetHeight + 'px');
+          el.style.setProperty('--side', hero.getBoundingClientRect().right - el.getBoundingClientRect().right + 'px');
+          el.style.setProperty('--dot', Math.max(1, Math.round(d)) / d + 'px');
+        };
+        measure();
+        if (window.ResizeObserver) new ResizeObserver(measure).observe(text);
+      });
+    })();
+  </script>
+</div>
+
+<script>
+  import '../scripts/hero-fronts.js';
+</script>
+
+<style>
+  .fronts { container-type: inline-size; }
+
+  .fronts__live { position: relative; }
+
+  /* The drawing's height, before it is there, so nothing under it moves when
+     it arrives: the same sums as plan() and lay() in hero-fronts.js.
+       --col     the column's width
+       --room    the same and how far the drawing may bleed past it
+       --vw, --vh       its shape in units
+       --up, --down     how far it hangs over its box, above and below
+                 (all four: small in a column under 580px, else large)
+       --high    the most it may add to the panel: stacked, no limit; beside
+                 the text, as tall as the window lets it be, or as the text
+     --text, --side and --dot come from the script at the end of the box. */
+  .fronts__live:empty::before {
+    --col: 100cqi;
+    --room: calc(var(--col) + min(14px, var(--side, var(--cell-pad)) - 12px) + min(13px, var(--side, var(--cell-pad))));
+    --vw: 556;
+    --vh: 474;
+    --up: 8px;
+    --down: 6px;
+    --high: 10000px;
+    --wide: min(var(--room), (var(--high) + var(--up) + var(--down)) * var(--vw) / var(--vh));
+    content: '';
+    display: block;
+    margin-block: calc(-1 * var(--up)) calc(-1 * var(--down));
+    padding-block-start: calc(var(--wide) * var(--vh) / var(--vw));
+  }
+
+  /* To the whole dot, as the drawing is. The thousandth keeps a sum that is
+     whole already from being rounded one dot on. */
+  @supports (width: round(down, 1px, 1px)) {
+    .fronts__live:empty::before {
+      --col: round(100cqi, 1px);
+      padding-block-start: round(
+        up,
+        round(down, var(--wide) + 0.001px, var(--dot, 1px)) * var(--vh) / var(--vw) - 0.001px,
+        var(--dot, 1px)
+      );
+    }
+  }
+
+  @container (min-width: 580px) {
+    .fronts__live:empty::before {
+      --room: calc(var(--col) + min(40px, var(--side, var(--cell-pad)) - 12px) + min(26px, var(--side, var(--cell-pad))));
+      --vw: 640;
+      --vh: 488;
+      --up: 24px;
+      --down: 8px;
+    }
+  }
+
+  @media (min-width: 60.01rem) {
+    .fronts__live:empty::before {
+      --room: calc(var(--col) + 27px);
+      --high: max(
+        330px,
+        100vh / 3 + 260px - clamp(2rem, 4vw, 3.5rem) - clamp(2rem, 3.6vw, 3.25rem),
+        var(--text, 0px)
+      );
+    }
+
+    @container (min-width: 580px) {
+      .fronts__live:empty::before { --room: calc(var(--col) + 66px); }
+    }
+  }
+
+  /* Without scripts the still picture below takes its place. */
+  :global(html.no-js) .fronts__live { display: none; }
+
+  .fronts__still {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  /* Under the text the drawing reaches a little past its column on both
+     sides, and so does its still picture. */
+  @media (max-width: 60rem) {
+    .fronts__still {
+      inline-size: calc(100% + 24px);
+      max-inline-size: none;
+      margin-inline: -12px;
+    }
+  }
+
+  /* The front in play, by name, under the drawing. The script gives it that
+     front's own colour; until then it is web design's, which is the page's
+     accent. */
+  .fronts__label {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 12px 0 0;
+    min-block-size: 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5rem;
+    letter-spacing: 0;
+    color: var(--accent-fn);
+    transition: color 300ms ease;
+  }
+
+  .fronts__dot {
+    flex: none;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+
+  .fronts__name { animation: front-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+  @keyframes front-in {
+    from { opacity: 0; transform: translateY(4px); }
+  }
+
+  :global(html.motion-off) .fronts__name { animation: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fronts__name { animation: none; }
+  }
+</style>

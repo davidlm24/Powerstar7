@@ -60,6 +60,7 @@ var all = [];
            tail   cells lighter than this (0..1) print as characters in "mix"
            spark   share of cells that briefly turn to characters while held
            rest   ms after a change when the drawing stops printing until the next change or a pointer move (for drawings whose gesture ends)
+           margin   how near the screen it starts printing (an IntersectionObserver rootMargin; '480px' unless given)
            fps, auto, live, onframe(i)
      Returns { go(i), set(opts), redraw(), sync(), recolour(), destroy() }.
      Nothing prints while it is off screen. */
@@ -443,7 +444,7 @@ export function mount(cv, o) {
       if (seen && stale) api.redraw();
       sync();
     },
-    { rootMargin: '480px' },
+    { rootMargin: o.margin || '480px' },
   );
   io.observe(cv);
   var move = function (e) {
